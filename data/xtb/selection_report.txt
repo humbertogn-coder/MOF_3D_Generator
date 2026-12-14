@@ -1,7 +1,7 @@
 QMOF validation subset selection report
 =======================================
-Source CSV: C:\Users\humbe\OneDrive\Documents\qmof.csv
-CIF folder: C:\Users\humbe\OneDrive\Documents\relaxed_structures
+Source CSV: qmof.csv (QMOF database)
+CIF folder: relaxed_structures (QMOF database)
 Pool after filters: 18,284
 Selected total: 2,000
 

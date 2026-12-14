@@ -36,3 +36,19 @@ Key columns: `node_family`, `node_id`, `metal`, `metal_ox_state`, `open_shell`,
 (`relax_converged_ionic`, `relax_converged_electronic`, `static_converged_electronic`),
 final-structure QC, magnetisation summary (`mag_*`), `label_ok` and `label_reasons`.
 Only rows with `label_ok == True` are used to retrain the surrogate.
+
+## `xtb/`
+| file | content |
+|---|---|
+| `qmof_validation_subset.csv` | the 2,000 QMOF structures of the GFN1-xTB benchmark, with their PBE gap and the stratum (`tier`) they were drawn from |
+| `selection_report.txt` | how the sample was drawn |
+| `original_cluster_xtb_results.csv` | the first xTB screen, with the unit cell treated as a finite cluster |
+
+The sample is **stratified by PBE band gap; it is not a random sample of QMOF**. From the
+18,284 QMOF structures without lanthanides, actinides, elements heavier than Rn or
+Tc, Po, At and Rn, three strata were filled at random (seed 42): 800 structures with a gap of at
+most 0.5 eV, 800 between 0.5 and 1.5 eV, and 400 above 1.5 eV. Low gaps are therefore much more
+frequent than in QMOF (40 % of the sample is below 0.5 eV, against 8 % of QMOF), and statistics
+over the whole sample, such as a mean absolute error or the share of gaps below a threshold, do
+not apply to QMOF as a whole. `results/checks/xtb_sample.csv` gives the composition.
+

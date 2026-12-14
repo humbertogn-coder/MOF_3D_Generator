@@ -74,3 +74,14 @@ def test_reviewed_numbers():
     provenance = pd.read_csv(ROOT / "results/checks/qmof_provenance.csv").set_index("set")
     assert tuple(provenance.loc["all", ["n", "hypothetical"]]) == (20372, 3491)
     assert tuple(provenance.loc["hold-out (20 %)", ["n", "hypothetical"]]) == (4075, 706)
+
+
+def test_the_xtb_sample_is_described_as_stratified():
+    sample = pd.read_csv(ROOT / "data/xtb/qmof_validation_subset.csv")
+    assert sample.tier.value_counts().sort_index().tolist() == [800, 800, 400]
+    edges = sample.groupby("tier").bandgap_pbe_eV.agg(["min", "max"]).sort_index()
+    assert edges["max"].iloc[0] <= 0.5 < edges["min"].iloc[1] and edges["max"].iloc[1] <= 1.5 < edges["min"].iloc[2]
+    for page in ("README.md", "data/README.md", "docs/RESULTS_MAP.md"):
+        assert "stratified by PBE" in (ROOT / page).read_text(), page
+    assert "OneDrive" not in (ROOT / "data/xtb/selection_report.txt").read_text()
+

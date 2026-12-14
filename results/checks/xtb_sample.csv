@@ -1,0 +1,4 @@
+stratum,n,pct_of_sample,min_PBE_gap_eV,max_PBE_gap_eV,median_PBE_gap_eV,pct_of_QMOF_in_this_gap_range
+tier1_conductor,800,40.0,0.001,0.5,0.25,8.207
+tier2_small_gap,800,40.0,0.501,1.499,1.0,25.064
+tier3_insulator,400,20.0,1.502,5.997,3.395,66.591

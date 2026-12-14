@@ -34,7 +34,7 @@ tables and figures that are archived here were made from them.
 | S14 | Robustness to the convergence exceptions | `table_S14_robust.csv` | `results/final/table_labels.csv`, `data/dft/dft_results.csv` | `scripts/24_paper_tables.py` |
 | S15 | Band-edge character of the 18 labels | `table_S15_band_edges.csv` | `results/band_edges/band_edge_character.csv` | `scripts/17_band_edge_character.py` (raw) |
 | S16 | Computational cost | `table_S16_compute.csv` | `results/final/table_compute.csv`, `data/dft/compute_log.csv` | `scripts/18_final_tables.py` |
-| S17 | GFN1-xTB on the QMOF subset | `table_S17_xtb_qmof.csv` | `results/xtb/xtb_summary.csv` | `scripts/13_xtb_validation.py`, `scripts/14_xtb_analysis.py` |
+| S17 | GFN1-xTB on 2,000 QMOF structures (a sample stratified by PBE gap: `data/xtb/selection_report.txt`) | `table_S17_xtb_qmof.csv` | `results/xtb/xtb_summary.csv` | `scripts/13_xtb_validation.py`, `scripts/14_xtb_analysis.py` |
 | S18 | GFN1-xTB gaps of the 18 labels | `table_S18_xtb_cand.csv` | `results/xtb_candidates/xtb_vs_dft_vs_surrogate.csv` | `scripts/16_xtb_candidates.py` |
 | S19 | Frontier orbitals of the Zn4O frameworks, xTB against DFT | `table_S19_xtb_edges.csv` | `results/band_edges/xtb_vs_dft_band_edges.csv` | `scripts/17_band_edge_character.py` (raw) |
 | S20 | Retrospective benchmark on QMOF | `table_S20_retro.csv` | `results/retro_al/retro_al_headline.csv` (per repeat: `results/retro_al/retro_al_runs.csv`) | `scripts/15_retrospective_al.py` |
@@ -78,4 +78,5 @@ tables and figures that are archived here were made from them.
 | Core-hours with and without a label, per iteration; core-hours per label | `results/checks/cost_summary.csv` |
 | State reached from each initial magnetic configuration | `results/checks/paddlewheel_spin_states.csv` |
 | Synthesised and hypothetical QMOF entries in the training and hold-out sets; hold-out error on each | `results/checks/qmof_provenance.csv`, `results/checks/qmof_holdout_by_provenance.csv` |
+| Composition of the xTB sample by stratum, against QMOF | `results/checks/xtb_sample.csv` |
 | Hits of every strategy in each of the 20 repeats | `results/retro_al/retro_al_runs.csv` |

@@ -4,8 +4,10 @@
 Re-examines the exploratory xTB screen of the original workflow. That screen ran
 xtb on the unit-cell atoms written as an .xyz file, i.e. as a *finite cluster*:
 every bond crossing the cell boundary is cut, producing dangling-bond states
-and near-zero HOMO-LUMO gaps. Here the same 2,000 QMOF structures (tiered subset,
-seed 42; data/xtb/qmof_validation_subset.csv) are computed with tblite GFN1-xTB
+and near-zero HOMO-LUMO gaps. Here the same 2,000 QMOF structures are computed with tblite
+GFN1-xTB. The sample is stratified by PBE gap, not random: 800 structures with a gap of at most
+0.5 eV, 800 between 0.5 and 1.5 eV and 400 above, drawn at random within each stratum (seed 42;
+data/xtb/qmof_validation_subset.csv, data/xtb/selection_report.txt). The two treatments are
 
   * periodic   : 3D periodic boundary conditions (Gamma point, Ewald electrostatics)
   * molecular  : the unit-cell atoms as an isolated cluster (reproduces the old setup)

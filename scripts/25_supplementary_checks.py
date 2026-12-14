@@ -16,6 +16,9 @@ cost_summary.csv
 paddlewheel_spin_states.csv
     For each M2 paddlewheel framework, the state each initial magnetic configuration converged
     to, so that energy differences are quoted between the states that were actually reached.
+xtb_sample.csv
+    The 2,000 QMOF structures of the GFN1-xTB benchmark by stratum of PBE gap: the sample is
+    stratified, not random. With --qmof, also the share of QMOF in the gap range of each stratum.
 qmof_provenance.csv, qmof_holdout_by_provenance.csv   (only with --qmof)
     How many QMOF structures of the training and hold-out sets are synthesised and how many
     hypothetical (column info.synthesized), and the hold-out error of the benchmark model
@@ -104,6 +107,23 @@ def paddlewheel_spin_states() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def xtb_sample(qmof_csv: Path | None) -> pd.DataFrame:
+    """Composition of the 2,000-structure sample of the xTB benchmark, by stratum."""
+    sample = pd.read_csv(ROOT / "data/xtb/qmof_validation_subset.csv")
+    gaps = None
+    if qmof_csv is not None:
+        gaps = pd.to_numeric(pd.read_csv(qmof_csv, low_memory=False)["outputs.pbe.bandgap"], errors="coerce").dropna()
+    rows = []
+    for tier, g in sample.groupby("tier", sort=True):
+        low, high = float(g.bandgap_pbe_eV.min()), float(g.bandgap_pbe_eV.max())
+        row = dict(stratum=tier, n=len(g), pct_of_sample=100 * len(g) / len(sample), min_PBE_gap_eV=low,
+                   max_PBE_gap_eV=high, median_PBE_gap_eV=float(g.bandgap_pbe_eV.median()))
+        if gaps is not None:
+            row["pct_of_QMOF_in_this_gap_range"] = 100 * float(((gaps >= low) & (gaps <= high)).mean())
+        rows.append(row)
+    return pd.DataFrame(rows).round(3)
+
+
 def qmof_provenance(qmof_csv: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     from sklearn.ensemble import ExtraTreesRegressor
     from sklearn.metrics import mean_absolute_error, r2_score
@@ -153,6 +173,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     tables = {"error_summary": error_summary(), "cost_summary": cost_summary(),
               "paddlewheel_spin_states": paddlewheel_spin_states()}
+    tables["xtb_sample"] = xtb_sample(Path(args.qmof) if args.qmof else None)
     if args.qmof:
         tables["qmof_provenance"], tables["qmof_holdout_by_provenance"] = qmof_provenance(Path(args.qmof))
     for name, table in tables.items():

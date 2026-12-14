@@ -74,7 +74,7 @@ the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.
 | Surrogate trends | `python scripts/10_surrogate_analysis.py --iteration 0` | `results/surrogate/*.csv` |
 | Figures | `python scripts/11_make_figures.py --iteration k` | `results/figures/*.pdf` |
 | QMOF PBE vs HSE06 | `python scripts/12_qmof_pbe_vs_hse06.py` | `results/qmof_pbe_vs_hse06/*.csv` |
-| GFN1-xTB gaps, 2,000 QMOF MOFs (~13 CPU h) | `python scripts/13_xtb_validation.py --cifs data/external/qmof_xtb_subset/cifs --mode periodic` | `results/xtb/xtb_gfn1_gaps.csv` |
+| GFN1-xTB gaps of 2,000 QMOF MOFs, a sample stratified by PBE gap (~13 CPU h) | `python scripts/13_xtb_validation.py --cifs data/external/qmof_xtb_subset/cifs --mode periodic` | `results/xtb/xtb_gfn1_gaps.csv` |
 | Periodic vs cluster xTB analysis | `python scripts/14_xtb_analysis.py` | `results/xtb/xtb_summary.csv`, `fig_xtb_periodic_vs_cluster.pdf` |
 | xTB on candidates (DFT, CHGNet, PORMAKE geometries) | `python scripts/16_xtb_candidates.py --geometry dft|chgnet|pormake` then `--summarize` | `results/xtb_candidates/*.csv`, `fig_xtb_candidates.pdf` |
 | Retrospective AL benchmark on QMOF (20 repeats, ~45 min on 2 cores) | `python scripts/15_retrospective_al.py` then `--summarize` | `results/retro_al/*.csv`, `fig_retrospective_al.pdf` |
@@ -130,6 +130,22 @@ are rebuilt deterministically by the scripts in a few minutes.
   - Two labels of iteration 0 (MOF-5 and the Cu₂ cds framework with the N-ring linker) were relaxed before protocol v2, with EDIFFG = −0.03 eV/Å, NELM = 200 and the full k-mesh. The settings of every label are in `results/tables/dft_settings_per_label.csv`.
   - Static run: EDIFF = 10⁻⁶ eV, LORBIT = 11. M₂ paddlewheels also get a broken-symmetry static (±m per M₂ unit); the lowest-energy converged spin solution gives the label (`data/dft/spin_solutions.csv`).
   - Acceptance rules (`scripts/08_parse_dft.py`): converged relaxation and static SCF, final structure passes QC, no ligand moment above 0.3 μB, no collapse (|ΔV| ≤ 20 %, Δangle ≤ 10°). A relaxation stopped by hand is accepted if Fmax ≤ 0.25 eV/Å.
+
+## What the headline numbers measure
+
+- **3.7 times more low-gap frameworks than random selection** (13.4 against 3.7 below 0.5 eV
+  after 27 labels, `results/retro_al/`) is an enrichment at a fixed number of labels, in a
+  replay on QMOF where every label is known. It comes from the ranking of the model: with the
+  initial model kept fixed the count is 13.3. It is not a gain from retraining and it is not a
+  saving of computing time: the replay has no failed runs and no cost per label. In the
+  prospective campaign 9 of 27 frameworks gave no label and used 48.3 % of the core-hours
+  (`results/checks/cost_summary.csv`). A comparison with random selection at equal core-hours
+  was not made.
+- **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean
+  predicted gap 0.50 eV, mean calculated gap 0.41 eV, largest single error 0.57 eV;
+  `results/checks/error_summary.csv`).
+- **The GFN1-xTB benchmark on QMOF** uses 2,000 structures stratified by PBE gap, in which low
+  gaps are over-represented (see `data/README.md`). Its statistics describe that sample.
 
 ## Batch selection
 

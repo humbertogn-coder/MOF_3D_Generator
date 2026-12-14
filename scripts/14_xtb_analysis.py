@@ -2,7 +2,8 @@
 """Periodic vs finite-cluster GFN1-xTB gaps against QMOF PBE gaps (SI analysis).
 
 Inputs
-  data/xtb/qmof_validation_subset.csv        2,000 QMOF structures (PBE gaps, tiers)
+  data/xtb/qmof_validation_subset.csv        2,000 QMOF structures, stratified by PBE gap
+                                             (800 / 800 / 400 below 0.5, 0.5-1.5, above 1.5 eV)
   data/xtb/original_cluster_xtb_results.csv  original screen: unit cell as a finite cluster
                                              (also carries QMOF HSE06 gaps where available)
   results/xtb/xtb_gfn1_gaps.csv              scripts/13_xtb_validation.py --mode periodic
