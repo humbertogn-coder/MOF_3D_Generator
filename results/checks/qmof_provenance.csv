@@ -1,0 +1,4 @@
+set,n,synthesised,hypothetical,pct_hypothetical
+all,20372,16881,3491,17.1
+training (80 %),16297,13512,2785,17.1
+hold-out (20 %),4075,3369,706,17.3

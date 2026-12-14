@@ -26,6 +26,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from mofal.labels import chem  # noqa: E402
 from mofal.pdos import GROUPS, site_groups  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -57,7 +58,7 @@ def short(r):
     if "long" in r["name"] and r.substituent == "Nring1":
         sub = "N-ring-BPDC"
     known = {"pcu__Zn-N16__short-H": " (MOF-5)", "pcu__Zn-N16__short-NH2": " (IRMOF-3)"}.get(r["name"], "")
-    return f"{family(r)}, {sub}{known}"
+    return f"{chem(family(r))}, {sub}{known}"
 
 
 def curves(folder: Path, sigma: float, window: float):

@@ -22,6 +22,7 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E40
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from mofal.labels import chem  # noqa: E402
 
 MM = 1 / 25.4
 SINGLE, ONEHALF, DOUBLE = 90 * MM, 140 * MM, 190 * MM
@@ -153,12 +154,12 @@ def fig_axes_effects():
     a1.axhline(0, color=INK2, lw=0.8)
     _box(a1, [pm[pm.value == m].delta_mu.values for m in mets], mets, BLUE)
     a1.set(ylabel=r"$\Delta\mu$ vs Zn analogue (eV)", xlabel="Metal (same node family, topology, linker)")
-    a1.set_title("(a) Metal, surrogate prediction", loc="left")
+    a1.set_title("(a) Metal, model prediction", loc="left")
     subs = [s for s in ["NH2", "F4", "Nring1", "F8", "Nring2"] if s in set(ps.value)]
     a2.axhline(0, color=INK2, lw=0.8)
     _box(a2, [ps[ps.value == s].delta_mu.values for s in subs], subs, ORANGE)
     a2.set(ylabel=r"$\Delta\mu$ vs H (eV)", xlabel="Substituent (same node, topology, linker length)")
-    a2.set_title("(b) Linker substituent, surrogate prediction", loc="left")
+    a2.set_title("(b) Linker substituent, model prediction", loc="left")
     fig.tight_layout()
     save(fig, "fig_surrogate_axis_effects")
 
@@ -168,12 +169,13 @@ def fig_heatmap(pred):
     rows = []
     for fam, g in pred.groupby("node_family"):
         for m in [x for x in METAL_ORDER if x in set(g.metal)]:
-            rows.append((f"{m} | {fam}", g[g.metal == m].groupby("linker_label").mu.mean().reindex(lab_order)))
+            rows.append((chem(f"{m} | {fam}"), g[g.metal == m].groupby("linker_label").mu.mean().reindex(lab_order)))
     mat = pd.DataFrame({k: v for k, v in rows}).T
     fig, ax = plt.subplots(figsize=(DOUBLE, 0.2 * len(mat) + 0.9))
     norm = TwoSlopeNorm(vcenter=1.0, vmin=min(0.3, np.nanmin(mat.values)), vmax=max(2.0, np.nanmax(mat.values)))
     im = ax.imshow(mat.values, cmap=DIV, norm=norm, aspect="auto")
-    ax.set_xticks(range(len(lab_order)), [l.replace("short-", "BDC ").replace("long-", "BPDC ") for l in lab_order],
+    names = {"H": "", "NH2": "NH2-", "F4": "F4-", "F8": "F8-", "Nring1": "N-ring-", "Nring2": "N2-ring-"}
+    ax.set_xticks(range(len(lab_order)), [chem(names[l.split("-")[1]] + ("BDC" if l.startswith("short") else "BPDC")) for l in lab_order],
                   rotation=30, ha="right")
     ax.set_yticks(range(len(mat)), mat.index)
     ax.grid(False)

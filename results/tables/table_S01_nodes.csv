@@ -1,0 +1,17 @@
+PORMAKE node,Composition,Family,Metal,Nets,Frameworks passing QC
+N317,Co_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Co,"cds, nbo",14
+N409,Cu_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Cu,"cds, nbo",14
+N355,Fe_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Fe,"cds, nbo",14
+N288,Mn_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Mn,cds,8
+N153,Zn_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Zn,"cds, nbo",16
+N398,Co_{2}(CO_{2})_{4},M_{2}(CO_{2})_{4}-tetrahedral,Co,dia,5
+N649,Ni_{2}(CO_{2})_{4},M_{2}(CO_{2})_{4}-tetrahedral,Ni,dia,5
+N256,Zn_{2}(CO_{2})_{4},M_{2}(CO_{2})_{4}-tetrahedral,Zn,dia,5
+N491,Co_{3}(CO_{2})_{6},M_{3}(CO_{2})_{6},Co,pcu,6
+N334,Fe_{3}(CO_{2})_{6},M_{3}(CO_{2})_{6},Fe,pcu,5
+N406,Mg_{3}(CO_{2})_{6} (closed-shell s-block reference),M_{3}(CO_{2})_{6},Mg,pcu,7
+N548,Mn_{3}(CO_{2})_{6},M_{3}(CO_{2})_{6},Mn,pcu,5
+N382,Zn_{3}(CO_{2})_{6},M_{3}(CO_{2})_{6},Zn,pcu,4
+N35,Co_{4}(CO_{2})_{8},M_{4}(CO_{2})_{8},Co,bcu,7
+N350,Fe_{4}(CO_{2})_{8},M_{4}(CO_{2})_{8},Fe,bcu,8
+N16,Zn_{4}O(CO_{2})_{6},Zn_{4}O(CO_{2})_{6},Zn,pcu,8

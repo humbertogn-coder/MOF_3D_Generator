@@ -1,0 +1,10 @@
+Parameter,Value,Note
+Regressor,ExtraTreesRegressor (scikit-learn 1.9),"feature set C, 64 descriptors"
+n_estimators,300,per ensemble member
+max_features,sqrt,
+min_samples_leaf,2,
+Ensemble,"5 members, seeds 42, 123, 456, 789, 2024",μ = mean of member means
+Uncertainty σ,"standard deviation over the 1,500 trees of the five members",spread of member means (0.03 eV) also reported
+Benchmark split,"80/20, stratified by gap < 1 eV, random_state = 42",same split for all models and feature sets
+Missing values,median imputation,
+OOD flag,"density, PLD, n_atoms, metal fraction or C per atom outside the 5–95 % range of QMOF",89 of 131 frameworks flagged

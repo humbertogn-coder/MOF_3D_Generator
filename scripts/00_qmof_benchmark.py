@@ -12,7 +12,7 @@ Usage
 Outputs
 -------
     benchmark_regression.csv, benchmark_classification.csv, benchmark_combined.csv
-    table_S1_feature_set_C.csv (the table reported in the SI)
+    table_benchmark_feature_set_C.csv (the benchmark table of the SI)
 """
 from __future__ import annotations
 
@@ -181,7 +181,7 @@ def main():
         c["ROC_AUC"] = c.classifier_used.map(cc["ROC_AUC"])
         c["F1"] = c.classifier_used.map(cc["F1"])
         c[["model", "R2", "MAE_eV", "RMSE_eV", "Spearman", "classifier_used", "ROC_AUC", "F1"]] \
-            .round(3).to_csv(out / "table_S1_feature_set_C.csv", index=False)
+            .round(3).to_csv(out / "table_benchmark_feature_set_C.csv", index=False)
 
 
 if __name__ == "__main__":

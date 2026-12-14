@@ -1,0 +1,6 @@
+Set,Features,Content,R^{2} (ET),MAE (eV),ROC AUC
+A,8,"n_atoms, density, PLD, LCD, cell volume, LCD − PLD, LCD/PLD, volume per atom",0.13,0.85,0.68
+B,30,"A + aggregate composition (metal counts and fractions, open-shell 3d flag and fraction, C/N/O/H per atom, ratios, heteroatom fraction, mean and std of Z and electronegativity)",0.72,0.43,0.93
+C,64,B + fractions of 34 common elements (selected),0.75,0.39,0.95
+D,64 + 4,"C + categorical topology, primary metal, crystal system and node SMILES (one-hot)",0.75,0.40,0.95
+E,68 + 4,"D + four PBE-derived quantities per atom (energy, vdW, electronic, |magmom|); reference only, leakage",0.77,0.39,0.95

@@ -1,0 +1,4 @@
+subset,n,mean_PBE_gap_eV,pct_gap_lt_1_eV,R2,MAE_eV,bias_eV
+"hold-out, all",4075,2.085,23.117,0.751,0.394,0.007
+"hold-out, synthesised",3369,2.138,24.933,0.763,0.401,0.007
+"hold-out, hypothetical",706,1.831,14.448,0.562,0.362,0.007

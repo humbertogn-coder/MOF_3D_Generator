@@ -1,0 +1,5 @@
+Iteration,Labels in training,Submitted,Accepted,Collapsed / sheared,Other failures,MAE (eV),Bias (eV),Within 2σ,Gap < 1 eV,Gap < 0.5 eV,Core-hours
+0,0,11,6,3,2,0.44,-0.12,5/6,5,2,"16,081"
+1,6,8,6,2,0,0.43,-0.21,5/6,4,3,"4,782"
+2,11,8,6,0,2,0.43,-0.27,5/6,4,3,"3,741"
+All,,27,18,5,4,0.43,-0.20,15/18,13,8,"24,604"

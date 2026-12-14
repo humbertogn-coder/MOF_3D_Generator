@@ -1,0 +1,4 @@
+Known MOF,Formula (cell),Composition reproduced,Passes QC,Density built (g cm^{−3}),Density QMOF,QMOF PBE gap (eV),QMOF entries
+MOF-5 (IRMOF-1),C_{24}H_{12}O_{13}Zn_{4},yes,yes,0.55,0.78,3.52,3
+IRMOF-10,C_{42}H_{24}O_{13}Zn_{4},yes,yes,0.29,0.32,3.13,1
+IRMOF-3,C_{24}H_{15}N_{3}O_{13}Zn_{4},yes,yes,0.64,0.71,2.35,3

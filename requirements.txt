@@ -12,3 +12,7 @@ xgboost==3.4.1
 lightgbm==4.7.0
 shap==0.52.0
 matplotlib==3.11.2
+# xTB (scripts 13, 14, 16 and 17): tblite 0.4. The numbers depend a little on the version:
+# recomputed with tblite 0.8.0, the gaps of the five Zn4O labels differ from the archived
+# ones by up to 0.03 eV. The archived xTB results are the ones of the paper.
+# tblite==0.4.*

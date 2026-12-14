@@ -1,0 +1,13 @@
+Regressor,R^{2},MAE (eV),RMSE (eV),Spearman ρ,Classifier,ROC AUC,F_{1}
+Ridge,0.60,0.54,0.72,0.77,LogisticRegression,0.91,0.74
+ElasticNet,0.60,0.54,0.72,0.77,LogisticRegression,0.91,0.74
+KNN,0.69,0.45,0.63,0.82,KNN,0.93,0.76
+SVR_RBF,0.69,0.44,0.63,0.83,SVC_RBF,0.93,0.77
+RandomForest,0.74,0.41,0.57,0.86,RandomForest,0.95,0.80
+ExtraTrees,0.75,0.39,0.56,0.86,ExtraTrees,0.95,0.81
+GradientBoosting,0.68,0.48,0.65,0.81,GradientBoosting,0.93,0.78
+HistGradientBoosting,0.71,0.44,0.61,0.83,HistGradientBoosting,0.94,0.77
+MLP,0.70,0.45,0.62,0.83,MLP,0.93,0.77
+XGBoost,0.75,0.41,0.57,0.86,XGBoost,0.94,0.80
+LightGBM,0.74,0.41,0.58,0.85,LightGBM,0.94,0.80
+DummyMean,-0.00,0.94,1.13,–,DummyMostFrequent,0.50,0.00

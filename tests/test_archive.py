@@ -1,0 +1,76 @@
+"""The archive is consistent with itself: batches, tables and the map of results."""
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from mofal.labels import chem  # noqa: E402
+
+
+def _script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_batches_and_rankings_follow_from_the_archived_rules():
+    verify = _script("23_verify_archive")
+    assert verify.check_batches()
+    assert verify.check_relax_inputs()
+
+
+def test_iteration_0_used_three_per_net():
+    rules = json.loads((ROOT / "data/al/iter0/selection_rules.json").read_text())
+    assert (rules["max_per_topology"], rules["max_per_metal"], rules["max_per_substituent"]) == (3, 2, 3)
+    batch = pd.read_csv(ROOT / "data/al/iter0/selected_batch.csv")
+    assert len(batch) == 11 and batch.topology.value_counts().max() == 3
+    table = pd.read_csv(ROOT / "results/tables/table_S09_acquisition.csv")
+    assert table["Diversity caps"].iloc[0] == "3 per net, 2 per metal, 3 per substituent"
+
+
+def test_every_relaxation_input_has_the_nsw_of_the_table():
+    values = set()
+    for path in (ROOT / "runs").glob("iter*/*/relax/INCAR"):
+        values.add(re.search(r"^\s*NSW\s*=\s*(\d+)", path.read_text(), re.M).group(1))
+    assert values == {"300"}
+    table = pd.read_csv(ROOT / "results/tables/table_S10_vasp.csv").set_index("Parameter")
+    assert table.loc["IBRION / ISIF / NSW", "Relaxation"].startswith("2 / 3 / 300 per round")
+
+
+def test_the_map_names_files_that_exist():
+    text = (ROOT / "docs/RESULTS_MAP.md").read_text()
+    paths = set(re.findall(r"`((?:results|data|scripts|src|hpc)/[^`*<> ]+)", text))
+    paths |= {f"results/tables/{name}" for name in re.findall(r"`((?:table_\w+|dft_settings_per_label|numbers_in_text)\.(?:csv|json))`", text)}
+    paths |= {f"results/figures/{name}" for name in re.findall(r"`((?:fig_\w+|graphical_abstract)\.pdf)`", text)}
+    assert len(paths) > 80
+    missing = sorted(p for p in paths if not (ROOT / p).exists())
+    assert not missing, missing
+    tables = {p.name for p in (ROOT / "results/tables").glob("table_*.csv")}
+    assert tables == set(re.findall(r"`(table_\w+\.csv)`", text))
+
+
+def test_chemical_labels_get_subscripts():
+    assert chem("Fe4 bcu") == "Fe$_{4}$ bcu" and chem("F4-BDC") == "F$_{4}$-BDC"
+    assert chem("Fe4 bcu, F4-BDC") == "Fe$_{4}$ bcu, F$_{4}$-BDC"
+    assert chem("Zn4O pcu") == "Zn$_{4}$O pcu" and chem("N2-ring-BPDC") == "N$_{2}$-ring-BPDC"
+    assert chem("NH2-BDC (IRMOF-3)") == "NH$_{2}$-BDC (IRMOF-3)"
+    for unchanged in ("BDC (MOF-5)", "PBE-D3 label", "open-shell 3d", "N-ring-BDC", "F$_4$-BDC"):
+        assert chem(unchanged) == unchanged
+
+
+def test_reviewed_numbers():
+    errors = pd.read_csv(ROOT / "results/checks/error_summary.csv").set_index(["group", "estimate"])
+    model = errors.loc[("open-shell 3d", "model before DFT")]
+    assert model.n == 13 and model.MAE_eV == 0.233 and abs(model.mean_dft_gap_eV - 0.405) < 1e-9
+    assert errors.loc[("closed-shell Zn4O", "GFN1-xTB, pre-relaxed geometry")].max_abs_error_eV == 0.419
+    cost = pd.read_csv(ROOT / "results/checks/cost_summary.csv").set_index("iteration").loc["all"]
+    assert (cost.core_h_total, cost.core_h_frameworks_without_label, cost.pct_core_h_without_label) == (24604.0, 11894.0, 48.3)
+    provenance = pd.read_csv(ROOT / "results/checks/qmof_provenance.csv").set_index("set")
+    assert tuple(provenance.loc["all", ["n", "hypothetical"]]) == (20372, 3491)
+    assert tuple(provenance.loc["hold-out (20 %)", ["n", "hypothetical"]]) == (4075, 706)

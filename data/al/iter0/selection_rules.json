@@ -1,0 +1,22 @@
+{
+  "iteration": 0,
+  "n": 11,
+  "exclude_family": [],
+  "exclude_combo": [],
+  "max_atoms": null,
+  "max_per_topology": 3,
+  "max_per_metal": 2,
+  "max_per_substituent": 3,
+  "kappa": 1.0,
+  "alpha": 0.3,
+  "beta": 0.5,
+  "sigma": "tree",
+  "forced": [
+    "pcu__Zn-N16__short-H",
+    "cds__Zn-N153__short-H"
+  ],
+  "n_not_yet_computed": 131,
+  "n_eligible": 131,
+  "n_topo_labels": {},
+  "note": "Written on 2026-12-13. Iteration 0 was run before scripts/06_select_batch.py recorded its settings, so this file was reconstructed. The cap of 3 per net was given on the command line (the default in src/mofal/acquisition.py is 2). With the values in this file the archived acquisition_ranking.csv gives selected_batch.csv exactly (scripts/23_verify_archive.py)."
+}

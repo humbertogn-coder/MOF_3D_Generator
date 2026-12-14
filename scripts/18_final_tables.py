@@ -27,6 +27,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from mofal.labels import chem  # noqa: E402
 OUT = ROOT / "results/final"
 FAMILY = {("pcu", "Zn"): "Zn4O pcu", ("bcu", "Co"): "Co4 bcu", ("bcu", "Fe"): "Fe4 bcu",
           ("cds", "Cu"): "Cu2 cds", ("cds", "Co"): "Co2 cds", ("cds", "Fe"): "Fe2 cds",
@@ -212,7 +213,7 @@ def figures(lab, d):
     ax.plot(lim, lim, color=INK2, lw=0.8, ls="--", zorder=1)
     ax.fill_between(lim, [l - 0.5 for l in lim], [l + 0.5 for l in lim], color="#e9e8e4", zorder=0, lw=0)
     mk = {0: "o", 1: "s", 2: "^"}
-    for shell, col, lab_s in ((True, BLUE, "closed-shell Zn4O"), (False, ORANGE, "open-shell 3d")):
+    for shell, col, lab_s in ((True, BLUE, "closed-shell " + chem("Zn4O")), (False, ORANGE, "open-shell 3d")):
         for k in (0, 1, 2):
             g = lab[(lab.closed_shell == shell) & (lab.iteration == k)]
             if len(g) == 0:
@@ -226,7 +227,7 @@ def figures(lab, d):
     ax.set_xlim(lim)
     ax.set_ylim(lim)
     ax.set_xlabel("PBE-D3 band gap of the DFT label (eV)")
-    ax.set_ylabel("surrogate prediction μ ± σ before the calculation (eV)")
+    ax.set_ylabel("model prediction μ ± σ before the calculation (eV)")
     ax.legend(frameon=False, loc="upper left", handletextpad=0.3)
     ax.text(3.8, 3.2, "±0.5 eV", fontsize=6, color=INK2, ha="right")
     fig.savefig(fdir / "fig_al_prospective.pdf")
@@ -251,12 +252,12 @@ def figures(lab, d):
     fig, ax = plt.subplots(figsize=(90 * MM, 95 * MM))
     ax.hlines(rows.ypos, rows.mu_prospective, rows.gap_eV, color="#d9d8d3", lw=1.2, zorder=1)
     ax.scatter(rows.mu_prospective, rows.ypos, marker="o", s=20, facecolor="white", edgecolor=GRAY, lw=1.0,
-               zorder=2, label="surrogate μ before DFT")
-    for shell, col, lab_s in ((True, BLUE, "PBE-D3 label, closed-shell Zn4O"), (False, ORANGE, "PBE-D3 label, open-shell 3d")):
+               zorder=2, label="model μ before DFT")
+    for shell, col, lab_s in ((True, BLUE, "PBE-D3 label, closed-shell " + chem("Zn4O")), (False, ORANGE, "PBE-D3 label, open-shell 3d")):
         g = rows[rows.closed_shell == shell]
         ax.scatter(g.gap_eV, g.ypos, marker="o", s=22, color=col, zorder=3, label=lab_s)
     ax.set_yticks(rows.ypos)
-    ax.set_yticklabels([f"{r.linker}{' (' + r.known_mof + ')' if r.known_mof else ''}"
+    ax.set_yticklabels([f"{chem(r.linker)}{' (' + r.known_mof + ')' if r.known_mof else ''}"
                         + (f"  [{r.spin_state}]" if r.spin_state in ("AFM", "NM (low spin)") else "")
                         for r in rows.itertuples()], fontsize=6.5)
     ax.invert_yaxis()
@@ -264,7 +265,7 @@ def figures(lab, d):
     ax.grid(axis="y", visible=False)
     for f in fams:
         g = rows[rows.family == f]
-        ax.text(4.05, g.ypos.mean(), f, va="center", ha="left", fontsize=6.5, color=INK2)
+        ax.text(4.05, g.ypos.mean(), chem(f), va="center", ha="left", fontsize=6.5, color=INK2)
         ax.axhline(g.ypos.max() + 0.8, color=INK2, lw=0.4, ls=":")
     ax.set_xlim(-0.1, 4.0)
     ax.set_xlabel("band gap (eV)")

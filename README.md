@@ -1,8 +1,13 @@
 # Active learning for low-band-gap 3D metal–organic frameworks
 
-Code and data for the manuscript *"Active learning workflow for the systematic
-identification of three-dimensional metal–organic framework candidates with low
-band gap"* (C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena; Texas A&M University).
+Code and data for the manuscript *"Active learning guided screening of three-dimensional
+metal-organic frameworks: prospective DFT validation and the limits of band gap prediction"*
+(C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena; Texas A&M University).
+
+Every table and figure of the manuscript and of its Supporting Information is listed in
+[docs/RESULTS_MAP.md](docs/RESULTS_MAP.md) with the script that makes it and the file it is
+made from. `python scripts/23_verify_archive.py` checks that the archived batches and labels
+follow from the archived inputs.
 
 The workflow:
 
@@ -30,15 +35,17 @@ src/mofal/             library code
   vasp.py              VASP inputs (no POTCAR) and output parsing
   pdos.py              band-edge (VBM/CBM) orbital character from PDOS
 scripts/               numbered pipeline steps (see below)
-manuscript/            sources that build the manuscript, SI and highlights from results/
+docs/RESULTS_MAP.md    every table and figure of the paper: script and source file
 hpc/                   SLURM driver and POTCAR helper for the cluster
 data/
   external/            QMOF csv (not redistributed; see data/external/README.md)
   pormake_audit/       audit of all PORMAKE nodes/edges (charge balance, carboxylates)
   catalogue/           catalogue.csv (all), passed.csv (QC-passed), cifs/, zeopp.csv
-  al/iter<k>/          predictions, acquisition ranking, selected batch per iteration
+  al/iter<k>/          predictions, acquisition ranking, selection rules and selected batch per iteration
   dft/                 dft_results.csv (gaps, convergence, QC, label_ok), spin_solutions.csv, compute_log.csv
 results/               benchmark, surrogate analysis, xTB, retro_al, band_edges, final tables, figures (PDF/PNG)
+  tables/              every table of the paper and SI as CSV (scripts/24_paper_tables.py)
+  checks/              errors, cost, spin states and QMOF provenance (scripts/25_supplementary_checks.py)
 ```
 
 ## Installation
@@ -49,18 +56,19 @@ conda activate mofal
 ```
 
 Tested with Python 3.13. Key packages: PORMAKE 0.2.3, ASE, pymatgen, scikit-learn,
-pyzeo (Zeo++ bindings), xgboost, lightgbm, shap.
+pyzeo (Zeo++ bindings), xgboost, lightgbm, shap; tblite for the xTB scripts and chgnet for
+the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.txt`).
 
 ## Reproducing the results
 
 | Step | Command | Produces |
 |---|---|---|
-| QMOF benchmark (Table S1) | `python scripts/00_qmof_benchmark.py --qmof data/external/qmof.csv --out results/benchmark` | `results/benchmark/*.csv` |
-| PORMAKE audit (Table S2) | `python scripts/01_audit_pormake_bbs.py --out data/pormake_audit` | `nodes.csv`, `edges.csv` |
+| QMOF benchmark (Tables S6 and S7) | `python scripts/00_qmof_benchmark.py --qmof data/external/qmof.csv --out results/benchmark` | `results/benchmark/*.csv` |
+| PORMAKE audit (Tables S1 and S2) | `python scripts/01_audit_pormake_bbs.py --out data/pormake_audit` | `nodes.csv`, `edges.csv` |
 | Catalogue + QC | `python scripts/02_generate_catalogue.py --out data/catalogue` | `catalogue.csv`, `passed.csv`, `cifs/` |
 | Pore descriptors | `python scripts/03_zeopp.py` | `data/catalogue/zeopp.csv` |
 | Surrogate, iteration k | `python scripts/05_train_predict.py --iteration k [--dft data/dft/dft_results.csv]` | `data/al/iter<k>/predictions.csv` |
-| Batch selection | `python scripts/06_select_batch.py --iteration k --n N [--dft ...]` | `selected_batch.csv` |
+| Batch selection (Table S9; the settings of each iteration are in `data/al/iter<k>/selection_rules.json`) | `python scripts/06_select_batch.py --iteration k --n N [--dft ...]`; see "Batch selection" below for the three commands | `selected_batch.csv`, `selection_rules.json` |
 | VASP inputs | `python scripts/07_prepare_vasp.py --batch data/al/iter<k>/selected_batch.csv --out runs/iter<k>` | `runs/iter<k>/<name>/` |
 | Parse DFT | `python scripts/08_parse_dft.py --runs runs/iter<k> --iteration k` | `data/dft/dft_results.csv` |
 | Surrogate trends | `python scripts/10_surrogate_analysis.py --iteration 0` | `results/surrogate/*.csv` |
@@ -75,7 +83,9 @@ pyzeo (Zeo++ bindings), xgboost, lightgbm, shap.
 | DOS / PDOS figures of the 18 labels | `python scripts/19_dos_figures.py` | `fig_dos_representative.pdf`, `fig_S_dos_all.pdf`, `results/band_edges/dos_curves/` |
 | Workflow schematic and graphical abstract | `python scripts/20_workflow_figure.py`, `python scripts/21_graphical_abstract.py` | `fig_workflow.pdf`, `graphical_abstract.png` |
 | Structure drawings (six families, two collapses; all 18 labels) | `python scripts/22_structure_figures.py` | `fig_structures.pdf`, `fig_S_structures_all.pdf` |
-| Manuscript, SI and highlights (.docx) | see `manuscript/README.md` | `manuscript/*.docx` |
+| Tables of the paper and SI as CSV | `python scripts/24_paper_tables.py` | `results/tables/*.csv` |
+| Errors, cost, spin states, QMOF provenance | `python scripts/25_supplementary_checks.py --qmof data/external/qmof.csv` | `results/checks/*.csv` |
+| Check batches, relaxation inputs and (with the raw outputs) labels | `python scripts/23_verify_archive.py [--raw DIR]` | printed report, exit code |
 
 All random seeds are fixed. The benchmark split is `train_test_split(test_size=0.2,
 stratify=gap<1 eV, random_state=42)`; the surrogate ensemble uses seeds
@@ -109,21 +119,62 @@ are rebuilt deterministically by the scripts in a few minutes.
 - **Surrogate.** Five ExtraTrees regressors (300 trees, `max_features="sqrt"`, `min_samples_leaf=2`). μ is the ensemble mean; σ is the spread over all trees of all members (`sigma_tree`). The spread of the five member means (`sigma_seed`) is also reported.
 - **Acquisition.**
   - Score: `mu - kappa*sigma - alpha/max(1, N_topo) + beta*I_ood`, with κ = 1.0, α = 0.3 and β = 0.5.
-  - Selection keeps at most 2 candidates per topology and 2 per metal in each batch.
   - I_ood = 1 if density, PLD, n_atoms, metal fraction or C/atom lies outside the 5–95 % range of QMOF.
+  - Selection walks the ranking and keeps at most a given number of candidates per net, per metal and per
+    substituent in a batch. The caps were set per iteration (see "Batch selection" below); the
+    defaults in `src/mofal/acquisition.py` (2, 2, 3) were not used for any batch of the paper.
 - **DFT** (VASP 6.3.2, protocol v2; details in `hpc/README.md`).
   - Settings: PBE-D3(BJ), 520 eV cutoff, spin polarised with a high-spin ferromagnetic initial guess, Γ-centred k-mesh with n_i = round(25 Å / a_i) (Γ only for relaxations when all lattice vectors are ≥ 12 Å), ALGO = All for Fe, Co and Ni.
   - Starting geometry: CHGNet pre-relaxation (iterations 1–2; `scripts/09_prerelax_chgnet.py`).
-  - Relaxation: full cell (ISIF = 3, EDIFFG = −0.05 eV/Å), restarted until a restarted round reports "reached required accuracy".
+  - Relaxation: full cell (ISIF = 3, EDIFFG = −0.05 eV/Å, NSW = 300 per round, at most 6 rounds per job), restarted until a restarted round reports "reached required accuracy".
+  - Two labels of iteration 0 (MOF-5 and the Cu₂ cds framework with the N-ring linker) were relaxed before protocol v2, with EDIFFG = −0.03 eV/Å, NELM = 200 and the full k-mesh. The settings of every label are in `results/tables/dft_settings_per_label.csv`.
   - Static run: EDIFF = 10⁻⁶ eV, LORBIT = 11. M₂ paddlewheels also get a broken-symmetry static (±m per M₂ unit); the lowest-energy converged spin solution gives the label (`data/dft/spin_solutions.csv`).
   - Acceptance rules (`scripts/08_parse_dft.py`): converged relaxation and static SCF, final structure passes QC, no ligand moment above 0.3 μB, no collapse (|ΔV| ≤ 20 %, Δangle ≤ 10°). A relaxation stopped by hand is accepted if Fmax ≤ 0.25 eV/Å.
 
+## Batch selection
+
+The three batches of the paper were selected with these settings (Table S9). Each is
+reproduced from its archived ranking by `python scripts/23_verify_archive.py`.
+
+| Iteration | Command | Caps per net / metal / substituent | Forced | Eligibility |
+|---|---|---|---|---|
+| 0 | `python scripts/06_select_batch.py --iteration 0 --n 11 --max_per_topology 3 --forced pcu__Zn-N16__short-H cds__Zn-N153__short-H` | 3 / 2 / 3 | MOF-5 and the Zn₂ cds framework with BDC (closed-shell references) | all 131 |
+| 1 | `python scripts/06_select_batch.py --iteration 1 --n 8 --dft data/dft/dft_results.csv --max_per_topology 4 --max_per_substituent 4 --forced cds__Mn-N288__short-F4 --exclude_family "M3(CO2)6" --exclude_combo "M2(CO2)4-paddlewheel:cds:Zn" --max_atoms 160` | 4 / 2 / 4 | Mn₂ cds with F₄-BDC | 42 of 120 |
+| 2 | `python scripts/06_select_batch.py --iteration 2 --n 8 --dft data/dft/dft_results.csv --max_per_topology 4 --max_per_substituent 4 --exclude_family "M3(CO2)6" --exclude_combo "M2(CO2)4-paddlewheel:cds:Zn" "M2(CO2)4-paddlewheel:cds:Mn" "M4(CO2)8:bcu:Fe" --max_atoms 160` | 4 / 2 / 4 | none | 26 |
+
+The file `selection_rules.json` of iteration 0 was written afterwards (the script did not record
+its settings yet when that batch was selected); its note says so. The two closed-shell references
+of iteration 0 are forced and count toward the caps. With `--dft`, the commands read the DFT table
+as it is now, which holds more labels than when iterations 1 and 2 were run; the archived rankings
+are the ones the batches were selected from.
+
 ## Data availability
 
-The CIFs, QC tables, predictions and DFT summary tables are in this repository.
-Raw VASP outputs (`vasprun.xml`, `OUTCAR`, `DOSCAR`; POTCARs excluded for licence
-reasons) are deposited on Zenodo: DOI to be added. QMOF is available from
-https://doi.org/10.6084/m9.figshare.13147324 (cite Rosen et al., Matter 2021).
+The CIFs, QC tables, predictions, selection rules and DFT summary tables are in this
+repository, together with the inputs (INCAR, KPOINTS, POSCAR, POTCAR.spec) and the OSZICAR
+and EIGENVAL files of the runs.
+
+The raw VASP outputs of every run (`OUTCAR`, `vasprun.xml`, `DOSCAR`, `OSZICAR`, `CONTCAR`; all
+spin solutions; POTCAR files excluded for licence reasons) are in a separate data archive,
+because of their size (4.7 GB, 290 MB compressed). It holds the folders `iter0`, `iter1` and
+`iter2`, with the same structure as `runs/`. It will be deposited on Zenodo with the release
+that accompanies the paper, and its DOI will be given here and in the paper. With the archive
+unpacked in a folder `raw/`:
+
+```bash
+python scripts/23_verify_archive.py --raw raw      # parses every run again and compares with data/dft/
+cp -rn raw/iter0/. runs/iter0/ && cp -rn raw/iter1/. runs/iter1/ && cp -rn raw/iter2/. runs/iter2/
+python scripts/17_band_edge_character.py           # band-edge character from the projections
+python scripts/19_dos_figures.py                   # DOS figures
+```
+
+The EIGENVAL file of a broken-symmetry static run (`static_bs/`) was not collected from the
+cluster; the eigenvalues of those runs are in their `vasprun.xml`.
+
+QMOF is available from https://doi.org/10.6084/m9.figshare.13147324 (cite Rosen et al.,
+Matter 2021). Of its 20,372 structures, 16,881 are marked as synthesised and 3,491 as
+hypothetical (`info.synthesized`); `results/checks/qmof_provenance.csv` gives the split of the
+training and hold-out sets.
 
 ## License
 

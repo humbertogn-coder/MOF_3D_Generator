@@ -969,7 +969,7 @@
    ],
    [
     "IBRION / ISIF / NSW",
-    "2 / 3 / 600",
+    "2 / 3 / 300 per round, at most 6 rounds per job",
     "−1 / – / 0",
     "−1 / – / 0"
    ],
@@ -2807,9 +2807,9 @@
     "0",
     "131",
     "11",
-    "2 per net, 2 per metal",
+    "3 per net, 2 per metal, 3 per substituent",
     "none",
-    "MOF-5, Zn_{2} cds (closed-shell references)",
+    "MOF-5, Zn_{2} cds BDC",
     "1.0 / 0.3 / 0.5"
    ],
    [
@@ -2819,7 +2819,7 @@
     "8",
     "4 per net, 2 per metal, 4 per substituent",
     "family M_{3}(CO_{2})_{6}; paddlewheel:cds:Zn; ≤ 160 atoms",
-    "Mn_{2} cds F_{4}-BDC (anchor of the metal series)",
+    "Mn_{2} cds F_{4}-BDC",
     "1.0 / 0.3 / 0.5"
    ],
    [

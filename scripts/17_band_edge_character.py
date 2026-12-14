@@ -40,6 +40,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from mofal.labels import chem  # noqa: E402
 from mofal.pdos import GROUPS, band_edge_character, band_edge_projection, site_groups  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -164,7 +165,7 @@ def figure():
                 ax.axhline(y[i] + 0.5, color=INK2, lw=0.5, ls=":")
     starts = [0] + [i for i in range(1, len(t)) if fam[i] != fam[i - 1]] + [len(t)]
     for a, b in zip(starts[:-1], starts[1:]):
-        axes[1].text(1.02, y[a:b].mean(), fam[a], transform=axes[1].get_yaxis_transform(),
+        axes[1].text(1.02, y[a:b].mean(), chem(fam[a]), transform=axes[1].get_yaxis_transform(),
                      va="center", ha="left", fontsize=6.5, color=INK2)
     axes[0].legend(ncol=4, loc="upper center", bbox_to_anchor=(1.04, -0.12), frameon=False,
                    handlelength=1.0, columnspacing=1.2)

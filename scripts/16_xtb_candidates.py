@@ -177,7 +177,7 @@ def summarize():
         g = cmp_.closed_shell == shell
         lab_s = "closed-shell Zn" if shell else "open-shell 3d"
         ax.scatter(cmp_.loc[g, "gap_dft"], cmp_.loc[g, "mu_prospective"], marker=mk, s=22,
-                   color="#8a8984", label=f"surrogate, {lab_s}", zorder=3)
+                   color="#8a8984", label=f"model, {lab_s}", zorder=3)
         if best_xtb is not None:
             ax.scatter(cmp_.loc[g, "gap_dft"], best_xtb[g], marker=mk, s=22, color="#2a78d6",
                        label=f"GFN1-xTB (DFT geometry), {lab_s}", zorder=4)

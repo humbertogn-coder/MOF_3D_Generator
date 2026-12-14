@@ -1,0 +1,9 @@
+PORMAKE edge,Assembled dicarboxylate linker,Label,Frameworks passing QC
+E107,phenylpyridine dicarboxylate,"BPDC-type, Nring1",14
+E14,"1,4-benzenedicarboxylate (BDC)","BDC-type, H",20
+E145,octafluoro-BPDC,"BPDC-type, F_{8}",15
+E166,"pyridine-2,5-dicarboxylate","BDC-type, Nring1",19
+E228,"2,3,5,6-tetrafluoro-BDC","BDC-type, F_{4}",18
+E34,"4,4'-biphenyldicarboxylate (BPDC)","BPDC-type, H",14
+E35,bipyridine dicarboxylate,"BPDC-type, Nring2",14
+E72,2-amino-BDC,"BDC-type, NH_{2}",17

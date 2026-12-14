@@ -1,16 +1,46 @@
 #!/usr/bin/env python3
-"""Build tables.json (header/rows for every manuscript and SI table) and image_sizes.json
-from the repository outputs, so that no number is typed by hand."""
+"""Write every table of the paper and of the Supporting Information as a CSV file.
+
+Each table is built from the files of this repository; no value is typed by hand. The batch
+selection table is read from data/al/iter<k>/selection_rules.json and the table of VASP
+settings from src/mofal/vasp.py and from the INCAR and KPOINTS files in runs/.
+
+Usage
+-----
+    python scripts/24_paper_tables.py
+
+Outputs (results/tables/)
+-------------------------
+    table_<n>_<name>.csv      tables of the main text
+    table_S<nn>_<name>.csv    tables of the Supporting Information, numbered as in the submission
+    dft_settings_per_label.csv  the settings of the relaxation and static run of each accepted label
+    numbers_in_text.json      numbers quoted in the text that are not a table cell
+    tables.json               all tables in one file (header and rows)
+
+In the cells, "_{...}" marks a subscript and "^{...}" a superscript.
+"""
 import json
 import re
+import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image
 
 REPO = Path(__file__).resolve().parents[1]
-OUT = Path(__file__).resolve().parent
+OUT = REPO / "results/tables"
+OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(REPO / "src"))
+from mofal import vasp as _vasp  # noqa: E402
+
+# Number of each table in the submitted manuscript and Supporting Information.
+NUMBER = {"labels": "1", "al_eval": "2", "xtb": "3",
+          "nodes": "S01", "linkers": "S02", "qc": "S03", "catalogue": "S04", "known": "S05",
+          "benchmark": "S06", "feature_sets": "S07", "hyper": "S08", "acquisition": "S09", "vasp": "S10",
+          "labels_full": "S11", "spin": "S12", "excluded": "S13", "robust": "S14", "band_edges": "S15",
+          "compute": "S16", "xtb_qmof": "S17", "xtb_cand": "S18", "xtb_edges": "S19", "retro": "S20",
+          "hse": "S21"}
 T = {}
 SUB = {"H": "H", "NH2": "NH_{2}", "F4": "F_{4}", "F8": "F_{8}", "Nring1": "N-ring", "Nring2": "N_{2}-ring"}
 FAM = {"Zn4O pcu": "Zn_{4}O pcu", "Co4 bcu": "Co_{4} bcu", "Fe4 bcu": "Fe_{4} bcu", "Cu2 cds": "Cu_{2} cds",
@@ -43,11 +73,9 @@ xs = pd.read_csv(REPO / "results/xtb_candidates/xtb_candidates_summary.csv")
 xc = pd.read_csv(REPO / "results/xtb_candidates/xtb_vs_dft_vs_surrogate.csv")
 xq = pd.read_csv(REPO / "results/xtb/xtb_summary.csv")
 _ra_path = REPO / "results/retro_al/retro_al_headline.csv"
-if not _ra_path.exists():
-    _ra_path = REPO / "results/retro_al_v1/retro_al_headline.csv"
 ra = pd.read_csv(_ra_path)
 RETRO_BUDGET, RETRO_END = int(ra.labels.min()), int(ra.labels.max())
-bm = pd.read_csv(REPO / "results/benchmark/table_S1_feature_set_C.csv")
+bm = pd.read_csv(REPO / "results/benchmark/table_benchmark_feature_set_C.csv")
 bc = pd.read_csv(REPO / "results/benchmark/benchmark_combined.csv")
 cat = pd.read_csv(REPO / "data/catalogue/catalogue.csv")
 pas = pd.read_csv(REPO / "data/catalogue/passed.csv")
@@ -131,24 +159,58 @@ pat = {"density": "density outside 0.20–3.0 g cm^{−3}", "heavy/H-H": "heavy�
        "non-bonded contacts": "non-bonded contact shorter than 0.8 × Σ r_{cov}", "pairs <": "any pair closer than 0.70 Å"}
 cnt = {v: int(rej.str.contains(k, regex=False).sum()) for k, v in pat.items()}
 T["qc"] = dict(header=["QC criterion", "Frameworks failing it (of 37 rejected)"], rows=[[k, str(v)] for k, v in cnt.items()], widths=[3.5, 2.0], align=["l"])
-# S: VASP parameters (static text)
+# S: VASP parameters, from src/mofal/vasp.py (protocol v2) and the input files in runs/
+def _incar(path):
+    out = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.split("#")[0].split("!")[0]
+        if "=" in line:
+            k_, v_ = line.split("=", 1)
+            out[k_.strip().upper()] = v_.strip()
+    return out
+
+
+def _mesh(path):
+    return " x ".join(Path(path).read_text().splitlines()[3].split())
+
+
+_R, _S = _vasp.RELAX, _vasp.STATIC
+_ALL = ", ".join(m_ for m_ in ("Fe", "Co", "Ni") if m_ in _vasp.ALGO_ALL_METALS)
+_relax_incars = [_incar(p_) for p_ in sorted((REPO / "runs").glob("iter*/*/relax/INCAR")) + sorted((REPO / "runs").glob("iter*/*/attempt*/relax/INCAR"))]
+_nsw = Counter(i_.get("NSW") for i_ in _relax_incars)
+assert set(_nsw) == {str(_R["NSW"])}, _nsw   # every relaxation input uses the NSW of the code
+_MAX_ROUNDS = int(re.search(r"^MAX_ROUNDS=(\d+)", (REPO / "hpc/run_relax_static.slrm").read_text(), re.M).group(1))
+_ediff = lambda x_: "1 × 10^{−" + str(x_).upper().split("E-")[1] + "}"
 T["vasp"] = dict(header=["Parameter", "Relaxation", "Static", "Broken-symmetry static"], rows=[
     ["Functional / dispersion", "PBE + D3(BJ)", "PBE + D3(BJ)", "PBE + D3(BJ)"],
     ["PAW set", "potpaw_PBE.52", "potpaw_PBE.52", "potpaw_PBE.52"],
-    ["ENCUT (eV)", "520", "520", "520"],
-    ["EDIFF (eV)", "1 × 10^{−5}", "1 × 10^{−6}", "1 × 10^{−6}"],
-    ["NELM", "120", "300", "300"],
+    ["ENCUT (eV)", str(_R["ENCUT"]), str(_S["ENCUT"]), str(_S["ENCUT"])],
+    ["EDIFF (eV)", _ediff(_R["EDIFF"]), _ediff(_S["EDIFF"]), _ediff(_S["EDIFF"])],
+    ["NELM", str(_R["NELM"]), str(_S["NELM"]), str(_S["NELM"])],
     ["ISPIN / MAGMOM", "2 / high-spin FM", "2 / high-spin FM", "2 / ±max(HS, 2) per M_{2} unit"],
     ["ISYM", "default", "default", "0"],
-    ["LMAXMIX", "4", "4", "4"],
-    ["ALGO", "Normal (All for Fe, Co, Ni)", "Normal (All for Fe, Co, Ni)", "Normal (All for Fe, Co, Ni)"],
-    ["ISMEAR / SIGMA", "0 / 0.01", "−5 if ≥ 4 k-points and ALGO ≠ All, else 0 / 0.01", "as static"],
-    ["IBRION / ISIF / NSW", "2 / 3 / 600", "−1 / – / 0", "−1 / – / 0"],
-    ["EDIFFG (eV Å^{−1})", "−0.05", "–", "–"],
-    ["k-points", "Γ if all a_{i} ≥ 12 Å, else Γ-centred n_{i} = round(25 Å / a_{i})", "Γ-centred n_{i} = round(25 Å / a_{i})", "as static"],
-    ["LORBIT / NEDOS", "–", "11 / 3001", "11 / 3001"],
+    ["LMAXMIX", str(_R["LMAXMIX"]), str(_S["LMAXMIX"]), str(_S["LMAXMIX"])],
+    ["ALGO", f"{_R['ALGO']} (All for {_ALL})", f"{_S['ALGO']} (All for {_ALL})", f"{_S['ALGO']} (All for {_ALL})"],
+    ["ISMEAR / SIGMA", f"{_R['ISMEAR']} / {_R['SIGMA']}", f"−5 if ≥ 4 k-points and ALGO ≠ All, else {_S['ISMEAR']} / {_S['SIGMA']}", "as static"],
+    ["IBRION / ISIF / NSW", f"{_R['IBRION']} / {_R['ISIF']} / {_R['NSW']} per round, at most {_MAX_ROUNDS} rounds per job", f"−1 / – / {_S['NSW']}", f"−1 / – / {_S['NSW']}"],
+    ["EDIFFG (eV Å^{−1})", str(_R["EDIFFG"]).replace("-", "−"), "–", "–"],
+    ["k-points", f"Γ if all a_{{i}} ≥ {_vasp.GAMMA_RELAX_MIN_A:g} Å, else Γ-centred n_{{i}} = round({_vasp.K_LENGTH:g} Å / a_{{i}})", f"Γ-centred n_{{i}} = round({_vasp.K_LENGTH:g} Å / a_{{i}})", "as static"],
+    ["LORBIT / NEDOS", "–", f"{_S['LORBIT']} / {_S['NEDOS']}", f"{_S['LORBIT']} / {_S['NEDOS']}"],
     ["KPAR", "2 if ≥ 2 k-points", "2 if ≥ 2 k-points", "2 if ≥ 2 k-points"],
 ], widths=[1.6, 1.9, 2.0, 1.9], align=["l", "l", "l", "l"])
+# The settings of each accepted label, read from the input files that were run. Two labels of
+# iteration 0 were relaxed before protocol v2 (EDIFFG -0.03, NELM 200, full k-mesh).
+_set_rows = []
+for r in lab.itertuples():
+    d_ = REPO / "runs" / f"iter{int(r.iteration)}" / r.name
+    ri_, si_ = _incar(d_ / "relax/INCAR"), _incar(d_ / "static/INCAR")
+    _set_rows.append(dict(name=r.name, iteration=int(r.iteration), relax_EDIFFG=ri_["EDIFFG"], relax_NELM=ri_["NELM"],
+                          relax_NSW_per_round=ri_["NSW"], relax_ALGO=ri_["ALGO"], relax_kmesh=_mesh(d_ / "relax/KPOINTS"),
+                          static_kmesh=_mesh(d_ / "static/KPOINTS"), static_ISMEAR=si_["ISMEAR"], static_ALGO=si_["ALGO"],
+                          static_EDIFF=si_["EDIFF"], broken_symmetry_static=(d_ / "static_bs").is_dir()
+                          or any((REPO / "runs").glob(f"iter*/{r.name}__afm2"))))
+pd.DataFrame(_set_rows).to_csv(OUT / "dft_settings_per_label.csv", index=False)
+_v1 = [x_["name"] for x_ in _set_rows if x_["relax_EDIFFG"] != str(_R["EDIFFG"])]
 # S: full labels
 rows = []
 for r in lab.itertuples():
@@ -234,28 +296,37 @@ T["known"] = dict(header=["Known MOF", "Formula (cell)", "Composition reproduced
                   rows=rows, widths=[1.3, 1.5, 0.9, 0.6, 0.9, 0.8, 0.9, 0.7])
 
 
-# S: acquisition parameters per iteration
+# S: acquisition parameters per iteration, from data/al/iter<k>/selection_rules.json
 import json as _json
-rows = [["0", "0", "131", "11", "2 per net, 2 per metal", "none", "MOF-5, Zn_{2} cds (closed-shell references)", "1.0 / 0.3 / 0.5"]]
-for k in (1, 2):
+_FORCED = {"pcu__Zn-N16__short-H": "MOF-5", "cds__Zn-N153__short-H": "Zn_{2} cds BDC",
+           "cds__Mn-N288__short-F4": "Mn_{2} cds F_{4}-BDC"}
+rows = []
+for k in (0, 1, 2):
     s = _json.load(open(REPO / f"data/al/iter{k}/selection_rules.json"))
-    excl = "; ".join([f"family {x}" for x in s["exclude_family"]] + [x.replace("M2(CO2)4-paddlewheel", "paddlewheel").replace("M4(CO2)8", "M4") for x in s["exclude_combo"]]) + f"; ≤ {s['max_atoms']} atoms"
-    excl = excl.replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4:", "M_{4}(CO_{2})_{8}:")
-    n_train = {1: 6, 2: 11}[k]
+    excl = [f"family {x}" for x in s["exclude_family"]] + [x.replace("M2(CO2)4-paddlewheel", "paddlewheel").replace("M4(CO2)8", "M4") for x in s["exclude_combo"]]
+    if s["max_atoms"]:
+        excl.append(f"≤ {s['max_atoms']} atoms")
+    excl = ("; ".join(excl) or "none").replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4:", "M_{4}(CO_{2})_{8}:")
+    # labels the model of this iteration was trained with (one label of iteration 1 was
+    # accepted after the batch of iteration 2 had been selected)
+    n_train = _json.load(open(REPO / f"data/al/iter{k}/model_info.json"))["n_dft"]
     rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), f"{s['max_per_topology']} per net, {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent", excl,
-                 ", ".join(s["forced"]).replace("cds__Mn-N288__short-F4", "Mn_{2} cds F_{4}-BDC (anchor of the metal series)") or "none", f"{s['kappa']} / {s['alpha']} / {s['beta']}"])
+                 ", ".join(_FORCED[x] for x in s["forced"]) or "none", f"{s['kappa']} / {s['alpha']} / {s['beta']}"])
 T["acquisition"] = dict(header=["Iteration", "Labels in training", "Eligible candidates", "Batch", "Diversity caps", "Eligibility rules", "Forced", "κ / α / β"],
                         rows=rows, widths=[0.6, 0.7, 0.8, 0.5, 1.6, 2.4, 1.6, 0.8], align=["l", "l", "l", "l", "l", "l", "l", "l"])
+# S: hyperparameters, from data/al/iter0/model_info.json (written by scripts/05_train_predict.py)
+_mi = _json.load(open(REPO / "data/al/iter0/model_info.json"))
+_et, _seeds = _mi["et_params"], _mi["seeds"]
 T["hyper"] = dict(header=["Parameter", "Value", "Note"], rows=[
-    ["Regressor", "ExtraTreesRegressor (scikit-learn 1.9)", "feature set C, 64 descriptors"],
-    ["n_estimators", "300", "per ensemble member"],
-    ["max_features", "sqrt", ""],
-    ["min_samples_leaf", "2", ""],
-    ["Ensemble", "5 members, seeds 42, 123, 456, 789, 2024", "μ = mean of member means"],
-    ["Uncertainty σ", "standard deviation over the 1,500 trees of the five members", "spread of member means (0.03 eV) also reported"],
+    ["Regressor", f"ExtraTreesRegressor (scikit-learn {'.'.join(_mi['sklearn'].split('.')[:2])})", f"feature set {_mi['features'].split()[0]}, {_mi['features'].split('(')[1].rstrip(')')} descriptors"],
+    ["n_estimators", str(_et["n_estimators"]), "per ensemble member"],
+    ["max_features", str(_et["max_features"]), ""],
+    ["min_samples_leaf", str(_et["min_samples_leaf"]), ""],
+    ["Ensemble", f"{len(_seeds)} members, seeds {', '.join(map(str, _seeds))}", "μ = mean of member means"],
+    ["Uncertainty σ", f"standard deviation over the {len(_seeds) * _et['n_estimators']:,} trees of the five members", f"spread of member means ({_mi['mean_sigma_seed']:.2f} eV) also reported"],
     ["Benchmark split", "80/20, stratified by gap < 1 eV, random_state = 42", "same split for all models and feature sets"],
     ["Missing values", "median imputation", ""],
-    ["OOD flag", "density, PLD, n_atoms, metal fraction or C per atom outside the 5–95 % range of QMOF", "89 of 131 frameworks flagged"],
+    ["OOD flag", "density, PLD, n_atoms, metal fraction or C per atom outside the 5–95 % range of QMOF", f"{_mi['n_ood']} of {_mi['n_candidates']} frameworks flagged"],
 ], widths=[1.4, 3.0, 2.4], align=["l", "l", "l"])
 
 
@@ -299,6 +370,9 @@ def _fix(x):
     return x
 for _k in T: T[_k]["rows"] = _fix(T[_k]["rows"])
 json.dump(T, open(OUT / "tables.json", "w"), indent=1, ensure_ascii=False)
+assert set(T) == set(NUMBER), set(T) ^ set(NUMBER)
+for _k, _t in T.items():
+    pd.DataFrame(_t["rows"], columns=_t["header"]).to_csv(OUT / f"table_{NUMBER[_k]}_{_k}.csv", index=False)
 
 # a few scalar numbers used in the text
 S = {}
@@ -310,13 +384,8 @@ S["bias_open"], S["bias_closed"] = shell["open-shell"].bias_eV, shell["closed-sh
 S["core_h_total"] = float(comp.core_h.sum())
 S["core_h_failed"] = float(ex.core_h.sum())
 S.update(S_extra)
-json.dump(S, open(OUT / "scalars.json", "w"), indent=1)
+S["labels_relaxed_before_protocol_v2"] = _v1
+S["core_h_failed_pct"] = round(100 * S["core_h_failed"] / S["core_h_total"], 1)
+json.dump(S, open(OUT / "numbers_in_text.json", "w"), indent=1)
 print(json.dumps(S, indent=1))
-
-# image sizes
-sizes = {}
-for p in (REPO / "results/figures").glob("*.png"):
-    with Image.open(p) as im:
-        sizes[f"../results/figures/{p.name}"] = im.size
-json.dump(sizes, open(OUT / "image_sizes.json", "w"), indent=1)
-print(len(sizes), "images")
+print(len(T), "tables written to", OUT)

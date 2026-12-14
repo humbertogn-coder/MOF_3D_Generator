@@ -1,0 +1,13 @@
+Labels,Strategy,Hits < 0.5 eV,Hits < 1 eV,Recall of 10 lowest,OOD test MAE (eV),"OOD test MAE, gap < 1 eV"
+27,random,3.6 ± 1.6,8.3,0.17,0.453,0.400
+27,greedy (lowest μ),15.4 ± 2.6,25.8,0.60,0.462,0.392
+27,LCB (μ − σ),15.2 ± 2.9,23.6,0.62,0.451,0.394
+27,this work (LCB + novelty + caps),13.3 ± 2.8,21.8,0.59,0.455,0.390
+27,"this work, no retraining",13.3 ± 3.0,22.0,0.58,0.462,0.396
+27,uncertainty (highest σ),1.1 ± 1.0,1.9,0.04,0.444,0.405
+59,random,9.4 ± 2.6,20.4,0.38,0.445,0.399
+59,greedy (lowest μ),22.4 ± 3.6,45.2,0.88,0.446,0.387
+59,LCB (μ − σ),22.5 ± 3.6,44.2,0.89,0.440,0.389
+59,this work (LCB + novelty + caps),21.6 ± 3.8,39.5,0.83,0.445,0.390
+59,"this work, no retraining",21.1 ± 4.0,38.5,0.81,0.462,0.396
+59,uncertainty (highest σ),4.7 ± 2.1,9.6,0.21,0.436,0.406

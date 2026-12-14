@@ -1,0 +1,16 @@
+Parameter,Relaxation,Static,Broken-symmetry static
+Functional / dispersion,PBE + D3(BJ),PBE + D3(BJ),PBE + D3(BJ)
+PAW set,potpaw_PBE.52,potpaw_PBE.52,potpaw_PBE.52
+ENCUT (eV),520,520,520
+EDIFF (eV),1 × 10^{−5},1 × 10^{−6},1 × 10^{−6}
+NELM,120,300,300
+ISPIN / MAGMOM,2 / high-spin FM,2 / high-spin FM,"2 / ±max(HS, 2) per M_{2} unit"
+ISYM,default,default,0
+LMAXMIX,4,4,4
+ALGO,"Normal (All for Fe, Co, Ni)","Normal (All for Fe, Co, Ni)","Normal (All for Fe, Co, Ni)"
+ISMEAR / SIGMA,0 / 0.01,"−5 if ≥ 4 k-points and ALGO ≠ All, else 0 / 0.01",as static
+IBRION / ISIF / NSW,"2 / 3 / 300 per round, at most 6 rounds per job",−1 / – / 0,−1 / – / 0
+EDIFFG (eV Å^{−1}),−0.05,–,–
+k-points,"Γ if all a_{i} ≥ 12 Å, else Γ-centred n_{i} = round(25 Å / a_{i})",Γ-centred n_{i} = round(25 Å / a_{i}),as static
+LORBIT / NEDOS,–,11 / 3001,11 / 3001
+KPAR,2 if ≥ 2 k-points,2 if ≥ 2 k-points,2 if ≥ 2 k-points

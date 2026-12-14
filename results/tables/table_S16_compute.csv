@@ -1,0 +1,6 @@
+Iteration,Cluster (cores per node),Jobs,Wall-clock hours,Core-hours
+0,FASTER (64),5,4,268
+0,Grace (48),23,329,"15,813"
+1,FASTER (64),9,75,"4,782"
+2,FASTER (64),8,58,"3,741"
+All,,45,466,"24,604"

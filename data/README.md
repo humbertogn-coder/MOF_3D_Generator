@@ -28,6 +28,7 @@ Key columns: `node_family`, `node_id`, `metal`, `metal_ox_state`, `open_shell`,
 | `predictions.csv` | surrogate mean `mu`, `sigma_tree` (spread over all trees), `sigma_seed` (spread of the 5 member means), OOD flag and reasons |
 | `acquisition_ranking.csv` | pool ranked by acquisition score |
 | `selected_batch.csv` | candidates sent to DFT in iteration k |
+| `selection_rules.json` | the settings the batch was selected with: batch size, caps per net, metal and substituent, forced candidates, eligibility rules, and the number of labels per net at that time. For iteration 0 the file was written afterwards (see its note) |
 | `model_info.json` | training-set size, seeds, hyperparameters, package versions |
 
 ## `dft/`
