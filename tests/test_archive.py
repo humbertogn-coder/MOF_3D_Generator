@@ -98,3 +98,16 @@ def test_revision_results_are_consistent():
     assert abs(w.at["all", "model_MAE_pool_eV"] - w.at["all", "model_MAE_sample_weighted_eV"]) < 0.01
     h = pd.read_csv(rev / "retro_hits_ci.csv").set_index(["labels", "strategy"])
     assert abs(h.at[(27, "paper"), "mean_hits"] - 13.35) < 1e-9
+
+
+def test_pool_completion_batch_is_the_rest_of_the_iteration_2_pool():
+    import pandas as pd
+    pool = pd.read_csv(ROOT / "data/al/iter2/acquisition_ranking.csv")
+    sel = pd.read_csv(ROOT / "data/al/iter2/selected_batch.csv")
+    rest = pd.read_csv(ROOT / "data/al/pool_completion/selected_batch.csv")
+    assert set(rest.name) == set(pool.name) - set(sel.name) and len(rest) == 18
+    pred = pd.read_csv(ROOT / "data/al/pool_completion/predictions_before_dft.csv")
+    assert set(pred.name) == set(rest.name) and pred.xtb_prerelaxed.notna().all()
+    for name in rest.name:
+        assert (ROOT / "runs/pool_completion" / name / "relax/INCAR").exists()
+        assert (ROOT / "data/prerelaxed" / f"{name}.vasp").exists()

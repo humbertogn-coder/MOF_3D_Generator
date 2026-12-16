@@ -1,0 +1,20 @@
+{
+  "iteration": 3,
+  "n": 18,
+  "kind": "completion of the eligible pool of iteration 2",
+  "note": "Not a ranked selection. The 18 frameworks are all candidates that were eligible in iteration 2 (26, data/al/iter2/acquisition_ranking.csv) and were not selected for its batch of 8. Computing them completes the pool, so that the result of any batch of 8 drawn from the 26, and the exact expectation of random selection, can be evaluated with DFT. Written on 2026-12-16, before any of these frameworks was computed. Order: acquisition score of the iteration-2 model.",
+  "eligibility_rules_of_iteration_2": {
+    "exclude_family": [
+      "M3(CO2)6"
+    ],
+    "exclude_combo": [
+      "M2(CO2)4-paddlewheel:cds:Zn",
+      "M2(CO2)4-paddlewheel:cds:Mn",
+      "M4(CO2)8:bcu:Fe"
+    ],
+    "max_atoms": 160
+  },
+  "n_pool": 26,
+  "n_already_computed": 8,
+  "cluster": "Grace (48 cores per node), protocol v2"
+}

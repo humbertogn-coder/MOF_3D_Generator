@@ -175,7 +175,8 @@ def read_incar(path: Path) -> dict[str, str]:
 
 
 def check_relax_inputs() -> bool:
-    files = sorted((ROOT / "runs").glob("iter*/*/relax/INCAR")) + sorted((ROOT / "runs").glob("iter*/*/attempt*/relax/INCAR"))
+    files = sorted((ROOT / "runs").glob("iter*/*/relax/INCAR")) + sorted((ROOT / "runs").glob("iter*/*/attempt*/relax/INCAR")) \
+        + sorted((ROOT / "runs").glob("pool_completion/*/relax/INCAR"))
     counts: dict[str, Counter] = {key: Counter() for key in INCAR_KEYS}
     for path in files:
         incar = read_incar(path)
