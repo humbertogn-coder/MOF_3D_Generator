@@ -1,0 +1,6 @@
+model,n,MAE_eV,bias_eV,median_abs_err_eV,max_abs_err_eV,spearman,ROC_AUC_gap_lt_1,precision_lowest_5pct_gap_lt_0p5,median_within_metal_spearman,n_metals_with_50_or_more,prevalence_gap_lt_0p5
+global median,4075,0.937,0.062,0.857,3.615,,0.5,0.113,,15,0.083
+open-shell 3d flag median,4075,0.658,-0.03,0.493,3.33,0.647,0.855,0.23,,10,0.083
+primary metal median,4075,0.611,-0.02,0.457,3.31,0.668,0.873,0.471,,11,0.083
+metal identity + geometry (ExtraTrees),4075,0.513,-0.002,0.384,3.896,0.781,0.921,0.52,0.321,15,0.083
+"ExtraTrees, 64 descriptors (this work)",4075,0.394,0.007,0.291,4.469,0.86,0.937,0.632,0.67,15,0.083

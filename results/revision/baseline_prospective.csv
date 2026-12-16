@@ -1,0 +1,10 @@
+group,estimate,n,MAE_eV,bias_eV,median_abs_err_eV,max_abs_err_eV,spearman,ROC_AUC_gap_lt_1
+open-shell 3d,model before DFT,13,0.233,0.094,0.193,0.566,0.253,
+open-shell 3d,QMOF primary-metal median,13,0.302,0.262,0.169,0.662,0.221,
+open-shell 3d,QMOF open-shell-flag median,13,0.461,0.447,0.479,0.837,,
+closed-shell Zn4O,model before DFT,5,0.958,-0.958,1.126,1.149,0.7,
+closed-shell Zn4O,QMOF primary-metal median,5,0.653,-0.653,0.697,1.186,,
+closed-shell Zn4O,QMOF open-shell-flag median,5,0.461,-0.455,0.499,0.988,,
+all,model before DFT,18,0.434,-0.199,0.359,1.149,0.713,1.0
+all,QMOF primary-metal median,18,0.4,0.008,0.3,1.186,0.704,1.0
+all,QMOF open-shell-flag median,18,0.461,0.196,0.489,0.988,0.777,1.0

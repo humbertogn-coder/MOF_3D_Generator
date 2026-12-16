@@ -1,0 +1,7 @@
+set,group,n,MAE_eV,mean_sigma_eV,spearman_abs_err_sigma,frac_within_1_sigma,frac_within_2_sigma
+"QMOF, out of fold (grouped)",all,20372,0.426,0.471,0.44,0.65,0.929
+"QMOF, out of fold (grouped)",open-shell 3d,5732,0.328,0.375,0.462,0.662,0.936
+"QMOF, out of fold (grouped)",no open-shell 3d metal,14640,0.465,0.508,0.383,0.645,0.926
+prospective labels,all,18,0.434,0.398,0.688,0.5,0.833
+prospective labels,open-shell 3d,13,0.233,0.352,0.538,0.692,1.0
+prospective labels,closed-shell Zn4O,5,0.958,0.517,,0.0,0.4

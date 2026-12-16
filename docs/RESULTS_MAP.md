@@ -80,3 +80,23 @@ tables and figures that are archived here were made from them.
 | Synthesised and hypothetical QMOF entries in the training and hold-out sets; hold-out error on each | `results/checks/qmof_provenance.csv`, `results/checks/qmof_holdout_by_provenance.csv` |
 | Composition of the xTB sample by stratum, against QMOF | `results/checks/xtb_sample.csv` |
 | Hits of every strategy in each of the 20 repeats | `results/retro_al/retro_al_runs.csv` |
+
+## Analyses added after the first submission (no new DFT)
+
+These analyses use the archived results, QMOF and inexpensive model fits. Their numbering depends on
+the version of the manuscript, so they are listed by file.
+
+| Content | Files in `results/revision/` | By |
+|---|---|---|
+| Retrospective benchmark: bootstrap intervals, paired differences between strategies, exact expectation of random selection, change of the test MAE | `retro_hits_ci.csv`, `retro_paired_differences.csv`, `retro_test_mae_change.csv` | `scripts/27_revision_analyses.py --only A` (from `results/retro_al/retro_al_runs.csv`) |
+| Structures selected by every strategy and the diversity of the selections; check that the second run reproduces the archived hits | `retro_selected.csv`, `retro_diversity.csv`, `retro_rerun_check.txt` | `scripts/26_retro_selections.py`, then `scripts/27_revision_analyses.py --only A` |
+| Chemistry baselines on the QMOF hold-out set and on the 18 labels | `baseline_holdout.csv`, `baseline_prospective.csv`, `qmof_metal_medians.csv` | `scripts/27_revision_analyses.py --only B` |
+| Duplicates between training and hold-out sets, grouped cross-validation, leave-one-metal-out, out-of-fold predictions for all of QMOF | `holdout_duplicates.csv`, `grouped_cv.csv`, `leave_one_metal_out.csv`, `qmof_oof_predictions.csv` | `scripts/27_revision_analyses.py --only C` |
+| Model and GFN1-xTB on the same labels | `paired_residuals_labels.csv`, `paired_model_xtb_labels.csv`, `paired_model_xtb_differences.csv` | `scripts/27_revision_analyses.py --only D` |
+| Linker series within node families; spin solutions relative to the lowest | `matched_linker_series.csv`, `family_gap_ranges.csv`, `spin_solutions_relative.csv` | `scripts/27_revision_analyses.py --only E` |
+| Tree spread against the absolute error | `uncertainty_summary.csv`, `uncertainty_bins.csv` | `scripts/27_revision_analyses.py --only F` (after C) |
+| Chemistry rule (model for open-shell 3d metals, GFN1-xTB otherwise) on the QMOF xTB sample | `routing_qmof.csv`, `routing_qmof_differences.csv`, `routing_weight_check.csv`, `routing_by_stratum.csv`, `routing_qmof_per_structure.csv`, `routing_prospective_labels.csv` | `scripts/27_revision_analyses.py --only G` (after C) |
+| Figures | `rev_*.pdf` and `rev_*.png` in the figures folder | `scripts/28_revision_figures.py` |
+
+`qmof_oof_predictions.csv` holds QMOF identifiers and predictions only. QMOF itself is not copied into the
+repository. `results/revision/revision_numbers.json` collects the single numbers.

@@ -1,0 +1,19 @@
+group,a,b,n,MAE_a_minus_MAE_b_eV,ci95_low,ci95_high,weighted_to_pool_eV,weighted_ci95_low,weighted_ci95_high
+all,"chemistry rule: model if open-shell 3d, xTB otherwise",model (out of fold),1996,-0.161,-0.184,-0.139,-0.093,-0.127,-0.058
+all,"chemistry rule: model if open-shell 3d, xTB otherwise",periodic GFN1-xTB,1996,-0.218,-0.244,-0.192,-0.119,-0.145,-0.093
+all,chemistry rule with calibrated xTB,model (out of fold),1996,-0.161,-0.184,-0.14,-0.089,,
+all,periodic GFN1-xTB,model (out of fold),1996,0.057,0.021,0.093,0.026,-0.016,0.067
+all,"periodic GFN1-xTB, linear calibration",model (out of fold),1996,-0.19,-0.214,-0.167,-0.055,,
+all,mean of model and xTB,model (out of fold),1996,-0.046,-0.065,-0.026,-0.085,,
+open-shell 3d,"chemistry rule: model if open-shell 3d, xTB otherwise",model (out of fold),1205,0.0,0.0,0.0,0.0,0.0,0.0
+open-shell 3d,"chemistry rule: model if open-shell 3d, xTB otherwise",periodic GFN1-xTB,1205,-0.361,-0.402,-0.32,-0.393,-0.472,-0.313
+open-shell 3d,chemistry rule with calibrated xTB,model (out of fold),1205,0.0,0.0,0.0,0.0,,
+open-shell 3d,periodic GFN1-xTB,model (out of fold),1205,0.361,0.32,0.402,0.393,0.313,0.472
+open-shell 3d,"periodic GFN1-xTB, linear calibration",model (out of fold),1205,-0.048,-0.065,-0.03,0.114,,
+open-shell 3d,mean of model and xTB,model (out of fold),1205,0.12,0.098,0.143,0.094,,
+closed-shell,"chemistry rule: model if open-shell 3d, xTB otherwise",model (out of fold),791,-0.407,-0.459,-0.355,-0.133,-0.184,-0.083
+closed-shell,"chemistry rule: model if open-shell 3d, xTB otherwise",periodic GFN1-xTB,791,0.0,0.0,0.0,0.0,0.0,0.0
+closed-shell,chemistry rule with calibrated xTB,model (out of fold),791,-0.407,-0.458,-0.356,-0.128,,
+closed-shell,periodic GFN1-xTB,model (out of fold),791,-0.407,-0.459,-0.355,-0.133,-0.184,-0.083
+closed-shell,"periodic GFN1-xTB, linear calibration",model (out of fold),791,-0.407,-0.458,-0.356,-0.128,,
+closed-shell,mean of model and xTB,model (out of fold),791,-0.3,-0.328,-0.272,-0.163,,

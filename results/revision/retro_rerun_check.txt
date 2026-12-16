@@ -1,0 +1,3 @@
+rows compared: 840
+identical cumulative hits (PBE gap < 0.5 eV): 840
+different: 0

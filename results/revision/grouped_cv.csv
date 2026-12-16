@@ -1,0 +1,5 @@
+split,n,MAE_eV,bias_eV,median_abs_err_eV,max_abs_err_eV,spearman,ROC_AUC_gap_lt_1
+"5-fold, random",20372,0.416,0.002,0.308,4.132,0.853,0.944
+"5-fold, grouped by reduced formula",20372,0.426,-0.002,0.317,4.348,0.847,0.943
+"grouped by reduced formula, open-shell 3d",5732,0.328,0.017,0.237,2.471,0.586,0.818
+"grouped by reduced formula, no open-shell 3d metal",14640,0.465,-0.009,0.354,4.348,0.734,0.842

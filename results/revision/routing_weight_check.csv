@@ -1,0 +1,4 @@
+group,n_sample,n_pool,effective_n,model_MAE_pool_eV,model_MAE_sample_weighted_eV,model_MAE_sample_unweighted_eV
+all,1996,18276,572.541,0.432,0.429,0.546
+open-shell 3d,1205,5509,402.327,0.333,0.329,0.373
+closed-shell,791,12767,320.959,0.475,0.473,0.808

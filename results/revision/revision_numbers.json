@@ -1,0 +1,55 @@
+{
+ "family_gap_range_eV": {
+  "Co2 cds": 0.0,
+  "Co4 bcu": 0.201,
+  "Cu2 cds": 0.565,
+  "Fe2 cds": 0.011,
+  "Fe4 bcu": 0.051,
+  "Zn4O pcu": 1.004
+ },
+ "holdout_formula_in_training_n": 598,
+ "holdout_mofkey_in_training_n": 174,
+ "holdout_n": 4075,
+ "holdout_with_mofkey_n": 1539,
+ "labels_without_prerelaxed_xtb": [
+  "cds__Cu-N409__short-Nring1"
+ ],
+ "qmof_median_gap_by_metal": {
+  "Co": 0.501,
+  "Cu": 0.867,
+  "Fe": 0.676,
+  "Mg": 2.753,
+  "Mn": 0.791,
+  "Ni": 1.04,
+  "Zn": 2.332
+ },
+ "retro_diff_greedy_paper": [
+  2.05,
+  1.15,
+  3.0
+ ],
+ "retro_diff_paper_expected": [
+  8.697,
+  7.709,
+  9.646
+ ],
+ "retro_diff_paper_static": [
+  0.05,
+  -0.4,
+  0.55
+ ],
+ "retro_pool_hits_max": 34,
+ "retro_pool_hits_mean": 25.85,
+ "retro_pool_hits_min": 18,
+ "retro_random_expected_27": 4.6530000000000005,
+ "retro_random_mean20_sd": 0.39622473518825146,
+ "retro_random_measured_27": 3.65,
+ "retro_random_p_mean20_le_measured": 0.00595,
+ "retro_ratio_vs_expected_random": 2.8691166989039325,
+ "retro_ratio_vs_measured_random": 3.6575342465753424,
+ "spin_gap_spread_max_eV": 0.647,
+ "xtb_pool_n": 18276,
+ "xtb_pool_share_in_cells_without_sample": 0.00016414970453053183,
+ "xtb_sample_in_training_of_benchmark_model": 1601,
+ "xtb_sample_n_used": 1996
+}

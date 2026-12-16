@@ -85,3 +85,16 @@ def test_the_xtb_sample_is_described_as_stratified():
         assert "stratified by PBE" in (ROOT / page).read_text(), page
     assert "OneDrive" not in (ROOT / "data/xtb/selection_report.txt").read_text()
 
+
+
+def test_revision_results_are_consistent():
+    """The second run of the retrospective benchmark reproduces the archived hits, and the
+    weights of the method-selection test recover the known error of the model."""
+    import pandas as pd
+    rev = ROOT / "results/revision"
+    check = (rev / "retro_rerun_check.txt").read_text()
+    assert "different: 0" in check
+    w = pd.read_csv(rev / "routing_weight_check.csv").set_index("group")
+    assert abs(w.at["all", "model_MAE_pool_eV"] - w.at["all", "model_MAE_sample_weighted_eV"]) < 0.01
+    h = pd.read_csv(rev / "retro_hits_ci.csv").set_index(["labels", "strategy"])
+    assert abs(h.at[(27, "paper"), "mean_hits"] - 13.35) < 1e-9

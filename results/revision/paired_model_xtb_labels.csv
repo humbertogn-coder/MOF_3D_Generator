@@ -1,0 +1,17 @@
+group,cases,estimate,n,MAE_eV,bias_eV,median_abs_err_eV,max_abs_err_eV,spearman
+closed-shell Zn4O,all with this estimate,model before DFT,5,0.958,-0.958,1.126,1.149,0.7
+closed-shell Zn4O,common to all four,model before DFT,5,0.958,-0.958,1.126,1.149,0.7
+closed-shell Zn4O,all with this estimate,"xTB, as-assembled geometry",5,0.427,-0.303,0.309,0.713,0.6
+closed-shell Zn4O,common to all four,"xTB, as-assembled geometry",5,0.427,-0.303,0.309,0.713,0.6
+closed-shell Zn4O,all with this estimate,"xTB, pre-relaxed geometry",5,0.225,-0.222,0.227,0.419,0.9
+closed-shell Zn4O,common to all four,"xTB, pre-relaxed geometry",5,0.225,-0.222,0.227,0.419,0.9
+closed-shell Zn4O,all with this estimate,"xTB, DFT geometry",5,0.136,-0.068,0.169,0.222,1.0
+closed-shell Zn4O,common to all four,"xTB, DFT geometry",5,0.136,-0.068,0.169,0.222,1.0
+open-shell 3d,all with this estimate,model before DFT,13,0.233,0.094,0.193,0.566,0.253
+open-shell 3d,common to all four,model before DFT,12,0.225,0.128,0.193,0.566,0.189
+open-shell 3d,all with this estimate,"xTB, as-assembled geometry",13,0.613,0.294,0.648,0.885,-0.203
+open-shell 3d,common to all four,"xTB, as-assembled geometry",12,0.603,0.379,0.614,0.885,0.0
+open-shell 3d,all with this estimate,"xTB, pre-relaxed geometry",12,0.532,0.107,0.438,1.105,-0.301
+open-shell 3d,common to all four,"xTB, pre-relaxed geometry",12,0.532,0.107,0.438,1.105,-0.301
+open-shell 3d,all with this estimate,"xTB, DFT geometry",13,0.515,0.135,0.589,1.174,-0.445
+open-shell 3d,common to all four,"xTB, DFT geometry",12,0.495,0.209,0.371,1.174,-0.378

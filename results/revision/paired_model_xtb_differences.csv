@@ -1,0 +1,7 @@
+group,comparison,n,MAE_difference_eV,ci95_low,ci95_high,cases_xtb_closer
+closed-shell Zn4O,"xTB, as-assembled geometry minus model",5,-0.531,-0.715,-0.376,5
+closed-shell Zn4O,"xTB, pre-relaxed geometry minus model",5,-0.733,-0.926,-0.517,5
+closed-shell Zn4O,"xTB, DFT geometry minus model",5,-0.822,-1.07,-0.574,5
+open-shell 3d,"xTB, as-assembled geometry minus model",13,0.38,0.251,0.495,1
+open-shell 3d,"xTB, pre-relaxed geometry minus model",12,0.307,0.158,0.441,1
+open-shell 3d,"xTB, DFT geometry minus model",13,0.283,0.098,0.468,3
