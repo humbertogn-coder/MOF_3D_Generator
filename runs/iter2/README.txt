@@ -9,7 +9,7 @@ Batch (8): bcu Co4-H, Co4-NH2 | cds Fe-NH2, Fe-Nring1, Cu-long-Nring1, Cu-long-F
   pcu Zn4O-short-Nring1, Zn4O-long-Nring1. CHGNet pre-relaxed; paddlewheels also run static_bs.
 
 1) On Grace:   cd /scratch/user/$USER && tar xzf iter2.tar.gz && cd iter2 && bash make_potcars_all.sh
-2) On FASTER:  cd /scratch/user/$USER/iter2 && echo 142737597217 > .account && bash submit_all.sh
+2) On FASTER:  cd /scratch/user/$USER/iter2 && echo <account> > .account && bash submit_all.sh
 SUs reserved at submission: 4 x 1536 + 4 x 768 = 9,216 (charged: time actually used).
 
 Outcome (closed 2026-10-16; FASTER balance after the run 11,206 SUs): 6 labels accepted, 2 not.

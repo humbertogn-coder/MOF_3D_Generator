@@ -13,7 +13,7 @@ Starting geometries: CHGNet pre-relaxed (data/prerelaxed). Paddlewheel framework
 1) On Grace (PAW library; /scratch is shared with FASTER):
      cd /scratch/user/$USER && tar xzf iter1.tar.gz && cd iter1 && bash make_potcars_all.sh
 2) On FASTER:
-     cd /scratch/user/$USER/iter1 && echo 142737597217 > .account && bash submit_all.sh
+     cd /scratch/user/$USER/iter1 && echo <account> > .account && bash submit_all.sh
      bash check_status.sh
 SUs reserved at submission: 6 x 768 + 2 x 1536 = 7,680 (charged: time actually used).
 

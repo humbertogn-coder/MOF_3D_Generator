@@ -29,4 +29,4 @@ while read -r n; do
 done < "$SRC/new.txt"
 cp "$SRC/sbatch_extra.faster" sbatch_extra
 cp "$SRC/submit_all.sh" .
-echo "Done. Next (on FASTER): cd $DST && ACCOUNT=142737597217 bash submit_all.sh"
+echo "Done. Next (on FASTER): cd $DST && ACCOUNT=<account> bash submit_all.sh"
