@@ -142,7 +142,7 @@ def main():
                            hits_per_1000_core_h_random_mean=float(np.mean(1000 * h / c)),
                            prob_random_batch_more_hits_per_core_h=float(np.mean(h / c > hit05[s].sum() / cost[s].sum())),
                            note="iteration 2 ran on FASTER (64 cores per node), the completion on Grace (48 cores per node)")
-    (OUT / "pool_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (OUT / "pool_summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
 
     # predictions recorded before the calculations, on the new labels
     f = ROOT / "data/al/pool_completion/predictions_before_dft.csv"

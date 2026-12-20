@@ -162,7 +162,7 @@ T["qc"] = dict(header=["QC criterion", "Frameworks failing it (of 37 rejected)"]
 # S: VASP parameters, from src/mofal/vasp.py (protocol v2) and the input files in runs/
 def _incar(path):
     out = {}
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].split("!")[0]
         if "=" in line:
             k_, v_ = line.split("=", 1)
@@ -171,7 +171,7 @@ def _incar(path):
 
 
 def _mesh(path):
-    return " x ".join(Path(path).read_text().splitlines()[3].split())
+    return " x ".join(Path(path).read_text(encoding="utf-8").splitlines()[3].split())
 
 
 _R, _S = _vasp.RELAX, _vasp.STATIC
@@ -179,7 +179,7 @@ _ALL = ", ".join(m_ for m_ in ("Fe", "Co", "Ni") if m_ in _vasp.ALGO_ALL_METALS)
 _relax_incars = [_incar(p_) for p_ in sorted((REPO / "runs").glob("iter*/*/relax/INCAR")) + sorted((REPO / "runs").glob("iter*/*/attempt*/relax/INCAR"))]
 _nsw = Counter(i_.get("NSW") for i_ in _relax_incars)
 assert set(_nsw) == {str(_R["NSW"])}, _nsw   # every relaxation input uses the NSW of the code
-_MAX_ROUNDS = int(re.search(r"^MAX_ROUNDS=(\d+)", (REPO / "hpc/run_relax_static.slrm").read_text(), re.M).group(1))
+_MAX_ROUNDS = int(re.search(r"^MAX_ROUNDS=(\d+)", (REPO / "hpc/run_relax_static.slrm").read_text(encoding="utf-8"), re.M).group(1))
 _ediff = lambda x_: "1 × 10^{−" + str(x_).upper().split("E-")[1] + "}"
 T["vasp"] = dict(header=["Parameter", "Relaxation", "Static", "Broken-symmetry static"], rows=[
     ["Functional / dispersion", "PBE + D3(BJ)", "PBE + D3(BJ)", "PBE + D3(BJ)"],
@@ -302,20 +302,20 @@ _FORCED = {"pcu__Zn-N16__short-H": "MOF-5", "cds__Zn-N153__short-H": "Zn_{2} cds
            "cds__Mn-N288__short-F4": "Mn_{2} cds F_{4}-BDC"}
 rows = []
 for k in (0, 1, 2):
-    s = _json.load(open(REPO / f"data/al/iter{k}/selection_rules.json"))
+    s = _json.load(open(REPO / f"data/al/iter{k}/selection_rules.json", encoding="utf-8"))
     excl = [f"family {x}" for x in s["exclude_family"]] + [x.replace("M2(CO2)4-paddlewheel", "paddlewheel").replace("M4(CO2)8", "M4") for x in s["exclude_combo"]]
     if s["max_atoms"]:
         excl.append(f"≤ {s['max_atoms']} atoms")
     excl = ("; ".join(excl) or "none").replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4:", "M_{4}(CO_{2})_{8}:")
     # labels the model of this iteration was trained with (one label of iteration 1 was
     # accepted after the batch of iteration 2 had been selected)
-    n_train = _json.load(open(REPO / f"data/al/iter{k}/model_info.json"))["n_dft"]
+    n_train = _json.load(open(REPO / f"data/al/iter{k}/model_info.json", encoding="utf-8"))["n_dft"]
     rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), f"{s['max_per_topology']} per net, {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent", excl,
                  ", ".join(_FORCED[x] for x in s["forced"]) or "none", f"{s['kappa']} / {s['alpha']} / {s['beta']}"])
 T["acquisition"] = dict(header=["Iteration", "Labels in training", "Eligible candidates", "Batch", "Diversity caps", "Eligibility rules", "Forced", "κ / α / β"],
                         rows=rows, widths=[0.6, 0.7, 0.8, 0.5, 1.6, 2.4, 1.6, 0.8], align=["l", "l", "l", "l", "l", "l", "l", "l"])
 # S: hyperparameters, from data/al/iter0/model_info.json (written by scripts/05_train_predict.py)
-_mi = _json.load(open(REPO / "data/al/iter0/model_info.json"))
+_mi = _json.load(open(REPO / "data/al/iter0/model_info.json", encoding="utf-8"))
 _et, _seeds = _mi["et_params"], _mi["seeds"]
 T["hyper"] = dict(header=["Parameter", "Value", "Note"], rows=[
     ["Regressor", f"ExtraTreesRegressor (scikit-learn {'.'.join(_mi['sklearn'].split('.')[:2])})", f"feature set {_mi['features'].split()[0]}, {_mi['features'].split('(')[1].rstrip(')')} descriptors"],
@@ -369,7 +369,7 @@ def _fix(x):
     if x is None: return "–"
     return x
 for _k in T: T[_k]["rows"] = _fix(T[_k]["rows"])
-json.dump(T, open(OUT / "tables.json", "w"), indent=1, ensure_ascii=False)
+json.dump(T, open(OUT / "tables.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 assert set(T) == set(NUMBER), set(T) ^ set(NUMBER)
 for _k, _t in T.items():
     pd.DataFrame(_t["rows"], columns=_t["header"]).to_csv(OUT / f"table_{NUMBER[_k]}_{_k}.csv", index=False)

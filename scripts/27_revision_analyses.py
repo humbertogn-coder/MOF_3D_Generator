@@ -535,7 +535,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     nf = OUT / "revision_numbers.json"
     if nf.exists():
-        NUM.update(json.loads(nf.read_text()))
+        NUM.update(json.loads(nf.read_text(encoding="utf-8")))
     df = load_qmof(args.qmof) if only & set("BCFG") else None
     for key, fn, needs in (("A", part_retro, False), ("B", part_baseline, True), ("C", part_generalize, True),
                            ("D", part_paired, False), ("E", part_chemistry, False), ("F", part_uncertainty, True),
@@ -543,7 +543,7 @@ def main():
         if key in only:
             print(f"[{key}] {fn.__name__}", flush=True)
             fn(df) if needs else fn()
-    nf.write_text(json.dumps(NUM, indent=1, sort_keys=True) + "\n")
+    nf.write_text(json.dumps(NUM, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("written to", OUT)
 
 

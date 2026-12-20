@@ -91,7 +91,7 @@ def main():
     if len(m) - same:
         d = m[m.hits_lt_0p5 != m.hits_rerun]
         lines.append(d.groupby("strategy").size().to_string())
-    (OUT / "retro_rerun_check.txt").write_text("\n".join(lines) + "\n")
+    (OUT / "retro_rerun_check.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 

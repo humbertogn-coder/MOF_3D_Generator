@@ -83,7 +83,7 @@ def check_batches() -> bool:
             print(f"[batch] {d.name}: FAILED, no selection_rules.json")
             ok = False
             continue
-        rules = json.loads(rules_file.read_text())
+        rules = json.loads(rules_file.read_text(encoding="utf-8"))
         ranking = pd.read_csv(d / "acquisition_ranking.csv")
         ok &= check_ranking(d, rules, ranking)
         archived = list(pd.read_csv(d / "selected_batch.csv")["name"])
@@ -166,7 +166,7 @@ def check_labels(raw: Path) -> bool:
 
 def read_incar(path: Path) -> dict[str, str]:
     values = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].split("!")[0]
         if "=" in line:
             key, value = line.split("=", 1)

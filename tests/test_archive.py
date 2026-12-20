@@ -26,7 +26,7 @@ def test_batches_and_rankings_follow_from_the_archived_rules():
 
 
 def test_iteration_0_used_three_per_net():
-    rules = json.loads((ROOT / "data/al/iter0/selection_rules.json").read_text())
+    rules = json.loads((ROOT / "data/al/iter0/selection_rules.json").read_text(encoding="utf-8"))
     assert (rules["max_per_topology"], rules["max_per_metal"], rules["max_per_substituent"]) == (3, 2, 3)
     batch = pd.read_csv(ROOT / "data/al/iter0/selected_batch.csv")
     assert len(batch) == 11 and batch.topology.value_counts().max() == 3
@@ -37,14 +37,14 @@ def test_iteration_0_used_three_per_net():
 def test_every_relaxation_input_has_the_nsw_of_the_table():
     values = set()
     for path in (ROOT / "runs").glob("iter*/*/relax/INCAR"):
-        values.add(re.search(r"^\s*NSW\s*=\s*(\d+)", path.read_text(), re.M).group(1))
+        values.add(re.search(r"^\s*NSW\s*=\s*(\d+)", path.read_text(encoding="utf-8"), re.M).group(1))
     assert values == {"300"}
     table = pd.read_csv(ROOT / "results/tables/table_S10_vasp.csv").set_index("Parameter")
     assert table.loc["IBRION / ISIF / NSW", "Relaxation"].startswith("2 / 3 / 300 per round")
 
 
 def test_the_map_names_files_that_exist():
-    text = (ROOT / "docs/RESULTS_MAP.md").read_text()
+    text = (ROOT / "docs/RESULTS_MAP.md").read_text(encoding="utf-8")
     paths = set(re.findall(r"`((?:results|data|scripts|src|hpc)/[^`*<> ]+)", text))
     paths |= {f"results/tables/{name}" for name in re.findall(r"`((?:table_\w+|dft_settings_per_label|numbers_in_text)\.(?:csv|json))`", text)}
     paths |= {f"results/figures/{name}" for name in re.findall(r"`((?:fig_\w+|graphical_abstract)\.pdf)`", text)}
@@ -82,8 +82,8 @@ def test_the_xtb_sample_is_described_as_stratified():
     edges = sample.groupby("tier").bandgap_pbe_eV.agg(["min", "max"]).sort_index()
     assert edges["max"].iloc[0] <= 0.5 < edges["min"].iloc[1] and edges["max"].iloc[1] <= 1.5 < edges["min"].iloc[2]
     for page in ("README.md", "data/README.md", "docs/RESULTS_MAP.md"):
-        assert "stratified by PBE" in (ROOT / page).read_text(), page
-    assert "OneDrive" not in (ROOT / "data/xtb/selection_report.txt").read_text()
+        assert "stratified by PBE" in (ROOT / page).read_text(encoding="utf-8"), page
+    assert "OneDrive" not in (ROOT / "data/xtb/selection_report.txt").read_text(encoding="utf-8")
 
 
 
@@ -92,7 +92,7 @@ def test_revision_results_are_consistent():
     weights of the method-selection test recover the known error of the model."""
     import pandas as pd
     rev = ROOT / "results/revision"
-    check = (rev / "retro_rerun_check.txt").read_text()
+    check = (rev / "retro_rerun_check.txt").read_text(encoding="utf-8")
     assert "different: 0" in check
     w = pd.read_csv(rev / "routing_weight_check.csv").set_index("group")
     assert abs(w.at["all", "model_MAE_pool_eV"] - w.at["all", "model_MAE_sample_weighted_eV"]) < 0.01
