@@ -1,0 +1,16 @@
+group,estimate,n,MAE_eV,bias_eV,max_abs_err_eV
+"Fe, Co, Cu",mu_iter2,15,0.287,0.151,0.649
+"Fe, Co, Cu",mu_iter3,15,0.289,0.153,0.663
+"Fe, Co, Cu",qmof_metal_median,15,0.297,0.142,0.626
+"Fe, Co, Cu",xtb_prerelaxed,15,0.731,0.473,1.319
+"Fe, Co, Cu",chemistry_rule,15,0.287,0.151,0.649
+Zn4O,mu_iter2,3,0.784,-0.784,1.051
+Zn4O,mu_iter3,3,0.766,-0.766,1.043
+Zn4O,qmof_metal_median,3,0.777,-0.777,0.796
+Zn4O,xtb_prerelaxed,3,0.12,-0.009,0.193
+Zn4O,chemistry_rule,3,0.12,-0.009,0.193
+all,mu_iter2,18,0.37,-0.005,1.051
+all,mu_iter3,18,0.369,-0.001,1.043
+all,qmof_metal_median,18,0.377,-0.011,0.796
+all,xtb_prerelaxed,18,0.629,0.393,1.319
+all,chemistry_rule,18,0.259,0.124,0.649

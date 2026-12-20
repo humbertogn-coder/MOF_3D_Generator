@@ -93,3 +93,47 @@ whole catalogue, where the eligibility rules and the choice of the metal do part
 does not replace the retrospective benchmark. The selected batch contains two Zn4O frameworks that
 the caps placed there as closed-shell checks; they cannot be hits, and this is part of the rule being
 tested.
+
+## What happened (written on 2026-12-19, after the calculations)
+
+The sections above were written before any of the 18 frameworks was computed and are unchanged.
+This section records how the run departed from them.
+
+All 18 frameworks gave an accepted label. The jobs ran on Grace from 2026-12-17 to 2026-12-19:
+33 jobs, 13,400 core-hours (`data/dft/pool_completion_compute_log.csv`, from `sacct`).
+
+Budget. The 12,000 core-hours were reached at 10:23 CST on 2026-12-18 (cumulative core-hours over
+the job start and wall times). Five frameworks finished after that moment: Co short-H, Co short-NH2,
+Co short-Nring1, Co long-F8 and Fe short-H. The primary result is reported as the plan states,
+with these five counted as frameworks without a label (`with_budget_cap` in
+`results/pool_completion/pool_summary.json`). Because the allocation allowed it, they were
+completed, and the result for the complete pool is reported as well (`complete_pool`), as a
+deviation from the plan.
+
+Restarts. Each relaxation round and each job restarts from the CONTCAR with the initial moments of
+the INCAR, since no WAVECAR is kept. For four Co frameworks the restart after a converged or nearly
+converged round did not converge electronically (NELM reached in every ionic step, energies far too
+high) or reached a spin state higher in energy. They were closed by `runs/pool_completion/close_relaxations.sh`:
+
+- Co short-NH2 and Co short-Nring1 were stopped under the rule above, on their last valid round:
+  largest force 0.077 and 0.061 eV/A, gap within 0.016 and 0.002 eV over the last 50 ionic steps,
+  every SCF converged. For Co short-Nring1 that round had been overwritten on Grace by the failed
+  restart and was recovered from the first copy of the results.
+- Co long-F8 and Co short-H use a round that reached the force criterion of the relaxation
+  ("reached required accuracy", 0.048 and 0.043 eV/A) but whose confirming round failed as
+  described. This departs from the two-round convergence check of `run.slrm` and is stated as
+  such. Their geometries are `CONTCAR_round1_<name>` in the same folder.
+
+Walltimes. To shorten the queue, the static calculations of the five frameworks above were
+submitted with 6 h (12 h, then 8 h, for Co long-F8) instead of 12 h or 24 h. All finished within
+their limits.
+
+Spin solutions. For Co long-Nring1 the broken-symmetry start reached a state with 2 muB, 0.22 eV
+above the ferromagnetic solution, not the non-magnetic low-spin state that is the lowest for the
+other six Co frameworks; its label (0.026 eV) may therefore not be the lowest state. For Fe long-H
+and Fe short-H the broken-symmetry calculation did not converge and the label is the ferromagnetic
+solution, as for Fe short-Nring1 in iteration 2.
+
+Results files: `data/dft/pool_completion_results.csv`, `data/dft/pool_completion_spin_solutions.csv`,
+`results/pool_completion/` (`scripts/29_pool_completion.py`). `data/dft/dft_results.csv` and
+`data/dft/spin_solutions.csv` are unchanged.

@@ -22,6 +22,7 @@ from scipy.stats import hypergeom, spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/pool_completion"
 N_BATCH = 8
+BUDGET = 12_000  # core-hours, docs/POOL_COMPLETION_PLAN.md
 
 
 def load():
@@ -46,6 +47,41 @@ def load():
     return pool
 
 
+def budget_cap(pool):
+    """Moment at which the completion used BUDGET core-hours, and the frameworks whose last job
+    ended after it ("not finished within the budget" in the plan). Job end = start + wall time."""
+    f = ROOT / "data/dft/pool_completion_compute_log.csv"
+    if not f.exists():
+        return None, []
+    log = pd.read_csv(f).dropna(subset=["start"])
+    log["t0"] = pd.to_datetime(log.start)
+    log["t1"] = log.t0 + pd.to_timedelta(log.wall_h, unit="h")
+    events = np.sort(np.unique(np.concatenate([log.t0.values, log.t1.values])))
+    used = np.array([float((log.cores * ((np.minimum(log.t1.values, t) - log.t0.values)
+                                         .astype("timedelta64[s]").astype(float).clip(min=0) / 3600)).sum())
+                     for t in events])
+    if used[-1] < BUDGET:
+        return None, []
+    i = int(np.argmax(used >= BUDGET))  # cap reached between events i-1 and i
+    t_lo, t_hi, u_lo = events[i - 1], events[i], used[i - 1]
+    running = log[(log.t0 <= t_lo) & (log.t1 >= t_hi)]
+    rate = float(running.cores.sum())
+    cap = t_lo + np.timedelta64(int(3600 * (BUDGET - u_lo) / rate), "s") if rate else t_hi
+    last_end = log.groupby("structure").t1.max()
+    late = sorted(last_end[last_end > cap].index)
+    return pd.Timestamp(cap), late
+
+
+def counts(pool, hit_cols):
+    out = {}
+    for key, hit in hit_cols.items():
+        K, k = int(hit.sum()), int(hit[pool.selected].sum())
+        out[key] = dict(hits_in_pool=K, hits_in_selected_batch=k, expected_random_batch=N_BATCH * K / len(pool),
+                        prob_random_batch_at_least_as_good=tail(k, K, len(pool)),
+                        ratio_to_expectation=(k / (N_BATCH * K / len(pool))) if K else None)
+    return out
+
+
 def tail(k, K, N=26, n=N_BATCH):
     """P(a random batch of n has at least k hits) when the pool of N has K hits."""
     return float(hypergeom.sf(k - 1, N, K, n))
@@ -68,11 +104,19 @@ def main():
 
     summary = {"pool": len(pool), "batch": N_BATCH}
     outcomes = {"gap_lt_0p5": pool.gap_eV < 0.5, "gap_lt_1": pool.gap_eV < 1.0, "accepted_label": pool.label}
-    for key, hit in outcomes.items():
-        K, k = int(hit.sum()), int(hit[pool.selected].sum())
-        summary[key] = dict(hits_in_pool=K, hits_in_selected_batch=k, expected_random_batch=N_BATCH * K / len(pool),
-                            prob_random_batch_at_least_as_good=tail(k, K, len(pool)),
-                            ratio_to_expectation=(k / (N_BATCH * K / len(pool))) if K else None)
+    # Primary result of the plan: frameworks not finished within the budget count as without a label.
+    cap, late = budget_cap(pool)
+    within = ~pool.name.isin(late)
+    pool["finished_within_budget"] = within
+    pool[cols + ["finished_within_budget"]].to_csv(OUT / "pool_outcomes.csv", index=False)
+    summary["budget"] = dict(core_h_budget=BUDGET, core_h_completion=float(pool.core_h[~pool.selected].sum()),
+                             budget_reached_at=str(cap) if cap is not None else None,
+                             not_finished_within_budget=late)
+    summary["with_budget_cap"] = counts(pool, {"gap_lt_0p5": (pool.gap_eV < 0.5) & within,
+                                               "gap_lt_1": (pool.gap_eV < 1.0) & within,
+                                               "accepted_label": pool.label & within})
+    # Every framework finished; reported as a stated deviation from the budget of the plan.
+    summary["complete_pool"] = counts(pool, outcomes)
     # strategies evaluated on the completed pool, with the predictions made before iteration 2
     def top(col, asc=True):
         return set(pool.sort_values(col, ascending=asc).name.iloc[:N_BATCH])

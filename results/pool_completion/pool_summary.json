@@ -1,0 +1,95 @@
+{
+ "pool": 26,
+ "batch": 8,
+ "budget": {
+  "core_h_budget": 12000,
+  "core_h_completion": 13400.1,
+  "budget_reached_at": "2026-12-18 10:23:19",
+  "not_finished_within_budget": [
+   "cds__Co-N317__long-F8",
+   "cds__Co-N317__short-H",
+   "cds__Co-N317__short-NH2",
+   "cds__Co-N317__short-Nring1",
+   "cds__Fe-N355__short-H"
+  ]
+ },
+ "with_budget_cap": {
+  "gap_lt_0p5": {
+   "hits_in_pool": 9,
+   "hits_in_selected_batch": 3,
+   "expected_random_batch": 2.769230769230769,
+   "prob_random_batch_at_least_as_good": 0.5872186394840857,
+   "ratio_to_expectation": 1.0833333333333333
+  },
+  "gap_lt_1": {
+   "hits_in_pool": 14,
+   "hits_in_selected_batch": 4,
+   "expected_random_batch": 4.3076923076923075,
+   "prob_random_batch_at_least_as_good": 0.754233409610984,
+   "ratio_to_expectation": 0.9285714285714286
+  },
+  "accepted_label": {
+   "hits_in_pool": 19,
+   "hits_in_selected_batch": 6,
+   "expected_random_batch": 5.846153846153846,
+   "prob_random_batch_at_least_as_good": 0.6388567953785345,
+   "ratio_to_expectation": 1.0263157894736843
+  }
+ },
+ "complete_pool": {
+  "gap_lt_0p5": {
+   "hits_in_pool": 10,
+   "hits_in_selected_batch": 3,
+   "expected_random_batch": 3.076923076923077,
+   "prob_random_batch_at_least_as_good": 0.6878718535469108,
+   "ratio_to_expectation": 0.975
+  },
+  "gap_lt_1": {
+   "hits_in_pool": 19,
+   "hits_in_selected_batch": 4,
+   "expected_random_batch": 5.846153846153846,
+   "prob_random_batch_at_least_as_good": 0.9861964122833689,
+   "ratio_to_expectation": 0.6842105263157895
+  },
+  "accepted_label": {
+   "hits_in_pool": 24,
+   "hits_in_selected_batch": 6,
+   "expected_random_batch": 7.384615384615385,
+   "prob_random_batch_at_least_as_good": 1.0,
+   "ratio_to_expectation": 0.8125
+  }
+ },
+ "strategies": {
+  "selected batch (rule with caps)": {
+   "gap_lt_0p5": 3,
+   "gap_lt_1": 4,
+   "accepted_label": 6
+  },
+  "greedy (lowest mu)": {
+   "gap_lt_0p5": 4,
+   "gap_lt_1": 7,
+   "accepted_label": 7
+  },
+  "LCB (mu - sigma)": {
+   "gap_lt_0p5": 5,
+   "gap_lt_1": 8,
+   "accepted_label": 8
+  },
+  "acquisition score without caps": {
+   "gap_lt_0p5": 5,
+   "gap_lt_1": 7,
+   "accepted_label": 7
+  }
+ },
+ "spearman_score_vs_gap_labelled": 0.7304347826086957,
+ "spearman_mu_vs_gap_labelled": 0.608695652173913,
+ "cost": {
+  "core_h_selected_batch": 3741.0,
+  "core_h_rest": 13400.1,
+  "core_h_random_batch_mean": 5272.967237700001,
+  "hits_per_1000_core_h_selected": 0.8019246190858059,
+  "hits_per_1000_core_h_random_mean": 0.6031059717209468,
+  "prob_random_batch_more_hits_per_core_h": 0.205387,
+  "note": "iteration 2 ran on FASTER (64 cores per node), the completion on Grace (48 cores per node)"
+ }
+}

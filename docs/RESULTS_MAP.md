@@ -81,6 +81,17 @@ tables and figures that are archived here were made from them.
 | Composition of the xTB sample by stratum, against QMOF | `results/checks/xtb_sample.csv` |
 | Hits of every strategy in each of the 20 repeats | `results/retro_al/retro_al_runs.csv` |
 
+## Completion of the iteration-2 pool (18 new DFT calculations, 2026-12)
+
+Plan written before the calculations, and what happened afterwards: `docs/POOL_COMPLETION_PLAN.md`.
+
+| Content | Files | By |
+|---|---|---|
+| Parsed labels and spin solutions of the 18 frameworks | `data/dft/pool_completion_results.csv`, `data/dft/pool_completion_spin_solutions.csv` | `scripts/08_parse_dft.py --iteration 3` on the raw outputs |
+| SLURM accounting of the completion | `data/dft/pool_completion_compute_log.csv` | `sacct` on Grace |
+| Predictions recorded before the calculations | `data/al/pool_completion/predictions_before_dft.csv` | written on 2026-12-16 |
+| Outcome of every framework of the pool, hits against random selection with and without the budget cap, strategies, cost, errors of the recorded predictions | `results/pool_completion/pool_outcomes.csv`, `pool_summary.json`, `pool_predictions.csv` | `scripts/29_pool_completion.py` |
+
 ## Analyses added after the first submission (no new DFT)
 
 These analyses use the archived results, QMOF and inexpensive model fits. Their numbering depends on
