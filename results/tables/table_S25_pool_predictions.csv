@@ -1,0 +1,4 @@
+group,n,Model of iteration 2,Final model,QMOF median of the metal,GFN1-xTB,"Model for Fe, Co, Cu; GFN1-xTB for Zn4O"
+"Fe, Co, Cu",15,0.29,0.29,0.3,0.73,0.29
+Zn4O,3,0.78,0.77,0.78,0.12,0.12
+all,18,0.37,0.37,0.38,0.63,0.26

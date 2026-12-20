@@ -39,6 +39,10 @@ tables and figures that are archived here were made from them.
 | S19 | Frontier orbitals of the Zn4O frameworks, xTB against DFT | `table_S19_xtb_edges.csv` | `results/band_edges/xtb_vs_dft_band_edges.csv` | `scripts/17_band_edge_character.py` (raw) |
 | S20 | Retrospective benchmark on QMOF | `table_S20_retro.csv` | `results/retro_al/retro_al_headline.csv` (per repeat: `results/retro_al/retro_al_runs.csv`) | `scripts/15_retrospective_al.py` |
 | S21 | PBE against HSE06 in QMOF | `table_S21_hse.csv` | `results/qmof_pbe_vs_hse06/by_shell.csv`, `results/qmof_pbe_vs_hse06/by_metal.csv` | `scripts/12_qmof_pbe_vs_hse06.py` |
+| S22 | Every framework of the eligible pool of iteration 2 | `table_S22_pool.csv` | `results/pool_completion/pool_outcomes.csv` | `scripts/29_pool_completion.py` |
+| S23 | Selected batch against random selection from the pool | `table_S23_pool_vs_random.csv` | `results/pool_completion/pool_summary.json` | `scripts/29_pool_completion.py` |
+| S24 | Other selections of 8 from the pool | `table_S24_pool_strategies.csv` | `results/pool_completion/pool_summary.json` (also `cap_sensitivity`) | `scripts/29_pool_completion.py` |
+| S25 | Predictions recorded before the pool completion against its labels | `table_S25_pool_predictions.csv` | `results/pool_completion/pool_predictions.csv`, `data/al/pool_completion/predictions_before_dft.csv` | `scripts/29_pool_completion.py` |
 
 ## Figures of the main text
 
@@ -91,6 +95,7 @@ Plan written before the calculations, and what happened afterwards: `docs/POOL_C
 | SLURM accounting of the completion | `data/dft/pool_completion_compute_log.csv` | `sacct` on Grace |
 | Predictions recorded before the calculations | `data/al/pool_completion/predictions_before_dft.csv` | written on 2026-12-16 |
 | Outcome of every framework of the pool, hits against random selection with and without the budget cap, strategies, cost, errors of the recorded predictions | `results/pool_completion/pool_outcomes.csv`, `pool_summary.json`, `pool_predictions.csv` | `scripts/29_pool_completion.py` |
+| Gaps of the 36 labels with occupation thresholds of 10⁻⁸ (used for the labels) and 0.5 | `results/checks/gap_occupation_convention.csv` | `scripts/30_gap_occupation_check.py --raw <raw>` (needs the Zenodo archives) |
 
 ## Analyses added after the first submission (no new DFT)
 

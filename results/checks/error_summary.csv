@@ -1,9 +1,9 @@
 group,estimate,n,mean_estimate_eV,mean_dft_gap_eV,MAE_eV,bias_eV,max_abs_error_eV,framework_of_max_error,n_error_above_0p3_eV
-open-shell 3d,model before DFT,13,0.498,0.405,0.233,0.094,0.566,bcu__Fe-N350__short-F4,5
+open-shell 3d,model before DFT,13,0.499,0.405,0.233,0.094,0.566,bcu__Fe-N350__short-F4,5
 open-shell 3d,"GFN1-xTB, DFT geometry",13,0.54,0.405,0.515,0.135,1.174,cds__Fe-N355__short-F4,7
-open-shell 3d,"GFN1-xTB, pre-relaxed geometry",12,0.47,0.363,0.532,0.107,1.105,cds__Fe-N355__short-Nring1,7
+open-shell 3d,"GFN1-xTB, pre-relaxed geometry",12,0.47,0.363,0.531,0.107,1.105,cds__Fe-N355__short-Nring1,7
 open-shell 3d,"GFN1-xTB, as-assembled geometry",13,0.699,0.405,0.613,0.294,0.885,bcu__Fe-N350__short-F4,12
-closed-shell Zn4O,model before DFT,5,2.027,2.985,0.958,-0.958,1.149,pcu__Zn-N16__long-Nring2,5
+closed-shell Zn4O,model before DFT,5,2.027,2.985,0.958,-0.958,1.15,pcu__Zn-N16__long-Nring2,5
 closed-shell Zn4O,"GFN1-xTB, DFT geometry",5,2.917,2.985,0.136,-0.068,0.222,pcu__Zn-N16__long-Nring1,0
 closed-shell Zn4O,"GFN1-xTB, pre-relaxed geometry",5,2.763,2.985,0.225,-0.222,0.419,pcu__Zn-N16__short-Nring1,2
 closed-shell Zn4O,"GFN1-xTB, as-assembled geometry",5,2.682,2.985,0.427,-0.303,0.713,pcu__Zn-N16__long-Nring2,3

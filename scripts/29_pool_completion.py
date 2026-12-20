@@ -125,6 +125,20 @@ def main():
              "LCB (mu - sigma)": top("lcb"), "acquisition score without caps": top("acquisition_score")}
     summary["strategies"] = {name: {key: int(hit[pool.name.isin(names)].sum()) for key, hit in outcomes.items()}
                              for name, names in strat.items()}
+    # Which cap kept the Fe and Co frameworks out: the same score with each cap lifted in turn.
+    sys.path.insert(0, str(ROOT / "src"))
+    from mofal.acquisition import select_batch
+    rules = json.loads((ROOT / "data/al/iter2/selection_rules.json").read_text(encoding="utf-8"))
+    caps = dict(max_per_topology=rules["max_per_topology"], max_per_metal=rules["max_per_metal"],
+                max_per_substituent=rules["max_per_substituent"])
+    summary["cap_sensitivity"] = {}
+    for name, lift in (("caps of iteration 2", ()), ("no cap per metal", ("max_per_metal",)),
+                       ("no cap per net", ("max_per_topology",)), ("no cap per metal or net", ("max_per_metal", "max_per_topology"))):
+        kw = {k: (99 if k in lift else v) for k, v in caps.items()}
+        names = set(select_batch(pool, N_BATCH, **kw).name)
+        m = pool.name.isin(names)
+        summary["cap_sensitivity"][name] = dict(caps=kw, metals=pool.metal[m].value_counts().to_dict(),
+                                                **{key: int(hit[m].sum()) for key, hit in outcomes.items()})
     lab = pool[pool.label]
     summary["spearman_score_vs_gap_labelled"] = float(spearmanr(lab.acquisition_score, lab.gap_eV)[0])
     summary["spearman_mu_vs_gap_labelled"] = float(spearmanr(lab.mu, lab.gap_eV)[0])
@@ -157,7 +171,47 @@ def main():
                     rows.append(dict(group=grp, estimate=col, n=len(e), MAE_eV=e.abs().mean(), bias_eV=e.mean(),
                                      max_abs_err_eV=e.abs().max()))
         pd.DataFrame(rows).round(3).to_csv(OUT / "pool_predictions.csv", index=False)
+    write_si_tables(pool, summary)
     print(json.dumps(summary, indent=1))
+
+
+LINKER = {("short", "H"): "BDC", ("short", "NH2"): "NH2-BDC", ("short", "Nring1"): "N-ring-BDC", ("short", "F4"): "F4-BDC",
+          ("long", "H"): "BPDC", ("long", "F8"): "F8-BPDC", ("long", "Nring1"): "N-ring-BPDC", ("long", "Nring2"): "N2-ring-BPDC"}
+NODE = {"M4(CO2)8": "{m}4 bcu", "M2(CO2)4-paddlewheel": "{m}2 cds", "Zn4O(CO2)6": "Zn4O pcu"}
+
+
+def write_si_tables(pool, summary):
+    """Tables S22 to S25 of the Supporting Information, as CSV files in results/tables/."""
+    tab = ROOT / "results/tables"
+    p = pool.sort_values("acquisition_score")
+    rows = []
+    for _, r in p.iterrows():
+        length = r["name"].split("__")[-1].split("-")[0]
+        gap = f"{r.gap_eV:.2f}" if r.label else ("no label (relaxation not converged)" if "relaxation" in str(r.reason)
+                                                 else "no label (static SCF not converged)")
+        rows.append({"Framework": NODE[r.node_family].format(m=r.metal), "Linker": LINKER[(length, r.substituent)],
+                     "Selected": "yes" if r.selected else "no", "mu (eV)": f"{r.mu:.2f}", "Score": f"{r.acquisition_score:.2f}",
+                     "PBE-D3(BJ) gap (eV)": gap, "Core-hours": f"{r.core_h:,.0f}",
+                     "Within budget": "yes" if r.finished_within_budget else "no"})
+    pd.DataFrame(rows).to_csv(tab / "table_S22_pool.csv", index=False)
+    rows = []
+    for key, lab in (("gap_lt_0p5", "gap < 0.5 eV"), ("gap_lt_1", "gap < 1 eV"), ("accepted_label", "accepted label")):
+        for part, name in (("with_budget_cap", "budget fixed beforehand"), ("complete_pool", "complete pool")):
+            d = summary[part][key]
+            rows.append({"Outcome": lab, "Pool": name, "Hits in pool": d["hits_in_pool"],
+                         "Expected in a random batch of 8": f"{d['expected_random_batch']:.2f}",
+                         "Hits in selected batch": d["hits_in_selected_batch"],
+                         "P(random >= selected)": f"{d['prob_random_batch_at_least_as_good']:.2f}"})
+    pd.DataFrame(rows).to_csv(tab / "table_S23_pool_vs_random.csv", index=False)
+    pd.DataFrame([{"Selection of 8 from the pool": k, "gap < 0.5 eV": v["gap_lt_0p5"], "gap < 1 eV": v["gap_lt_1"],
+                   "Accepted label": v["accepted_label"]} for k, v in summary["strategies"].items()]
+                 ).to_csv(tab / "table_S24_pool_strategies.csv", index=False)
+    f = OUT / "pool_predictions.csv"
+    if f.exists():
+        q = pd.read_csv(f).pivot_table(index=["group", "n"], columns="estimate", values="MAE_eV", sort=False).reset_index()
+        q = q.rename(columns={"mu_iter2": "Model of iteration 2", "mu_iter3": "Final model", "qmof_metal_median": "QMOF median of the metal",
+                              "xtb_prerelaxed": "GFN1-xTB", "chemistry_rule": "Model for Fe, Co, Cu; GFN1-xTB for Zn4O"})
+        q.round(2).to_csv(tab / "table_S25_pool_predictions.csv", index=False)
 
 
 if __name__ == "__main__":

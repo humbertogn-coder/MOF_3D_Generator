@@ -137,3 +137,13 @@ solution, as for Fe short-Nring1 in iteration 2.
 Results files: `data/dft/pool_completion_results.csv`, `data/dft/pool_completion_spin_solutions.csv`,
 `results/pool_completion/` (`scripts/29_pool_completion.py`). `data/dft/dft_results.csv` and
 `data/dft/spin_solutions.csv` are unchanged.
+
+Record of the plan. The plan and the predictions were committed in the local repository
+(commit 119d83d, 16 December 2026) before the first job started (17 December 2026, 01:49 CST,
+`data/dft/pool_completion_compute_log.csv`). They reached GitHub only on 19 December 2026 with
+the results, so the public history does not date them independently of the authors.
+
+Caps. Lifting the cap per metal alone, or the cap per net alone, leaves the selected batch with
+three hits below 0.5 eV; lifting both lets four Co and four Fe frameworks in and gives five
+(`cap_sensitivity` in `results/pool_completion/pool_summary.json`). The two caps together, not the
+cap per metal alone, kept the Fe and Co frameworks out.

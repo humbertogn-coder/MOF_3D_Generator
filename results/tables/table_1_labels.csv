@@ -2,14 +2,14 @@ Framework,Formula (cell),Atoms,Iter.,μ ± σ before DFT (eV),PBE-D3 gap (eV),Sp
 "Zn_{4}O pcu, NH_{2}-BDC (IRMOF-3)",C_{24}H_{15}N_{3}O_{13}Zn_{4},59,1,1.92 ± 0.52,2.51,closed shell,linker / linker
 "Zn_{4}O pcu, N_{2}-ring-BPDC",C_{36}H_{18}N_{6}O_{13}Zn_{4},77,1,1.60 ± 0.51,2.75,closed shell,linker / linker
 "Zn_{4}O pcu, N-ring-BPDC",C_{39}H_{21}N_{3}O_{13}Zn_{4},80,2,1.90 ± 0.54,3.03,closed shell,linker / linker
-"Zn_{4}O pcu, N-ring-BDC",C_{21}H_{9}N_{3}O_{13}Zn_{4},50,2,2.34 ± 0.58,3.11,closed shell,linker / linker
-"Zn_{4}O pcu, BDC (MOF-5)",C_{24}H_{12}O_{13}Zn_{4},53,0,2.38 ± 0.43,3.52,closed shell,O_{carb} / linker
+"Zn_{4}O pcu, N-ring-BDC",C_{21}H_{9}N_{3}O_{13}Zn_{4},50,2,2.34 ± 0.59,3.11,closed shell,linker / linker
+"Zn_{4}O pcu, BDC (MOF-5)",C_{24}H_{12}O_{13}Zn_{4},53,0,2.37 ± 0.43,3.52,closed shell,O_{carb} / linker
 "Co_{4} bcu, NH_{2}-BDC",C_{64}H_{40}Co_{8}N_{8}O_{32},152,2,0.35 ± 0.18,0.33,FM,metal / metal
 "Co_{4} bcu, N-ring-BDC",C_{56}H_{24}Co_{8}N_{8}O_{32},128,1,0.38 ± 0.28,0.37,FM,metal / metal
-"Co_{4} bcu, BDC",C_{64}H_{32}Co_{8}O_{32},136,2,0.39 ± 0.26,0.38,FM,metal / metal
+"Co_{4} bcu, BDC",C_{64}H_{32}Co_{8}O_{32},136,2,0.38 ± 0.26,0.38,FM,metal / metal
 "Co_{4} bcu, F_{4}-BDC",C_{64}Co_{8}F_{32}O_{32},136,0,0.47 ± 0.43,0.53,FM,metal / metal
 "Fe_{4} bcu, F_{4}-BDC",C_{64}F_{32}Fe_{8}O_{32},136,0,0.58 ± 0.48,0.01,FM,metal / metal
-"Fe_{4} bcu, NH_{2}-BDC",C_{64}H_{40}Fe_{8}N_{8}O_{32},152,0,0.46 ± 0.31,0.07,FM,metal / metal
+"Fe_{4} bcu, NH_{2}-BDC",C_{64}H_{40}Fe_{8}N_{8}O_{32},152,0,0.46 ± 0.31,0.06,FM,metal / metal
 "Cu_{2} cds, F_{4}-BDC",C_{32}Cu_{4}F_{16}O_{16},68,1,0.60 ± 0.38,0.34,AFM,metal / metal
 "Cu_{2} cds, NH_{2}-BDC",C_{32}H_{20}Cu_{4}N_{4}O_{16},76,0,0.56 ± 0.29,0.69,AFM,linker / metal
 "Cu_{2} cds, F_{8}-BPDC",C_{56}Cu_{4}F_{32}O_{16},108,2,0.70 ± 0.58,0.89,AFM,O_{carb} / metal

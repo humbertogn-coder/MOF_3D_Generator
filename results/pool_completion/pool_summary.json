@@ -81,6 +81,69 @@
    "accepted_label": 7
   }
  },
+ "cap_sensitivity": {
+  "caps of iteration 2": {
+   "caps": {
+    "max_per_topology": 4,
+    "max_per_metal": 2,
+    "max_per_substituent": 4
+   },
+   "metals": {
+    "Co": 2,
+    "Fe": 2,
+    "Cu": 2,
+    "Zn": 2
+   },
+   "gap_lt_0p5": 3,
+   "gap_lt_1": 4,
+   "accepted_label": 6
+  },
+  "no cap per metal": {
+   "caps": {
+    "max_per_topology": 4,
+    "max_per_metal": 99,
+    "max_per_substituent": 4
+   },
+   "metals": {
+    "Co": 4,
+    "Fe": 2,
+    "Zn": 2
+   },
+   "gap_lt_0p5": 3,
+   "gap_lt_1": 5,
+   "accepted_label": 7
+  },
+  "no cap per net": {
+   "caps": {
+    "max_per_topology": 99,
+    "max_per_metal": 2,
+    "max_per_substituent": 4
+   },
+   "metals": {
+    "Co": 2,
+    "Fe": 2,
+    "Cu": 2,
+    "Zn": 2
+   },
+   "gap_lt_0p5": 3,
+   "gap_lt_1": 4,
+   "accepted_label": 6
+  },
+  "no cap per metal or net": {
+   "caps": {
+    "max_per_topology": 99,
+    "max_per_metal": 99,
+    "max_per_substituent": 4
+   },
+   "metals": {
+    "Co": 4,
+    "Fe": 4
+   },
+   "gap_lt_0p5": 5,
+   "gap_lt_1": 7,
+   "accepted_label": 7
+  }
+ },
  "spearman_score_vs_gap_labelled": 0.7304347826086957,
  "spearman_mu_vs_gap_labelled": 0.608695652173913,
  "cost": {

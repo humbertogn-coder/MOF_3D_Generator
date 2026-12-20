@@ -1,0 +1,5 @@
+Selection of 8 from the pool,gap < 0.5 eV,gap < 1 eV,Accepted label
+selected batch (rule with caps),3,4,6
+greedy (lowest mu),4,7,7
+LCB (mu - sigma),5,8,8
+acquisition score without caps,5,7,7

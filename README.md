@@ -126,23 +126,32 @@ are rebuilt deterministically by the scripts in a few minutes.
 - **DFT** (VASP 6.3.2, protocol v2; details in `hpc/README.md`).
   - Settings: PBE-D3(BJ), 520 eV cutoff, spin polarised with a high-spin ferromagnetic initial guess, Γ-centred k-mesh with n_i = round(25 Å / a_i) (Γ only for relaxations when all lattice vectors are ≥ 12 Å), ALGO = All for Fe, Co and Ni.
   - Starting geometry: CHGNet pre-relaxation (iterations 1–2; `scripts/09_prerelax_chgnet.py`).
-  - Relaxation: full cell (ISIF = 3, EDIFFG = −0.05 eV/Å, NSW = 300 per round, at most 6 rounds per job), restarted until a restarted round reports "reached required accuracy".
+  - Relaxation: full cell (ISIF = 3, EDIFFG = −0.05 eV/Å, NSW = 300 per round, at most 6 rounds per job), restarted until a restarted round reports "reached required accuracy" (or a round converges within three ionic steps; `hpc/run_relax_static.slrm`).
   - Two labels of iteration 0 (MOF-5 and the Cu₂ cds framework with the N-ring linker) were relaxed before protocol v2, with EDIFFG = −0.03 eV/Å, NELM = 200 and the full k-mesh. The settings of every label are in `results/tables/dft_settings_per_label.csv`.
   - Static run: EDIFF = 10⁻⁶ eV, LORBIT = 11. M₂ paddlewheels also get a broken-symmetry static (±m per M₂ unit); the lowest-energy converged spin solution gives the label (`data/dft/spin_solutions.csv`).
-  - Acceptance rules (`scripts/08_parse_dft.py`): converged relaxation and static SCF, final structure passes QC, no ligand moment above 0.3 μB, no collapse (|ΔV| ≤ 20 %, Δangle ≤ 10°). A relaxation stopped by hand is accepted if Fmax ≤ 0.25 eV/Å.
+  - Acceptance rules (`scripts/08_parse_dft.py`): converged relaxation and static SCF, final structure passes QC, no ligand moment above 0.3 μB, no collapse (|ΔV| ≤ 20 %, Δangle ≤ 10°). A relaxation stopped by hand is accepted if Fmax ≤ 0.25 eV/Å; the parser does not check the gap window, which is recorded in each `RELAX_DONE` note (0.002 to 0.056 eV over the last 50 ionic steps for the five stopped relaxations of the three iterations).
+  - Band gaps are read from `vasprun.xml` with pymatgen (`eigenvalue_band_properties`), which counts a state as occupied when its occupation exceeds 10⁻⁸. Six Fe frameworks have fractionally occupied states at the Fermi level; with a threshold of 0.5 their gaps are smaller, none crossing 0.5 or 1 eV (`results/checks/gap_occupation_convention.csv`, `scripts/30_gap_occupation_check.py`).
 
 ## What the headline numbers measure
 
-- **3.7 times more low-gap frameworks than random selection** (13.4 against 3.7 below 0.5 eV
-  after 27 labels, `results/retro_al/`) is an enrichment at a fixed number of labels, in a
-  replay on QMOF where every label is known. It comes from the ranking of the model: with the
-  initial model kept fixed the count is 13.3. It is not a gain from retraining and it is not a
-  saving of computing time: the replay has no failed runs and no cost per label. In the
-  prospective campaign 9 of 27 frameworks gave no label and used 48.3 % of the core-hours
-  (`results/checks/cost_summary.csv`). A comparison with random selection at equal core-hours
-  was not made.
+- **2.9 times the low-gap frameworks expected from random selection** (13.35 against 4.65
+  below 0.5 eV after 27 labels, `results/revision/retro_hits_ci.csv`) is an enrichment at a fixed
+  number of labels, in a replay on QMOF where every label is known. The exact expectation of
+  random selection (4.65, hypergeometric mean over the 20 pools) is the reference; the 20 random
+  runs of the replay found 3.65 on average, and the ratio to them (3.7) is quoted only as such.
+  The enrichment comes from the ranking of the model: with the initial model kept fixed the count
+  is 13.30. It is not a gain from retraining and it is not a saving of computing time: the replay
+  has no failed runs and no cost per label. In the prospective campaign 9 of 27 frameworks gave
+  no label and used 48.3 % of the core-hours (`results/checks/cost_summary.csv`).
+- **The completion of the iteration-2 pool** (`docs/POOL_COMPLETION_PLAN.md`,
+  `results/pool_completion/`) computed the 18 eligible frameworks that were not selected. Within
+  that pool of 26 the selected batch of 8 found 3 gaps below 0.5 eV against 3.08 expected from a
+  random batch (probability 0.69 that a random batch does at least as well; 2.77 and 0.59 with
+  the budget fixed beforehand). Per 1,000 core-hours it found 0.80 such gaps against 0.60 for
+  random batches; the two sets ran on different clusters, so this is not a comparison at equal
+  computing cost.
 - **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean
-  predicted gap 0.50 eV, mean calculated gap 0.41 eV, largest single error 0.57 eV;
+  predicted gap 0.499 eV, mean calculated gap 0.405 eV, largest single error 0.57 eV;
   `results/checks/error_summary.csv`).
 - **The GFN1-xTB benchmark on QMOF** uses 2,000 structures stratified by PBE gap, in which low
   gaps are over-represented (see `data/README.md`). Its statistics describe that sample.

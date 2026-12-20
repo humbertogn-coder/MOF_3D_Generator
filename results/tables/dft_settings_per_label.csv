@@ -1,19 +1,19 @@
-name,iteration,relax_EDIFFG,relax_NELM,relax_NSW_per_round,relax_ALGO,relax_kmesh,static_kmesh,static_ISMEAR,static_ALGO,static_EDIFF,broken_symmetry_static
-pcu__Zn-N16__short-NH2,1,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 2,-5,Normal,1E-6,False
-pcu__Zn-N16__long-Nring2,1,-0.05,120,300,Normal,1 x 1 x 1,1 x 1 x 1,0,Normal,1E-6,False
-pcu__Zn-N16__long-Nring1,2,-0.05,120,300,Normal,1 x 1 x 1,1 x 1 x 1,0,Normal,1E-6,False
-pcu__Zn-N16__short-Nring1,2,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 2,-5,Normal,1E-6,False
-pcu__Zn-N16__short-H,0,-0.03,200,300,Normal,2 x 2 x 2,2 x 2 x 2,-5,Normal,1E-6,False
-bcu__Co-N35__short-NH2,2,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-bcu__Co-N35__short-Nring1,1,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-bcu__Co-N35__short-H,2,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-bcu__Co-N35__short-F4,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-bcu__Fe-N350__short-F4,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-bcu__Fe-N350__short-NH2,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False
-cds__Cu-N409__short-F4,1,-0.05,120,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True
-cds__Cu-N409__short-NH2,0,-0.05,120,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True
-cds__Cu-N409__long-F8,2,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 1,-5,Normal,1E-6,True
-cds__Cu-N409__short-Nring1,0,-0.03,200,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True
-cds__Co-N317__short-F4,1,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True
-cds__Fe-N355__short-Nring1,2,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True
-cds__Fe-N355__short-F4,1,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True
+name,iteration,relax_EDIFFG,relax_NELM,relax_NSW_per_round,relax_ALGO,relax_kmesh,static_kmesh,static_ISMEAR,static_ALGO,static_EDIFF,broken_symmetry_static,relax_LMAXMIX,relax_KPAR,label_run,label_LMAXMIX,label_KPAR
+pcu__Zn-N16__short-NH2,1,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 2,-5,Normal,1E-6,False,4,1 (default),iter1/pcu__Zn-N16__short-NH2/static,4,2
+pcu__Zn-N16__long-Nring2,1,-0.05,120,300,Normal,1 x 1 x 1,1 x 1 x 1,0,Normal,1E-6,False,4,1 (default),iter1/pcu__Zn-N16__long-Nring2/static,4,1 (default)
+pcu__Zn-N16__long-Nring1,2,-0.05,120,300,Normal,1 x 1 x 1,1 x 1 x 1,0,Normal,1E-6,False,4,1 (default),iter2/pcu__Zn-N16__long-Nring1/static,4,1 (default)
+pcu__Zn-N16__short-Nring1,2,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 2,-5,Normal,1E-6,False,4,1 (default),iter2/pcu__Zn-N16__short-Nring1/static,4,2
+pcu__Zn-N16__short-H,0,-0.03,200,300,Normal,2 x 2 x 2,2 x 2 x 2,-5,Normal,1E-6,False,2 (default),4,iter0/pcu__Zn-N16__short-H/static,2 (default),4
+bcu__Co-N35__short-NH2,2,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter2/bcu__Co-N35__short-NH2/static,4,2
+bcu__Co-N35__short-Nring1,1,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter1/bcu__Co-N35__short-Nring1/static,4,2
+bcu__Co-N35__short-H,2,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter2/bcu__Co-N35__short-H/static,4,2
+bcu__Co-N35__short-F4,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter0/bcu__Co-N35__short-F4/static,4,2
+bcu__Fe-N350__short-F4,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter0/bcu__Fe-N350__short-F4/static,4,2
+bcu__Fe-N350__short-NH2,0,-0.05,120,300,All,1 x 1 x 1,2 x 2 x 2,0,All,1E-6,False,4,1 (default),iter0/bcu__Fe-N350__short-NH2/static,4,2
+cds__Cu-N409__short-F4,1,-0.05,120,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True,4,2,iter1/cds__Cu-N409__short-F4/static_bs,4,2
+cds__Cu-N409__short-NH2,0,-0.05,120,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True,4,4,iter0/cds__Cu-N409__short-NH2__afm2/static,4,4
+cds__Cu-N409__long-F8,2,-0.05,120,300,Normal,1 x 1 x 1,2 x 2 x 1,-5,Normal,1E-6,True,4,1 (default),iter2/cds__Cu-N409__long-F8/static_bs,4,2
+cds__Cu-N409__short-Nring1,0,-0.03,200,300,Normal,2 x 2 x 1,2 x 2 x 1,-5,Normal,1E-6,True,2 (default),4,iter0/cds__Cu-N409__short-Nring1__afm2/static,2 (default),4
+cds__Co-N317__short-F4,1,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True,4,2,iter1/cds__Co-N317__short-F4/static_bs,4,2
+cds__Fe-N355__short-Nring1,2,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True,4,2,iter2/cds__Fe-N355__short-Nring1/static,4,2
+cds__Fe-N355__short-F4,1,-0.05,120,300,All,2 x 2 x 1,2 x 2 x 1,0,All,1E-6,True,4,2,iter1/cds__Fe-N355__short-F4/static,4,2

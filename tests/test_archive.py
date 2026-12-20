@@ -111,3 +111,13 @@ def test_pool_completion_batch_is_the_rest_of_the_iteration_2_pool():
     for name in rest.name:
         assert (ROOT / "runs/pool_completion" / name / "relax/INCAR").exists()
         assert (ROOT / "data/prerelaxed" / f"{name}.vasp").exists()
+
+
+def test_table_s3_counts_each_quality_test_once():
+    """Regression: the "pairs <" test used to match the "heavy/H-H pairs <" reasons too."""
+    t = pd.read_csv(ROOT / "results/tables/table_S03_qc.csv")
+    counts = dict(zip(t.iloc[:, 0], t.iloc[:, 1]))
+    assert counts["any pair closer than 0.70 Å"] == 1
+    cat = pd.read_csv(ROOT / "data/catalogue/catalogue.csv")
+    assert int((~cat.passed & cat.min_distance.lt(0.70)).sum()) == 1
+    assert list(t.iloc[:, 1]) == [18, 16, 8, 5, 5, 3, 1]

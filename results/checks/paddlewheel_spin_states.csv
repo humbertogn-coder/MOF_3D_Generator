@@ -1,9 +1,9 @@
 name,metal,fm_start_state,fm_start_sum_abs_metal_moment,fm_start_total_moment,fm_start_gap_eV,fm_start_scf_converged,label_start,label_state,label_gap_eV,label_energy_minus_fm_start_energy_eV
-cds__Cu-N409__short-NH2,Cu,NM (low spin),0.0,-0.0004,0.2264,True,afm2-start,AFM,0.6866,-0.4316
-cds__Cu-N409__short-Nring1,Cu,NM (low spin),0.004,-0.0001,0.2568,True,afm2-start,AFM,0.904,-0.4148
-cds__Co-N317__short-F4,Co,FM,3.945,4.0,0.1416,True,afmbs-start,NM (low spin),0.668,-0.2611
-cds__Cu-N409__short-F4,Cu,AFM,1.074,-0.0001,0.2724,True,afmbs-start,AFM,0.339,-0.0155
+cds__Cu-N409__short-NH2,Cu,NM (low spin),0.0,-0.000397,0.2264,True,afm2-start,AFM,0.6866,-0.431556
+cds__Cu-N409__short-Nring1,Cu,NM (low spin),0.004,-0.000138,0.2568,True,afm2-start,AFM,0.904,-0.414759
+cds__Co-N317__short-F4,Co,FM,3.945,4.0,0.1416,True,afmbs-start,NM (low spin),0.668,-0.261095
+cds__Cu-N409__short-F4,Cu,AFM,1.074,-0.000102,0.2724,True,afmbs-start,AFM,0.339,-0.015453
 cds__Fe-N355__short-F4,Fe,FM,14.238,16.0,0.0457,True,fm-start,FM,0.0457,0.0
-cds__Cu-N409__long-F8,Cu,NM (low spin),0.0,0.0,0.2495,True,afmbs-start,AFM,0.8896,-0.4544
-cds__Cu-N409__long-Nring1,Cu,FM,1.598,1.6753,0.0219,False,no label,,,
-cds__Fe-N355__short-Nring1,Fe,FM,14.149,15.9997,0.0351,True,fm-start,FM,0.0351,0.0
+cds__Cu-N409__long-F8,Cu,NM (low spin),0.0,3.5e-05,0.2495,True,afmbs-start,AFM,0.8896,-0.45443
+cds__Cu-N409__long-Nring1,Cu,FM,1.598,1.675309,0.0219,False,no label,,,
+cds__Fe-N355__short-Nring1,Fe,FM,14.149,15.999692,0.0351,True,fm-start,FM,0.0351,0.0

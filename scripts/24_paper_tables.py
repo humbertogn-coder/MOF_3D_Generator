@@ -157,7 +157,10 @@ rej = cat[~cat.passed].qc_reasons.str.split(";").explode().str.strip()
 pat = {"density": "density outside 0.20–3.0 g cm^{−3}", "heavy/H-H": "heavy–heavy or H–H pair closer than 1.00 Å", "connected components": "more than one connected component",
        "H with CN": "H atom without exactly one neighbour", "C with organic CN": "C atom with organic coordination number outside 2–4",
        "non-bonded contacts": "non-bonded contact shorter than 0.8 × Σ r_{cov}", "pairs <": "any pair closer than 0.70 Å"}
-cnt = {v: int(rej.str.contains(k, regex=False).sum()) for k, v in pat.items()}
+# Each reason reads "<count> <test> ...". Match the test name at the start of the reason once the
+# count is removed; a plain substring search counted the 16 "heavy/H-H pairs <" reasons as "pairs <".
+_rej_tests = rej.str.replace(r"^\d+\s+", "", regex=True)
+cnt = {v: int(_rej_tests.str.startswith(k).sum()) for k, v in pat.items()}
 T["qc"] = dict(header=["QC criterion", "Frameworks failing it (of 37 rejected)"], rows=[[k, str(v)] for k, v in cnt.items()], widths=[3.5, 2.0], align=["l"])
 # S: VASP parameters, from src/mofal/vasp.py (protocol v2) and the input files in runs/
 def _incar(path):
@@ -200,6 +203,16 @@ T["vasp"] = dict(header=["Parameter", "Relaxation", "Static", "Broken-symmetry s
 ], widths=[1.6, 1.9, 2.0, 1.9], align=["l", "l", "l", "l"])
 # The settings of each accepted label, read from the input files that were run. Two labels of
 # iteration 0 were relaxed before protocol v2 (EDIFFG -0.03, NELM 200, full k-mesh).
+def _label_run(d_, r):
+    """Folder of the static run whose gap is the label (fm start, broken symmetry or an __afm start)."""
+    sol = r.spin_solution if isinstance(r.spin_solution, str) else "fm-start"
+    if sol == "afmbs-start":
+        return d_ / "static_bs"
+    if sol in ("afm-start", "afm2-start"):
+        return d_.with_name(f"{d_.name}__{sol.split('-')[0]}") / "static"
+    return d_ / "static"
+
+
 _set_rows = []
 for r in lab.itertuples():
     d_ = REPO / "runs" / f"iter{int(r.iteration)}" / r.name
@@ -208,7 +221,12 @@ for r in lab.itertuples():
                           relax_NSW_per_round=ri_["NSW"], relax_ALGO=ri_["ALGO"], relax_kmesh=_mesh(d_ / "relax/KPOINTS"),
                           static_kmesh=_mesh(d_ / "static/KPOINTS"), static_ISMEAR=si_["ISMEAR"], static_ALGO=si_["ALGO"],
                           static_EDIFF=si_["EDIFF"], broken_symmetry_static=(d_ / "static_bs").is_dir()
-                          or any((REPO / "runs").glob(f"iter*/{r.name}__afm2"))))
+                          or any((REPO / "runs").glob(f"iter*/{r.name}__afm2")),
+                          # settings without effect on the converged result, recorded for completeness:
+                          # LMAXMIX (density mixer; VASP default 2) and KPAR (parallelisation; default 1)
+                          relax_LMAXMIX=ri_.get("LMAXMIX", "2 (default)"), relax_KPAR=ri_.get("KPAR", "1 (default)"),
+                          label_run=str(_label_run(d_, r).relative_to(REPO / "runs")), label_LMAXMIX=_incar(_label_run(d_, r) / "INCAR").get("LMAXMIX", "2 (default)"),
+                          label_KPAR=_incar(_label_run(d_, r) / "INCAR").get("KPAR", "1 (default)")))
 pd.DataFrame(_set_rows).to_csv(OUT / "dft_settings_per_label.csv", index=False)
 _v1 = [x_["name"] for x_ in _set_rows if x_["relax_EDIFFG"] != str(_R["EDIFFG"])]
 # S: full labels

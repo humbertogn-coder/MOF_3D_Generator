@@ -1,0 +1,7 @@
+Outcome,Pool,Hits in pool,Expected in a random batch of 8,Hits in selected batch,P(random >= selected)
+gap < 0.5 eV,budget fixed beforehand,9,2.77,3,0.59
+gap < 0.5 eV,complete pool,10,3.08,3,0.69
+gap < 1 eV,budget fixed beforehand,14,4.31,4,0.75
+gap < 1 eV,complete pool,19,5.85,4,0.99
+accepted label,budget fixed beforehand,19,5.85,6,0.64
+accepted label,complete pool,24,7.38,6,1.00

@@ -14,6 +14,6 @@ Framework,Initial moments,E (eV),ΔE (eV),Gap (eV),Σ|m_{M}| (μ_{B}),M_{tot} (�
 "Cu_{2} cds, F_{8}-BPDC",fm,-751.346,+0.000,0.249,0.00,0.00,NM (low spin),yes,
 "Cu_{2} cds, F_{8}-BPDC",afmbs,-751.800,-0.454,0.890,2.15,0.00,AFM,yes,label
 "Cu_{2} cds, N-ring-BPDC (no label)",fm,-745.664,+0.000,0.022,1.60,1.68,FM,no,
-"Cu_{2} cds, N-ring-BPDC (no label)",afmbs,-731.769,+13.896,0.623,2.22,-2.00,FM,yes,
+"Cu_{2} cds, N-ring-BPDC (no label)",afmbs,-731.768,+13.895,0.623,2.22,-2.00,FM,yes,
 "Fe_{2} cds, N-ring-BDC",fm,-474.073,+0.000,0.035,14.15,16.00,FM,yes,label
 "Fe_{2} cds, N-ring-BDC",afmbs,-472.759,+1.314,0.058,13.31,-0.00,AFM,no,

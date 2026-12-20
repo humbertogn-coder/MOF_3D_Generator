@@ -104,7 +104,7 @@ def main():
             "total_magnetization", "mu_prospective", "sigma_prospective", "error_prospective", "mu_final",
             "VB_dominant", "VB_metal_d", "CB_dominant", "CB_metal_d", "gap_PBE_QMOF", "relax_stopped",
             "relax_fmax_final", "vol_change_pct", "core_h"]
-    lab[cols].to_csv(OUT / "table_labels.csv", index=False, float_format="%.3f", lineterminator="\n")
+    lab[cols].to_csv(OUT / "table_labels.csv", index=False, float_format="%.6f", lineterminator="\n")
 
     # ---- per-iteration evaluation
     rows = []
@@ -139,7 +139,7 @@ def main():
                                n_within_2sigma=int((g.error_prospective.abs() <= 2 * g.sigma_prospective).sum()),
                                n_gap_lt_1eV=int((g.gap_eV < 1).sum()), n_gap_lt_0p5eV=int((g.gap_eV < 0.5).sum()),
                                n_open_shell_labels="", mean_sigma_batch="", core_h="")
-    ev.to_csv(OUT / "table_al_evaluation.csv", index=False, float_format="%.3f", lineterminator="\n")
+    ev.to_csv(OUT / "table_al_evaluation.csv", index=False, float_format="%.6f", lineterminator="\n")
 
     # ---- excluded / not accepted
     ex = d[~d.label_ok.astype(bool)].copy()
@@ -161,12 +161,12 @@ def main():
     ex.loc[miss, "vol_change_pct"] = ex.loc[miss, "label_reasons"].str.extract(r"volume (-?\d+) %")[0].astype(float)
     ex[["name", "family", "topology", "metal", "linker", "n_atoms", "iteration", "outcome", "vol_change_pct",
         "max_angle_change_deg", "relax_ionic_steps", "mu_prospective", "sigma_prospective", "core_h",
-        "label_reasons"]].to_csv(OUT / "table_excluded.csv", index=False, float_format="%.2f", lineterminator="\n")
+        "label_reasons"]].to_csv(OUT / "table_excluded.csv", index=False, float_format="%.6f", lineterminator="\n")
 
     # ---- family series
     fs = lab[["family", "name", "known_mof", "linker", "gap_eV", "spin_state", "mu_prospective",
               "sigma_prospective", "mu_final", "VB_dominant", "CB_dominant"]]
-    fs.to_csv(OUT / "table_family_series.csv", index=False, float_format="%.3f", lineterminator="\n")
+    fs.to_csv(OUT / "table_family_series.csv", index=False, float_format="%.6f", lineterminator="\n")
 
     # ---- spin solutions
     sp = pd.read_csv(ROOT / "data/dft/spin_solutions.csv")
@@ -175,7 +175,7 @@ def main():
     sp["dE_vs_fm_start_eV"] = sp.energy_eV - sp.name.map(sp[sp.start == "fm-start"].set_index("name").energy_eV)
     sp["label"] = [n in set(lab.name) and (lab.set_index("name").spin_solution.get(n) == s)
                    for n, s in zip(sp.name, sp.start)]
-    sp.to_csv(OUT / "table_spin_solutions.csv", index=False, float_format="%.4f", lineterminator="\n")
+    sp.to_csv(OUT / "table_spin_solutions.csv", index=False, float_format="%.6f", lineterminator="\n")
 
     # ---- compute
     cs = comp.groupby(["iteration", "cluster"]).agg(jobs=("job_id", "count"), wall_h=("wall_h", "sum"),

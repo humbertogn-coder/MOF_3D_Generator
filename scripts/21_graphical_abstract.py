@@ -34,9 +34,9 @@ arrow((3.12, 3.0), (3.52, 3.0)); arrow((6.47, 3.0), (6.87, 3.0))
 arrow((8.35, 2.22), (5.0, 2.22 - 0.0), color=YELLOW, rad=0.0, ls="--")
 ax.text(5.0, 1.75, "labels retrain the surrogate · band-edge character · periodic GFN1-xTB check", ha="center", va="center",
         fontsize=4.6, color=INK2, style="italic")
-ax.text(0.2, 1.15, "Open-shell Fe, Co, Cu: 13 of 13 below 1 eV; model error 0.23 eV; Fe and Co edges are metal d", fontsize=4.8, color=INK, va="center")
-ax.text(0.2, 0.72, "Closed-shell Zn$_4$O: model 0.96 eV too low; organic band edges; periodic xTB within 0.23 eV", fontsize=4.8, color=INK, va="center")
-ax.text(0.2, 0.29, "At this DFT budget: 3 to 4 times more low gap hits than random selection; retraining adds little", fontsize=4.8, color=INK, va="center")
+ax.text(0.2, 1.15, "Open-shell Fe, Co, Cu: 13 of 13 below 1 eV; MAE 0.23 eV; Fe and Co edges are metal d", fontsize=4.8, color=INK, va="center")
+ax.text(0.2, 0.72, "Closed-shell Zn$_4$O: model 0.96 eV too low; organic band edges; periodic xTB MAE 0.23 eV", fontsize=4.8, color=INK, va="center")
+ax.text(0.2, 0.29, "QMOF replay: 2.9 times the random expectation at equal labels; last DFT pool: 3 hits vs 3.1 random", fontsize=4.8, color=INK, va="center")
 
 ax2 = fig.add_axes([0.72, 0.2, 0.26, 0.72])
 lim = (-0.15, 3.9)
