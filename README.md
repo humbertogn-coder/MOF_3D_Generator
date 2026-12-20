@@ -172,14 +172,18 @@ and EIGENVAL files of the runs.
 
 The raw VASP outputs of every run (`OUTCAR`, `vasprun.xml`, `DOSCAR`, `OSZICAR`, `CONTCAR`; all
 spin solutions; POTCAR files excluded for licence reasons) are in a separate data archive,
-because of their size (4.7 GB, 290 MB compressed). It holds the folders `iter0`, `iter1` and
-`iter2`, with the same structure as `runs/`. It will be deposited on Zenodo with the release
-that accompanies the paper, and its DOI will be given here and in the paper. With the archive
-unpacked in a folder `raw/`:
+because of their size (9.8 GB, 600 MB compressed), on Zenodo:
+https://doi.org/10.5281/zenodo.25217915. It holds one archive per iteration (`iter0`, `iter1`,
+`iter2`, with the same structure as `runs/`) and one for the completion of the iteration-2 pool
+(`docs/POOL_COMPLETION_PLAN.md`); its README gives the commands that unpack them. With the
+archives unpacked in a folder `raw/`:
 
 ```bash
 python scripts/23_verify_archive.py --raw raw      # parses every run again and compares with data/dft/
 cp -rn raw/iter0/. runs/iter0/ && cp -rn raw/iter1/. runs/iter1/ && cp -rn raw/iter2/. runs/iter2/
+# completion of the iteration-2 pool: parse again and compare with the archived table
+python scripts/08_parse_dft.py --runs raw/pool_completion --iteration 3 --out /tmp/pool_check.csv
+diff <(sort /tmp/pool_check.csv) <(sort data/dft/pool_completion_results.csv) && echo identical
 python scripts/17_band_edge_character.py           # band-edge character from the projections
 python scripts/19_dos_figures.py                   # DOS figures
 ```
