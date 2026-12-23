@@ -1,0 +1,65 @@
+#!/bin/bash
+#SBATCH --job-name=mc
+#SBATCH --partition=medium
+#SBATCH --time=08:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=48
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=120G
+#SBATCH --output=slurm_%j.out
+#SBATCH --error=slurm_%j.err
+# ---------------------------------------------------------------------------
+# One static run of a magnetic control (docs/MAGNETIC_CONTROLS_PLAN.md), submitted from the
+# folder of the branch by submit_all.sh. The geometry, the k-mesh and every INCAR tag except
+# the initial moments are those of the static run that gave the label.
+#
+# A branch with INCAR.step1 runs twice: step 1 with the total moment fixed (NUPDOWN) writes
+# its charge and spin density (CHGCAR); the run that counts starts from that density with no
+# constraint (ICHARG = 1). Without the CHGCAR of step 1 the job stops: VASP would otherwise
+# fall back to the initial moments of the INCAR, which are those of the earlier run.
+#
+# A static run cannot resume. A branch that reaches its walltime starts again from the
+# beginning when it is submitted again (RETRY=1 in submit_all.sh); the plan allows that once,
+# for a walltime or node failure only. The files of the first attempt are moved to attempt1/.
+# Nothing is deleted: step1/CHGCAR stays on scratch and is not collected.
+# ---------------------------------------------------------------------------
+set -uo pipefail
+cd "$SLURM_SUBMIT_DIR"
+module purge
+module load intel/2022a
+module load vasp/6.3.2
+BIN=${VASP_BIN_DIR:-/sw/restricted/vasp/sw/vasp.6.3.2-intel_2022a/bin}
+run_vasp() { mpirun -np "$SLURM_NTASKS" "$BIN/vasp_std" > "$1" 2>&1; }
+
+echo "== $(basename "$(dirname "$PWD")")/$(basename "$PWD") | job $SLURM_JOB_ID | $(hostname) | $(date)"
+[ -f STATIC_DONE ] && { echo "already done"; exit 0; }
+[ -s POTCAR ] || { echo "no POTCAR in $PWD"; exit 1; }
+
+if [ -f INCAR.step1 ]; then
+  if [ ! -f step1/STEP1_DONE ]; then
+    if [ -f step1/OUTCAR ]; then   # second attempt: the unfinished step 1 is kept
+      n=1; while [ -d "step1_attempt$n" ]; do n=$((n + 1)); done
+      mv -n step1 "step1_attempt$n"
+    fi
+    mkdir -p step1
+    cp POSCAR KPOINTS POTCAR step1/
+    cp INCAR.step1 step1/INCAR
+    echo "-- step 1 (total moment fixed) $(date)"
+    (cd step1 && run_vasp vasp.log; grep -q "General timing" OUTCAR 2>/dev/null && touch STEP1_DONE)
+  fi
+  if [ ! -f step1/STEP1_DONE ] || [ ! -s step1/CHGCAR ]; then
+    echo "step 1 did not finish or wrote no CHGCAR: the unconstrained run is not started"; exit 1
+  fi
+  cp step1/CHGCAR CHGCAR
+fi
+
+if [ -f OUTCAR ]; then   # second attempt of a branch that did not finish: the first one is kept
+  n=1; while [ -d "attempt$n" ]; do n=$((n + 1)); done
+  mkdir "attempt$n"
+  for f in OUTCAR OSZICAR vasprun.xml vasp.log DOSCAR EIGENVAL; do [ -f "$f" ] && mv -n "$f" "attempt$n/"; done
+  echo "-- files of the earlier attempt moved to attempt$n/"
+fi
+echo "-- static $(date)"
+run_vasp vasp.log
+grep -q "General timing" OUTCAR 2>/dev/null && touch STATIC_DONE
+echo "== finished $(date)"

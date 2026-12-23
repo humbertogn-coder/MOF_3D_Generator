@@ -157,3 +157,49 @@ def test_review_checks_of_december_2026():
     spins = pd.read_csv(ROOT / "results/tables/table_S12_spin.csv")
     assert set(spins[spins["SCF conv."] == "no"]["ΔE (eV)"]) == {"–"}
 
+
+def test_magnetic_controls_are_prepared_as_planned():
+    """Inputs of docs/MAGNETIC_CONTROLS_PLAN.md: geometry and settings of the label, new initial moments only."""
+    runs = ROOT / "runs/magnetic_controls"
+    batch = pd.read_csv(runs / "batch.csv")
+    assert len(batch) == 19 and batch.name.nunique() == 7 and dict(batch.tier.value_counts()) == {1: 7, 2: 6, 3: 6}
+    allowed = {"SYSTEM", "MAGMOM", "ISYM", "ISTART", "ICHARG", "NUPDOWN", "LCHARG"}
+
+    def incar(path):
+        return dict(tuple(x.strip() for x in ln.split("=", 1)) for ln in path.read_text(encoding="utf-8").splitlines() if "=" in ln)
+
+    def moments(text):
+        out = []
+        for tok in text.split():
+            n, v = tok.split("*") if "*" in tok else (1, tok)
+            out += [float(v)] * int(n)
+        return out
+
+    for b in batch.itertuples():
+        d, old = runs / b.name / b.branch, ROOT / "runs" / b.archive / b.name
+        ref, new = incar(old / "static" / "INCAR"), incar(d / "INCAR")
+        assert {k for k in set(ref) | set(new) if ref.get(k) != new.get(k)} <= allowed, b.folder
+        assert (new["ISYM"], new["ISTART"], new["NELM"], new["EDIFF"], new["NSW"]) == ("0", "0", "300", "1E-6", "0")
+        assert (d / "KPOINTS").read_text() == (old / "static" / "KPOINTS").read_text()
+        if (old / "static" / "POSCAR").exists():
+            assert (d / "POSCAR").read_text() == (old / "static" / "POSCAR").read_text()
+        natoms = sum(int(x) for x in (d / "POSCAR").read_text().splitlines()[6].split())
+        seed = moments(new["MAGMOM"])
+        assert len(seed) == natoms == b.atoms
+        two_steps = (d / "INCAR.step1").exists()
+        assert two_steps == (str(b.nupdown_step1) not in ("nan", ""))
+        if two_steps:           # the constraint is only in step 1; the run that counts starts from its density
+            s1 = incar(d / "INCAR.step1")
+            assert "NUPDOWN" in s1 and "NUPDOWN" not in new and new["ICHARG"] == "1" and s1["LCHARG"] == ".TRUE."
+        else:                   # an initial moment that no archived static run of the framework used
+            assert new["ICHARG"] == "2"
+            for run in ("static", "static_bs"):
+                if (old / run / "INCAR").exists():
+                    assert moments(incar(old / run / "INCAR")["MAGMOM"]) != seed, b.folder
+    for folder in (runs, ROOT / "runs/budget_control"):
+        assert not [f for f in folder.rglob("*") if f.name in ("POTCAR", "WAVECAR", "CHGCAR")]
+    b = ROOT / "runs/budget_control/cds__Fe-N355__short-NH2"
+    assert (b / "relax/POSCAR").read_text() == (ROOT / "runs/iter2/cds__Fe-N355__short-NH2/relax/CONTCAR").read_text()
+    assert (b / "relax/INCAR").read_text() == (ROOT / "runs/iter2/cds__Fe-N355__short-NH2/relax/INCAR").read_text()
+    plan = (ROOT / "docs/MAGNETIC_CONTROLS_PLAN.md").read_text(encoding="utf-8")
+    assert "before any of the calculations below was run" in plan and "The labels of the study do not change" in plan
