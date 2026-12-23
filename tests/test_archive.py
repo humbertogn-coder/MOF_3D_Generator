@@ -31,7 +31,14 @@ def test_iteration_0_used_three_per_net():
     batch = pd.read_csv(ROOT / "data/al/iter0/selected_batch.csv")
     assert len(batch) == 11 and batch.topology.value_counts().max() == 3
     table = pd.read_csv(ROOT / "results/tables/table_S09_acquisition.csv")
-    assert table["Diversity caps"].iloc[0] == "3 per net, 2 per metal, 3 per substituent"
+    assert table["Diversity caps"].iloc[0] == "3 or more per net, 2 per metal, 3 per substituent"
+    # the cap per net was not recorded: every listed value gives the archived batch, 2 does not
+    from mofal.acquisition import select_batch
+    ranking = pd.read_csv(ROOT / "data/al/iter0/acquisition_ranking.csv")
+    pick = lambda cap: set(select_batch(ranking, 11, cap, 2, forced=rules["forced"], max_per_substituent=3)["name"])
+    assert rules["max_per_topology_reproducing"] == [3, 4, 5, "no cap"]
+    assert all(pick(cap) == set(batch.name) for cap in (3, 4, 5, 10 ** 6))
+    assert pick(2) != set(batch.name)
 
 
 def test_every_relaxation_input_has_the_nsw_of_the_table():
@@ -121,3 +128,32 @@ def test_table_s3_counts_each_quality_test_once():
     cat = pd.read_csv(ROOT / "data/catalogue/catalogue.csv")
     assert int((~cat.passed & cat.min_distance.lt(0.70)).sum()) == 1
     assert list(t.iloc[:, 1]) == [18, 16, 8, 5, 5, 3, 1]
+
+
+def test_training_labels_of_each_iteration_are_recorded():
+    for k, n in ((1, 6), (2, 11), (3, 18)):
+        labels = pd.read_csv(ROOT / f"data/al/iter{k}/training_labels.csv")
+        info = json.loads((ROOT / f"data/al/iter{k}/model_info.json").read_text(encoding="utf-8"))
+        assert len(labels) == n == info["n_dft"] and labels.iteration.max() < k
+    assert "cds__Co-N317__short-F4" not in set(pd.read_csv(ROOT / "data/al/iter2/training_labels.csv").name)
+
+
+def test_review_checks_of_december_2026():
+    spin = pd.read_csv(ROOT / "results/checks/spin_state_moments.csv")
+    labels = spin[spin.label]
+    assert len(spin) == 54 and len(labels) == 28
+    assert sorted(labels[labels.state == "mixed"].name) == [
+        "bcu__Co-N35__short-F4", "cds__Co-N317__long-Nring1", "cds__Cu-N409__long-Nring2",
+        "cds__Cu-N409__short-F4", "cds__Fe-N355__short-H"]
+    feasible = pd.read_csv(ROOT / "results/pool_completion/cap_feasible_batches.csv")
+    hits = feasible[feasible.outcome == "gap_lt_0p5"]
+    assert hits.batches.sum() == 2022 and dict(zip(hits.hits, hits.batches)) == {3: 352, 4: 1079, 5: 591}
+    assert hits[hits.selected_batch == "yes"].hits.iloc[0] == 3
+    sens = pd.read_csv(ROOT / "results/pool_completion/pool_sensitivity.csv")
+    assert sens.prob_random_at_least_as_good.min() > 0.05          # no way of counting makes the batch beat chance
+    base = pd.read_csv(ROOT / "results/revision/baseline_by_metal.csv").set_index(["set", "metal"])
+    row = base.loc[("18 labels of the three iterations", "Fe, Co, Cu")]
+    assert (row.MAE_model_eV, row.MAE_metal_median_eV) == (0.233, 0.302)
+    spins = pd.read_csv(ROOT / "results/tables/table_S12_spin.csv")
+    assert set(spins[spins["SCF conv."] == "no"]["ΔE (eV)"]) == {"–"}
+

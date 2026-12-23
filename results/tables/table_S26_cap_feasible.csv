@@ -1,0 +1,10 @@
+Outcome,Frameworks with the outcome in the batch,Batches,Share,Selected batch
+gap < 0.5 eV,3,352,0.174,yes
+gap < 0.5 eV,4,"1,079",0.534,
+gap < 0.5 eV,5,591,0.292,
+gap < 1 eV,4,240,0.119,yes
+gap < 1 eV,5,940,0.465,
+gap < 1 eV,6,842,0.416,
+accepted label,6,240,0.119,yes
+accepted label,7,940,0.465,
+accepted label,8,842,0.416,

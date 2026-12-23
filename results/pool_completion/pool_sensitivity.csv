@@ -1,0 +1,7 @@
+treatment,hits_in_pool,hits_in_selected_batch,expected_random_batch,prob_random_at_least_as_good,note
+"as computed, complete pool",10,3,3.08,0.69,Table S23
+budget fixed beforehand,9,3,2.77,0.59,"frameworks finished after 12,000 core-hours count as no label (Table S23)"
+one walltime period for every framework,9,3,2.77,0.59,"the 6 frameworks of the completion that needed a second period count as no label, as the selected Fe2 NH2-BDC did"
+selected Fe2 NH2-BDC counted as a hit,11,4,3.38,0.46,all six labelled Fe2 frameworks of the pool are below 0.5 eV
+labels in a mixed spin state not counted as hits,7,3,2.15,0.36,Table S28
+both of the last two,8,4,2.46,0.17,

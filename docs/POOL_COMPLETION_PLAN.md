@@ -147,3 +147,42 @@ Caps. Lifting the cap per metal alone, or the cap per net alone, leaves the sele
 three hits below 0.5 eV; lifting both lets four Co and four Fe frameworks in and gives five
 (`cap_sensitivity` in `results/pool_completion/pool_summary.json`). The two caps together, not the
 cap per metal alone, kept the Fe and Co frameworks out.
+
+## Checks added on 2026-12-23, after two internal reviews
+
+Nothing above was changed. These points qualify the comparison and are reported with it
+(`scripts/31_review_checks.py`; Tables S26 to S28 of the Supporting Information).
+
+Walltime. The plan says "at most two walltime periods, as before". In iteration 2 the selected
+Fe2 framework with NH2-BDC had received one 12 h period and was not restarted, so it has no label.
+In the completion six frameworks needed their second period (Co long-F8, Co long-Nring2, Co short-H,
+Co short-NH2, Co short-Nring1, Fe short-H). The unselected frameworks therefore had more time than
+that selected one.
+
+Spin states. Read atom by atom, three labels of the completion come from a state that is not
+uniform over the cell: Cu long-Nring2 (0.462 eV; one Cu2 unit ferromagnetic, one antiferromagnetic),
+Co long-Nring1 (0.026 eV; one Co near high spin, three low spin) and Fe short-H (0.165 eV; one Fe2
+unit high spin, one intermediate spin). All three are hits below 0.5 eV. The selected Cu
+long-Nring1 reached the same kind of mixed state from the broken-symmetry start (0.62 eV) and has no
+label because its static run from the ferromagnetic start did not converge; the rule was applied
+as written, but the two frameworks were not treated alike.
+
+Other ways of counting (`results/pool_completion/pool_sensitivity.csv`): hits in the pool, hits in
+the selected batch, probability that a random batch of 8 does at least as well.
+
+| Treatment | Pool | Batch | Probability |
+|---|---|---|---|
+| as computed, complete pool | 10 | 3 | 0.69 |
+| budget fixed beforehand | 9 | 3 | 0.59 |
+| one walltime period for every framework | 9 | 3 | 0.59 |
+| selected Fe2 NH2-BDC counted as a hit | 11 | 4 | 0.46 |
+| labels in a mixed spin state not counted as hits | 7 | 3 | 0.36 |
+| both of the last two | 8 | 4 | 0.17 |
+
+Batches allowed by the caps (`results/pool_completion/cap_feasible_batches.csv`). Of the 1,562,275
+batches of 8 from the pool, 2,022 satisfy the caps of iteration 2 (4 per net, 2 per metal, 4 per
+substituent). Every one of them holds the two Co4 bcu frameworks, two Fe2, two Cu2 and two Zn4O
+frameworks. They contain 3, 4 or 5 hits below 0.5 eV (352, 1,079 and 591 batches; mean 4.12). The
+selected batch has 3. Within the caps the ranking chose among the Fe2, Cu2 and Zn4O frameworks
+only, and its choice was not better than a random one.
+

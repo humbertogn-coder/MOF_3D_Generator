@@ -7,10 +7,10 @@ Zn4O pcu,pcu__Zn-N16__short-H,MOF-5,BDC,3.517900,closed shell,2.374891,0.427808,
 Co4 bcu,bcu__Co-N35__short-NH2,,NH2-BDC,0.331800,FM,0.351922,0.184462,0.338252,metal,metal
 Co4 bcu,bcu__Co-N35__short-Nring1,,N-ring-BDC,0.371800,FM,0.380141,0.284158,0.365916,metal,metal
 Co4 bcu,bcu__Co-N35__short-H,,BDC,0.379300,FM,0.384750,0.261735,0.380593,metal,metal
-Co4 bcu,bcu__Co-N35__short-F4,,F4-BDC,0.533400,FM,0.469833,0.427605,0.477077,metal,metal
+Co4 bcu,bcu__Co-N35__short-F4,,F4-BDC,0.533400,mixed,0.469833,0.427605,0.477077,metal,metal
 Fe4 bcu,bcu__Fe-N350__short-F4,,F4-BDC,0.014200,FM,0.580084,0.477402,0.198835,metal,metal
 Fe4 bcu,bcu__Fe-N350__short-NH2,,NH2-BDC,0.064700,FM,0.457158,0.309184,0.219754,metal,metal
-Cu2 cds,cds__Cu-N409__short-F4,,F4-BDC,0.339000,AFM,0.599414,0.380365,0.440760,metal,metal
+Cu2 cds,cds__Cu-N409__short-F4,,F4-BDC,0.339000,mixed,0.599414,0.380365,0.440760,metal,metal
 Cu2 cds,cds__Cu-N409__short-NH2,,NH2-BDC,0.686600,AFM,0.555893,0.287886,0.632780,linker,metal
 Cu2 cds,cds__Cu-N409__long-F8,,F8-BPDC,0.889600,AFM,0.696737,0.584777,0.804313,Ocarb,metal
 Cu2 cds,cds__Cu-N409__short-Nring1,,N-ring-BDC,0.904000,AFM,0.579412,0.366316,0.693875,Ocarb,metal

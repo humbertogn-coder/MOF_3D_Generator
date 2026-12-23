@@ -12,7 +12,7 @@ tables and figures that are archived here were made from them.
 |---|---|---|---|---|
 | 1 | The 18 accepted labels | `table_1_labels.csv` | `results/final/table_labels.csv` | `scripts/18_final_tables.py` |
 | 2 | Evaluation per iteration | `table_2_al_eval.csv` | `results/final/table_al_evaluation.csv` | `scripts/18_final_tables.py` |
-| 3 | Model and GFN1-xTB errors against the labels | `table_3_xtb.csv` | `results/xtb_candidates/xtb_candidates_summary.csv` | `scripts/16_xtb_candidates.py --summarize` |
+| 3 | Model, QMOF median of the metal and GFN1-xTB errors against the labels | `table_3_xtb.csv` | `results/xtb_candidates/xtb_candidates_summary.csv`, `results/revision/baseline_prospective.csv` | `scripts/16_xtb_candidates.py --summarize`, `scripts/27_revision_analyses.py` |
 
 ## Tables of the SI
 
@@ -43,12 +43,17 @@ tables and figures that are archived here were made from them.
 | S23 | Selected batch against random selection from the pool | `table_S23_pool_vs_random.csv` | `results/pool_completion/pool_summary.json` | `scripts/29_pool_completion.py` |
 | S24 | Other selections of 8 from the pool | `table_S24_pool_strategies.csv` | `results/pool_completion/pool_summary.json` (also `cap_sensitivity`) | `scripts/29_pool_completion.py` |
 | S25 | Predictions recorded before the pool completion against its labels | `table_S25_pool_predictions.csv` | `results/pool_completion/pool_predictions.csv`, `data/al/pool_completion/predictions_before_dft.csv` | `scripts/29_pool_completion.py` |
+| S26 | Batches of 8 from the pool that satisfy the caps of iteration 2 | `table_S26_cap_feasible.csv` | `results/pool_completion/cap_feasible_batches.csv` | `scripts/31_review_checks.py` |
+| S27 | Selected batch against random selection under other ways of counting | `table_S27_pool_sensitivity.csv` | `results/pool_completion/pool_sensitivity.csv` | `scripts/31_review_checks.py` |
+| S28 | Spin state of every open-shell label, atom by atom | `table_S28_spin_states.csv` | `results/checks/spin_state_moments.csv` | `scripts/31_review_checks.py --raw <raw>` |
+| S29 | Model against the QMOF median gap of the metal, by metal | `table_S29_baseline_by_metal.csv` | `results/revision/baseline_by_metal.csv` | `scripts/31_review_checks.py` |
+| S30 | Band-edge character of the 18 labels of the completed pool | `table_S30_pool_band_edges.csv` | `results/pool_completion/pool_band_edges.csv` | `scripts/31_review_checks.py --raw <raw>` |
 
 ## Figures of the main text
 
 | Figure | Content | File in `results/figures/` | By |
 |---|---|---|---|
-| 1 | Workflow | `fig_workflow.pdf` | `scripts/20_workflow_figure.py` |
+| 1 | Workflow | `fig_workflow.pdf` | `scripts/20_workflow_figure.py`. The figure printed in the manuscript is a redrawn version of this one with the same text; it was not made by the script |
 | 2 | Descriptor distributions, catalogue against QMOF | `fig_feature_distributions.pdf` | `scripts/11_make_figures.py --only dist` (needs `qmof.csv`) |
 | 3 | Predicted gap by net and metal | `fig_surrogate_topology_metal.pdf` | `scripts/11_make_figures.py --only topology` |
 | 4 | Relaxed structures and two collapses | `fig_structures.pdf` | `scripts/22_structure_figures.py` |
@@ -96,6 +101,11 @@ Plan written before the calculations, and what happened afterwards: `docs/POOL_C
 | Predictions recorded before the calculations | `data/al/pool_completion/predictions_before_dft.csv` | written on 2026-12-16 |
 | Outcome of every framework of the pool, hits against random selection with and without the budget cap, strategies, cost, errors of the recorded predictions | `results/pool_completion/pool_outcomes.csv`, `pool_summary.json`, `pool_predictions.csv` | `scripts/29_pool_completion.py` |
 | Gaps of the 36 labels with occupation thresholds of 10⁻⁸ (used for the labels) and 0.5 | `results/checks/gap_occupation_convention.csv` | `scripts/30_gap_occupation_check.py --raw <raw>` (needs the Zenodo archives) |
+| Metal moments and spin state of the 54 static runs of open-shell frameworks; five labels are in a state that is not uniform over the cell | `results/checks/spin_state_moments.csv` | `scripts/31_review_checks.py --raw <raw>` (needs the Zenodo archives) |
+| Band-edge character of the 18 labels of the completed pool | `results/pool_completion/pool_band_edges.csv` | `scripts/31_review_checks.py --raw <raw>` |
+| Batches allowed by the caps, other ways of counting the comparison with random selection, gap ranges per family over the 36 labels, numbers quoted in the text | `results/pool_completion/cap_feasible_batches.csv`, `results/pool_completion/pool_sensitivity.csv`, `results/checks/family_gap_ranges_all_labels.csv`, `results/checks/review_numbers.json` | `scripts/31_review_checks.py` |
+| Model against the QMOF median gap of the metal, by metal, for the 18 labels and for the 18 later labels | `results/revision/baseline_by_metal.csv` | `scripts/31_review_checks.py` |
+| Labels each model was trained with (6, 11 and 18) | `data/al/iter1/training_labels.csv`, `data/al/iter2/training_labels.csv`, `data/al/iter3/training_labels.csv` | recorded on 2026-12-23 from `model_info.json` and `runs/iter2/README.txt`; `scripts/05_train_predict.py --labels` |
 
 ## Analyses added after the first submission (no new DFT)
 

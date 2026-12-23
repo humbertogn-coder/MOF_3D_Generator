@@ -65,9 +65,9 @@ def main():
     box(ax, (0.15, 3.3), W, H, "1  Catalogue", [
         "PORMAKE assembly from",
         "audited building blocks:",
-        f"{n['nodes']} M(II) carboxylate nodes",
-        f"× {n['edges']} dicarboxylate linkers",
-        f"× {n['topos']} nets → {n['built']} built"], BLUE)
+        f"{n['nodes']} M(II) carboxylate nodes,",
+        f"{n['built'] // n['edges']} node–net pairs on {n['topos']} nets",
+        f"× {n['edges']} linkers → {n['built']} built"], BLUE)
     box(ax, (2.65, 3.3), W, H, "2  Structural QC", [
         "overlaps, non-bonded",
         "contacts, fragments,",
@@ -81,11 +81,11 @@ def main():
         f"QMOF (n = {n['qmof']:,})",
         "→ μ, σ for every candidate"], AQUA)
     box(ax, (7.65, 3.3), W, H, "4  Acquisition", [
-        "μ − κσ − α/N_topo + βI_OOD",
+        "μ−κσ−α/max(1,N)+βI_OOD",
         "eligibility rules from",
         "earlier iterations; caps per",
         "net, metal and substituent",
-        "→ batch of 8"], AQUA)
+        "→ batch of 11, 8 and 8"], AQUA)
     # bottom row ---------------------------------------------------------------
     box(ax, (7.65, 0.6), W, H, "5  Pre-relaxation", [
         "universal machine-learned",

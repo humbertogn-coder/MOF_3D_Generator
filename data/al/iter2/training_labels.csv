@@ -1,0 +1,12 @@
+name,iteration,gap_eV
+bcu__Co-N35__short-F4,0,0.5333999999999999
+bcu__Fe-N350__short-F4,0,0.0141999999999999
+bcu__Fe-N350__short-NH2,0,0.0646999999999999
+cds__Cu-N409__short-NH2,0,0.6865999999999999
+cds__Cu-N409__short-Nring1,0,0.904
+pcu__Zn-N16__short-H,0,3.5179
+bcu__Co-N35__short-Nring1,1,0.3717999999999999
+cds__Cu-N409__short-F4,1,0.3389999999999999
+cds__Fe-N355__short-F4,1,0.0457
+pcu__Zn-N16__long-Nring2,1,2.7502
+pcu__Zn-N16__short-NH2,1,2.5138

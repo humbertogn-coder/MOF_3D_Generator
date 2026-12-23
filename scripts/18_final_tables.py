@@ -47,11 +47,24 @@ def linker(r):
     return core if r.substituent == "H" else f"{SUB.get(r.substituent, r.substituent)}-{core}"
 
 
+_MOMENTS = ROOT / "results/checks/spin_state_moments.csv"
+_STATE = ({(r.name, r.start): (r.state if r.scf_converged else "not converged") for r in pd.read_csv(_MOMENTS).itertuples()}
+          if _MOMENTS.exists() else {})
+
+
 def spin_state(r):
+    """State of a static run. Where the per-atom moments are known (scripts/31_review_checks.py --raw)
+    the state comes from them, so that a cell whose metal atoms are in different states is 'mixed';
+    otherwise it is inferred from the total moment and the sum of the absolute metal moments."""
     if r.metal in ("Zn", "Mg"):
         return "closed shell"
     if pd.isna(r.total_magnetization):
         return ""
+    start = getattr(r, "start", None)
+    if not isinstance(start, str):
+        start = r.spin_solution if isinstance(getattr(r, "spin_solution", None), str) else "fm-start"
+    if (r["name"], start) in _STATE:
+        return _STATE[(r["name"], start)]
     if abs(r.total_magnetization) < 0.1:
         return "AFM" if r.mag_sum_abs_metal > 0.5 else "NM (low spin)"
     return "FM"
@@ -173,6 +186,9 @@ def main():
     sp["metal"] = sp.name.map(cat.metal)
     sp["spin_state"] = sp.apply(spin_state, axis=1)
     sp["dE_vs_fm_start_eV"] = sp.energy_eV - sp.name.map(sp[sp.start == "fm-start"].set_index("name").energy_eV)
+    # an energy difference is meaningful only between two converged solutions
+    ref_ok = sp.name.map(sp[sp.start == "fm-start"].set_index("name").scf_converged).astype(bool)
+    sp.loc[~(sp.scf_converged.astype(bool) & ref_ok), "dE_vs_fm_start_eV"] = float("nan")
     sp["label"] = [n in set(lab.name) and (lab.set_index("name").spin_solution.get(n) == s)
                    for n, s in zip(sp.name, sp.start)]
     sp.to_csv(OUT / "table_spin_solutions.csv", index=False, float_format="%.6f", lineterminator="\n")
@@ -258,7 +274,7 @@ def figures(lab, d):
         ax.scatter(g.gap_eV, g.ypos, marker="o", s=22, color=col, zorder=3, label=lab_s)
     ax.set_yticks(rows.ypos)
     ax.set_yticklabels([f"{chem(r.linker)}{' (' + r.known_mof + ')' if r.known_mof else ''}"
-                        + (f"  [{r.spin_state}]" if r.spin_state in ("AFM", "NM (low spin)") else "")
+                        + (f"  [{r.spin_state}]" if r.spin_state in ("AFM", "NM (low spin)", "mixed") else "")
                         for r in rows.itertuples()], fontsize=6.5)
     ax.invert_yaxis()
     ax.tick_params(axis="y", length=0)

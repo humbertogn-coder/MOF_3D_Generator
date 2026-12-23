@@ -18,5 +18,11 @@
   "n_not_yet_computed": 131,
   "n_eligible": 131,
   "n_topo_labels": {},
-  "note": "Written on 2026-12-13. Iteration 0 was run before scripts/06_select_batch.py recorded its settings, so this file was reconstructed. The cap of 3 per net was given on the command line (the default in src/mofal/acquisition.py is 2). With the values in this file the archived acquisition_ranking.csv gives selected_batch.csv exactly (scripts/23_verify_archive.py)."
+  "note": "Written on 2026-12-13 and revised on 2026-12-23. Iteration 0 was run before scripts/06_select_batch.py recorded its settings, so this file was reconstructed from the archived ranking. The cap per net used on the command line was not recorded. With 2 per metal and 3 per substituent, a cap of 3, 4 or 5 per net, or no cap per net, gives selected_batch.csv exactly; 3 is stored here because it is the smallest value that does. The default of src/mofal/acquisition.py (2 per net), which the first README and an earlier version of the article stated, does not give the batch. The batch itself is in the first commit of the repository (8 October 2026, 20:48), before the first DFT job (9 October 2026, 00:06).",
+  "max_per_topology_reproducing": [
+    3,
+    4,
+    5,
+    "no cap"
+  ]
 }

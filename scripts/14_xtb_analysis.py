@@ -112,7 +112,7 @@ def main():
             rows.append(r)
     summ = pd.DataFrame(rows)
     n_fail = int((df.status.notna() & (df.status != "ok")).sum())
-    summ.to_csv(out / "xtb_summary.csv", index=False, float_format="%.3f", lineterminator="\n")
+    summ.to_csv(out / "xtb_summary.csv", index=False, float_format="%.6f", lineterminator="\n")  # full precision: the tables round once
     print(summ[summ.reference == "PBE"].to_string(index=False, float_format=lambda v: f"{v:.2f}"))
     print(f"periodic runs: {df.status.notna().sum()} attempted, {n_fail} failed or skipped")
     figure(df)

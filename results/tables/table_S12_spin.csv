@@ -3,17 +3,17 @@ Framework,Initial moments,E (eV),ΔE (eV),Gap (eV),Σ|m_{M}| (μ_{B}),M_{tot} (�
 "Cu_{2} cds, NH_{2}-BDC",afm,-522.641,+0.000,0.226,0.00,-0.00,NM (low spin),yes,
 "Cu_{2} cds, NH_{2}-BDC",afm2,-523.072,-0.432,0.687,2.12,0.00,AFM,yes,label
 "Cu_{2} cds, N-ring-BDC",fm,-453.482,+0.000,0.257,0.00,-0.00,NM (low spin),yes,
-"Cu_{2} cds, N-ring-BDC",afm,-453.798,-0.316,0.527,2.21,2.00,FM,yes,
+"Cu_{2} cds, N-ring-BDC",afm,-453.798,-0.316,0.527,2.21,2.00,mixed,yes,
 "Cu_{2} cds, N-ring-BDC",afm2,-453.897,-0.415,0.904,2.12,0.00,AFM,yes,label
 "Co_{2} cds, F_{4}-BDC",fm,-488.426,+0.000,0.142,3.94,4.00,FM,yes,
 "Co_{2} cds, F_{4}-BDC",afmbs,-488.687,-0.261,0.668,0.03,-0.00,NM (low spin),yes,label
-"Cu_{2} cds, F_{4}-BDC",fm,-473.409,+0.000,0.272,1.07,-0.00,AFM,yes,
-"Cu_{2} cds, F_{4}-BDC",afmbs,-473.425,-0.015,0.339,1.08,-0.00,AFM,yes,label
+"Cu_{2} cds, F_{4}-BDC",fm,-473.409,+0.000,0.272,1.07,-0.00,mixed,yes,
+"Cu_{2} cds, F_{4}-BDC",afmbs,-473.425,-0.015,0.339,1.08,-0.00,mixed,yes,label
 "Fe_{2} cds, F_{4}-BDC",fm,-493.639,+0.000,0.046,14.24,16.00,FM,yes,label
 "Fe_{2} cds, F_{4}-BDC",afmbs,-492.800,+0.840,0.078,14.01,0.00,AFM,yes,
 "Cu_{2} cds, F_{8}-BPDC",fm,-751.346,+0.000,0.249,0.00,0.00,NM (low spin),yes,
 "Cu_{2} cds, F_{8}-BPDC",afmbs,-751.800,-0.454,0.890,2.15,0.00,AFM,yes,label
-"Cu_{2} cds, N-ring-BPDC (no label)",fm,-745.664,+0.000,0.022,1.60,1.68,FM,no,
-"Cu_{2} cds, N-ring-BPDC (no label)",afmbs,-731.768,+13.895,0.623,2.22,-2.00,FM,yes,
+"Cu_{2} cds, N-ring-BPDC (no label)",fm,-745.664,–,0.022,1.60,1.68,not converged,no,
+"Cu_{2} cds, N-ring-BPDC (no label)",afmbs,-731.768,–,0.623,2.22,-2.00,mixed,yes,
 "Fe_{2} cds, N-ring-BDC",fm,-474.073,+0.000,0.035,14.15,16.00,FM,yes,label
-"Fe_{2} cds, N-ring-BDC",afmbs,-472.759,+1.314,0.058,13.31,-0.00,AFM,no,
+"Fe_{2} cds, N-ring-BDC",afmbs,-472.759,–,0.058,13.31,-0.00,not converged,no,

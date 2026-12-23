@@ -1,0 +1,7 @@
+Treatment,Hits in pool,Hits in selected batch,Expected in a random batch of 8,P(random >= selected)
+"as computed, complete pool",10,3,3.08,0.69
+budget fixed beforehand,9,3,2.77,0.59
+one walltime period for every framework,9,3,2.77,0.59
+selected Fe2 NH2-BDC counted as a hit,11,4,3.38,0.46
+labels in a mixed spin state not counted as hits,7,3,2.15,0.36
+both of the last two,8,4,2.46,0.17

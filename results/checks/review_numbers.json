@@ -1,0 +1,75 @@
+{
+ "cap_feasible": {
+  "n_batches_of_8": 1562275,
+  "n_satisfying_caps": 2022,
+  "caps": {
+   "max_per_topology": 4,
+   "max_per_metal": 2,
+   "max_per_substituent": 4
+  },
+  "compositions": [
+   {
+    "Co bcu": 2,
+    "Cu cds": 2,
+    "Fe cds": 2,
+    "Zn pcu": 2
+   }
+  ],
+  "gap_lt_0p5": {
+   "mean": 4.118,
+   "selected": 3,
+   "share_with_at_most_selected": 0.174,
+   "share_with_at_least_selected": 1.0,
+   "distribution": {
+    "3": 352,
+    "4": 1079,
+    "5": 591
+   }
+  },
+  "gap_lt_1": {
+   "mean": 5.298,
+   "selected": 4,
+   "share_with_at_most_selected": 0.119,
+   "share_with_at_least_selected": 1.0,
+   "distribution": {
+    "4": 240,
+    "5": 940,
+    "6": 842
+   }
+  },
+  "accepted_label": {
+   "mean": 7.298,
+   "selected": 6,
+   "share_with_at_most_selected": 0.119,
+   "share_with_at_least_selected": 1.0,
+   "distribution": {
+    "6": 240,
+    "7": 940,
+    "8": 842
+   }
+  }
+ },
+ "second_period_frameworks": [
+  "cds__Co-N317__long-F8",
+  "cds__Co-N317__long-Nring2",
+  "cds__Co-N317__short-H",
+  "cds__Co-N317__short-NH2",
+  "cds__Co-N317__short-Nring1",
+  "cds__Fe-N355__short-H"
+ ],
+ "labels_in_mixed_spin_state": [
+  "bcu__Co-N35__short-F4",
+  "cds__Co-N317__long-Nring1",
+  "cds__Cu-N409__long-Nring2",
+  "cds__Cu-N409__short-F4",
+  "cds__Fe-N355__short-H"
+ ],
+ "open_shell_labels": 28,
+ "open_shell_labels_mixed": 5,
+ "zn4o_mean_of_five_earlier_labels_eV": 2.985,
+ "zn4o_MAE_of_that_mean_on_three_new_labels_eV": 0.124,
+ "MAE_metal_median_plus_xtb_18_new_labels_eV": 0.268,
+ "MAE_chemistry_rule_18_new_labels_eV": 0.259,
+ "collapsed_or_sheared_iterations_0_and_1": "5 of 19",
+ "collapsed_or_sheared_pool_of_iteration_2": "0 of 26"
+}

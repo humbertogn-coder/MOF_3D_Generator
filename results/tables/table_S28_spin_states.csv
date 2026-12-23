@@ -1,0 +1,30 @@
+Framework,Linker,Set,Gap (eV),Start,M_tot (muB),Metal moments (muB),State
+Co4 bcu,NH2-BDC,iteration 2,0.33,fm,24.0,+2.56 +2.56 +2.54 +2.53 +2.54 +2.53 +2.52 +2.54,FM
+Co4 bcu,N-ring-BDC,iteration 1,0.37,fm,24.0,+2.55 +2.60 +2.55 +2.58 +2.55 +2.57 +2.53 +2.58,FM
+Co4 bcu,BDC,iteration 2,0.38,fm,24.0,+2.55 +2.56 +2.52 +2.52 +2.56 +2.55 +2.52 +2.52,FM
+Co4 bcu,F4-BDC,iteration 0,0.53,fm,22.0,+2.54 +2.52 +2.56 +1.03 +2.55 +2.55 +2.57 +2.56,mixed
+Fe4 bcu,F4-BDC,iteration 0,0.01,fm,32.0,+3.57 +3.53 +3.55 +3.53 +3.53 +3.56 +3.53 +3.55,FM
+Fe4 bcu,NH2-BDC,iteration 0,0.06,fm,32.0,+3.45 +3.51 +3.74 +3.46 +3.58 +3.54 +3.54 +3.59,FM
+Cu2 cds,F4-BDC,iteration 1,0.34,afmbs,0.0,0.00 0.00 +0.54 -0.54,mixed
+Cu2 cds,N2-ring-BPDC,pool completion,0.46,afmbs,2.0,+0.55 +0.55 -0.53 +0.53,mixed
+Cu2 cds,N-ring-BPDC,iteration 2 (no label),0.62,afmbs,-2.0,-0.53 +0.54 -0.57 -0.57,mixed
+Cu2 cds,NH2-BDC,iteration 0,0.69,afm2,0.0,+0.52 -0.52 +0.54 -0.54,AFM
+Cu2 cds,BPDC,pool completion,0.83,afmbs,0.0,-0.52 +0.52 -0.55 +0.55,AFM
+Cu2 cds,F8-BPDC,iteration 2,0.89,afmbs,0.0,+0.54 -0.54 +0.54 -0.54,AFM
+Cu2 cds,BDC,pool completion,0.89,afmbs,0.0,+0.51 -0.51 +0.54 -0.54,AFM
+Cu2 cds,N-ring-BDC,iteration 0,0.90,afm2,0.0,+0.52 -0.52 +0.54 -0.54,AFM
+Co2 cds,N-ring-BPDC,pool completion,0.03,fm,6.0,+1.19 +2.44 +1.00 +1.00,mixed
+Co2 cds,BPDC,pool completion,0.64,afmbs,0.0,0.00 0.00 0.00 0.00,NM
+Co2 cds,NH2-BDC,pool completion,0.64,afmbs,0.0,+0.01 -0.01 0.00 0.00,NM
+Co2 cds,F8-BPDC,pool completion,0.65,afmbs,0.0,+0.01 -0.01 0.00 0.00,NM
+Co2 cds,F4-BDC,iteration 1,0.67,afmbs,0.0,+0.01 -0.01 +0.01 -0.01,NM
+Co2 cds,N2-ring-BPDC,pool completion,0.71,afmbs,0.0,0.00 0.00 +0.01 -0.01,NM
+Co2 cds,BDC,pool completion,0.74,afmbs,0.0,0.00 0.00 +0.01 -0.01,NM
+Co2 cds,N-ring-BDC,pool completion,0.76,fm,0.0,0.00 0.00 0.00 0.00,NM
+Fe2 cds,N-ring-BDC,iteration 2,0.04,fm,16.0,+3.54 +3.54 +3.54 +3.54,FM
+Fe2 cds,F4-BDC,iteration 1,0.05,fm,16.0,+3.57 +3.57 +3.55 +3.55,FM
+Fe2 cds,N2-ring-BPDC,pool completion,0.05,fm,16.0,+3.53 +3.53 +3.54 +3.53,FM
+Fe2 cds,BPDC,pool completion,0.09,fm,16.0,+3.53 +3.53 +3.53 +3.53,FM
+Fe2 cds,BDC,pool completion,0.17,fm,11.8,+3.50 +3.50 +1.93 +1.93,mixed
+Fe2 cds,F8-BPDC,pool completion,0.32,fm,16.0,+3.55 +3.56 +3.56 +3.56,FM
+Fe2 cds,N-ring-BPDC,pool completion,0.37,fm,16.0,+3.53 +3.52 +3.53 +3.54,FM

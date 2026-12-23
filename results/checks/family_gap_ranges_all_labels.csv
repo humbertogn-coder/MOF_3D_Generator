@@ -1,0 +1,7 @@
+family,n_labels,gap_min_eV,gap_max_eV,n_uniform_spin_state,gap_min_uniform_eV,gap_max_uniform_eV,labels_in_mixed_state
+Co2 cds,8,0.026,0.76,7,0.64,0.76,N-ring-BPDC 0.026
+Co4 bcu,4,0.332,0.533,3,0.332,0.379,F4-BDC 0.533
+Cu2 cds,7,0.339,0.904,5,0.687,0.904,F4-BDC 0.339; N2-ring-BPDC 0.462
+Fe2 cds,7,0.035,0.374,6,0.035,0.374,BDC 0.165
+Fe4 bcu,2,0.014,0.065,2,0.014,0.065,
+Zn4O pcu,8,2.514,3.518,8,2.514,3.518,

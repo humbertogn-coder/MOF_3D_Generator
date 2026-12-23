@@ -7,6 +7,10 @@ Usage
     python scripts/05_train_predict.py --iteration 0
     # iteration k: add every DFT label accepted so far (label_ok == True)
     python scripts/05_train_predict.py --iteration 1 --dft data/dft/dft_results.csv
+    # as it was run: with the labels recorded for that iteration (iteration 2 was trained with 11
+    # labels, before the Co2 label of iteration 1 was accepted)
+    python scripts/05_train_predict.py --iteration 2 --dft data/dft/dft_results.csv \
+        --labels data/al/iter2/training_labels.csv
 
 Outputs: data/al/iter<k>/predictions.csv, data/al/iter<k>/model_info.json
 """
@@ -34,6 +38,9 @@ def main():
     ap.add_argument("--zeopp", default=str(ROOT / "data/catalogue/zeopp.csv"))
     ap.add_argument("--dft", default=None, help="dft_results.csv with label_ok column")
     ap.add_argument("--iteration", type=int, required=True)
+    ap.add_argument("--labels", default=None,
+                    help="CSV with a 'name' column: train with exactly these DFT labels "
+                         "(data/al/iter<k>/training_labels.csv records the ones each iteration used)")
     ap.add_argument("--out", default=str(ROOT / "data/al"))
     args = ap.parse_args()
     out = Path(args.out) / f"iter{args.iteration}"
@@ -52,6 +59,8 @@ def main():
     if args.dft:
         dft = pd.read_csv(args.dft)
         dft = dft[dft["label_ok"].astype(bool) & (dft["iteration"] < args.iteration)]
+        if args.labels:
+            dft = dft[dft["name"].isin(set(pd.read_csv(args.labels)["name"]))]
         lab = cand.merge(dft[["name", "gap_eV"]], on="name")
         lab = lab.assign(gap_PBE=lab.gap_eV, source="DFT")[FEATURE_SET_C + ["gap_PBE", "source"]]
         n_dft = len(lab)

@@ -86,6 +86,7 @@ the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.
 | Tables of the paper and SI as CSV | `python scripts/24_paper_tables.py` | `results/tables/*.csv` |
 | Errors, cost, spin states, QMOF provenance | `python scripts/25_supplementary_checks.py --qmof data/external/qmof.csv` | `results/checks/*.csv` |
 | Check batches, relaxation inputs and (with the raw outputs) labels | `python scripts/23_verify_archive.py [--raw DIR]` | printed report, exit code |
+| Spin state of every static run atom by atom, band edges of the later 18 labels, batches allowed by the caps, other ways of counting the pool comparison, model against the metal median by metal | `python scripts/31_review_checks.py [--raw DIR]` | `results/checks/spin_state_moments.csv`, `results/pool_completion/cap_feasible_batches.csv`, `pool_sensitivity.csv`, `pool_band_edges.csv`, `results/revision/baseline_by_metal.csv` |
 
 All random seeds are fixed. The benchmark split is `train_test_split(test_size=0.2,
 stratify=gap<1 eV, random_state=42)`; the surrogate ensemble uses seeds
@@ -128,9 +129,10 @@ are rebuilt deterministically by the scripts in a few minutes.
   - Starting geometry: CHGNet pre-relaxation (iterations 1–2; `scripts/09_prerelax_chgnet.py`).
   - Relaxation: full cell (ISIF = 3, EDIFFG = −0.05 eV/Å, NSW = 300 per round, at most 6 rounds per job), restarted until a restarted round reports "reached required accuracy" (or a round converges within three ionic steps; `hpc/run_relax_static.slrm`).
   - Two labels of iteration 0 (MOF-5 and the Cu₂ cds framework with the N-ring linker) were relaxed before protocol v2, with EDIFFG = −0.03 eV/Å, NELM = 200 and the full k-mesh. The settings of every label are in `results/tables/dft_settings_per_label.csv`.
-  - Static run: EDIFF = 10⁻⁶ eV, LORBIT = 11. M₂ paddlewheels also get a broken-symmetry static (±m per M₂ unit); the lowest-energy converged spin solution gives the label (`data/dft/spin_solutions.csv`).
+  - Static run: EDIFF = 10⁻⁶ eV, LORBIT = 11. M₂ paddlewheels also get a broken-symmetry static (±m per M₂ unit); the lowest-energy converged spin solution gives the label (`data/dft/spin_solutions.csv`), and no label is given when the static run from the ferromagnetic start does not converge. The M₄ bcu frameworks were computed from the high-spin start only.
+  - Spin state of every static run, atom by atom (`results/checks/spin_state_moments.csv`, `scripts/31_review_checks.py --raw <raw>`): five of the 28 open-shell labels come from a state that is not uniform over the cell ("mixed": Cu₂ cds with F₄-BDC and with N₂-ring-BPDC, Co₂ cds with N-ring-BPDC, Fe₂ cds with BDC, Co₄ bcu with F₄-BDC). They are the lowest converged solution found and are marked in Tables 1, S12 and S28; their gaps are probably not those of the uniform state. The solution of the Co₂ paddlewheels reached from the ferromagnetic start has 1 μB per Co (low spin); a high-spin Co₂ state was not obtained.
   - Acceptance rules (`scripts/08_parse_dft.py`): converged relaxation and static SCF, final structure passes QC, no ligand moment above 0.3 μB, no collapse (|ΔV| ≤ 20 %, Δangle ≤ 10°). A relaxation stopped by hand is accepted if Fmax ≤ 0.25 eV/Å; the parser does not check the gap window, which is recorded in each `RELAX_DONE` note (0.002 to 0.056 eV over the last 50 ionic steps for the five stopped relaxations of the three iterations).
-  - Band gaps are read from `vasprun.xml` with pymatgen (`eigenvalue_band_properties`), which counts a state as occupied when its occupation exceeds 10⁻⁸. Six Fe frameworks have fractionally occupied states at the Fermi level; with a threshold of 0.5 their gaps are smaller, none crossing 0.5 or 1 eV (`results/checks/gap_occupation_convention.csv`, `scripts/30_gap_occupation_check.py`).
+  - Band gaps are read from `vasprun.xml` with pymatgen (`eigenvalue_band_properties`), which counts a state as occupied when its occupation exceeds 10⁻⁸. Seven frameworks (six with Fe, one with Co) have fractionally occupied states at the Fermi level. With a threshold of 0.5 the six Fe gaps change by 0.01 to 0.15 eV (five decrease, the Fe₂ cds framework with N-ring-BDC increases from 0.035 to 0.048 eV) and the Co gap by less than 0.001 eV; none crosses 0.5 or 1 eV (`results/checks/gap_occupation_convention.csv`, `scripts/30_gap_occupation_check.py`).
 
 ## What the headline numbers measure
 
@@ -147,12 +149,23 @@ are rebuilt deterministically by the scripts in a few minutes.
   `results/pool_completion/`) computed the 18 eligible frameworks that were not selected. Within
   that pool of 26 the selected batch of 8 found 3 gaps below 0.5 eV against 3.08 expected from a
   random batch (probability 0.69 that a random batch does at least as well; 2.77 and 0.59 with
-  the budget fixed beforehand). Per 1,000 core-hours it found 0.80 such gaps against 0.60 for
-  random batches; the two sets ran on different clusters, so this is not a comparison at equal
-  computing cost.
+  the budget fixed beforehand). Below 1 eV it found 4 against 5.85 expected (probability 0.99).
+  Per 1,000 core-hours it found 0.80 gaps below 0.5 eV against 0.60 for random batches; the two
+  sets ran on different clusters, so this is not a comparison at equal computing cost.
+  The caps of iteration 2 leave 2,022 of the 1,562,275 batches of 8, each with the two Co₄, two
+  Fe₂, two Cu₂ and two Zn₄O frameworks; they hold 3 to 5 gaps below 0.5 eV (mean 4.12) and the
+  selected batch is among the 17 % with 3 (`results/pool_completion/cap_feasible_batches.csv`).
+  The comparison is not fully symmetric: the selected Fe₂ framework with NH₂-BDC had one 12 h
+  period and gave no label, while six frameworks of the completion needed a second period, and
+  three hits of the pool come from mixed spin states. Counting these differently gives
+  probabilities from 0.17 to 0.69 (`results/pool_completion/pool_sensitivity.csv`,
+  `scripts/31_review_checks.py`); in none of them does the batch beat random selection.
 - **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean
   predicted gap 0.499 eV, mean calculated gap 0.405 eV, largest single error 0.57 eV;
-  `results/checks/error_summary.csv`).
+  `results/checks/error_summary.csv`). The QMOF median gap of the metal gives 0.30 eV on the same
+  labels, and 0.40 eV against 0.43 eV for the model over all 18. By metal the model errs by
+  0.06 eV (Co, n = 5), 0.23 eV (Cu, n = 4) and 0.46 eV (Fe, n = 4)
+  (`results/revision/baseline_by_metal.csv`).
 - **The GFN1-xTB benchmark on QMOF** uses 2,000 structures stratified by PBE gap, in which low
   gaps are over-represented (see `data/README.md`). Its statistics describe that sample.
 
@@ -163,15 +176,22 @@ reproduced from its archived ranking by `python scripts/23_verify_archive.py`.
 
 | Iteration | Command | Caps per net / metal / substituent | Forced | Eligibility |
 |---|---|---|---|---|
-| 0 | `python scripts/06_select_batch.py --iteration 0 --n 11 --max_per_topology 3 --forced pcu__Zn-N16__short-H cds__Zn-N153__short-H` | 3 / 2 / 3 | MOF-5 and the Zn₂ cds framework with BDC (closed-shell references) | all 131 |
+| 0 | `python scripts/06_select_batch.py --iteration 0 --n 11 --max_per_topology 3 --forced pcu__Zn-N16__short-H cds__Zn-N153__short-H` | 3 or more / 2 / 3 | MOF-5 and the Zn₂ cds framework with BDC (closed-shell references) | all 131 |
 | 1 | `python scripts/06_select_batch.py --iteration 1 --n 8 --dft data/dft/dft_results.csv --max_per_topology 4 --max_per_substituent 4 --forced cds__Mn-N288__short-F4 --exclude_family "M3(CO2)6" --exclude_combo "M2(CO2)4-paddlewheel:cds:Zn" --max_atoms 160` | 4 / 2 / 4 | Mn₂ cds with F₄-BDC | 42 of 120 |
 | 2 | `python scripts/06_select_batch.py --iteration 2 --n 8 --dft data/dft/dft_results.csv --max_per_topology 4 --max_per_substituent 4 --exclude_family "M3(CO2)6" --exclude_combo "M2(CO2)4-paddlewheel:cds:Zn" "M2(CO2)4-paddlewheel:cds:Mn" "M4(CO2)8:bcu:Fe" --max_atoms 160` | 4 / 2 / 4 | none | 26 |
 
 The file `selection_rules.json` of iteration 0 was written afterwards (the script did not record
-its settings yet when that batch was selected); its note says so. The two closed-shell references
-of iteration 0 are forced and count toward the caps. With `--dft`, the commands read the DFT table
-as it is now, which holds more labels than when iterations 1 and 2 were run; the archived rankings
-are the ones the batches were selected from.
+its settings yet when that batch was selected); its note says so. The cap per net of iteration 0
+is not known: 3, 4, 5 or no cap per net give the same batch, and 3 is stored. The first README
+(8 October 2026) said 2 per net, which does not give the batch. The batch itself is in the first
+commit (8 October 2026, 20:48), before the first DFT job (9 October, 00:06). Three of the 27
+frameworks were placed in a batch by hand: the two closed-shell references of iteration 0 and the
+Mn₂ cds framework with F₄-BDC in iteration 1; they count toward the caps. With `--dft`, the
+commands read the DFT table as it is now, which holds more labels than when iterations 1 and 2
+were run; the archived rankings are the ones the batches were selected from, and
+`data/al/iter<k>/training_labels.csv` lists the labels each model was trained with (11 for
+iteration 2, because the Co₂ label of iteration 1 was accepted later; `scripts/05_train_predict.py
+--labels`).
 
 ## Data availability
 

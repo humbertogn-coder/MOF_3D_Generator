@@ -77,6 +77,14 @@ ra = pd.read_csv(_ra_path)
 RETRO_BUDGET, RETRO_END = int(ra.labels.min()), int(ra.labels.max())
 bm = pd.read_csv(REPO / "results/benchmark/table_benchmark_feature_set_C.csv")
 bc = pd.read_csv(REPO / "results/benchmark/benchmark_combined.csv")
+# table_benchmark_feature_set_C.csv keeps three decimals; take the numbers at full precision from
+# benchmark_combined.csv so that the table rounds them once (ExtraTrees RMSE 0.565238 is 0.57, not 0.56)
+_c = bc[bc.feature_set.str.startswith("C_")]
+_reg, _cls = _c[_c.task == "regression"].set_index("model"), _c[_c.task == "classification"].set_index("model")
+for _col in ("R2", "MAE_eV", "RMSE_eV", "Spearman"):
+    bm[_col] = bm.model.map(_reg[_col])
+for _col in ("ROC_AUC", "F1"):
+    bm[_col] = bm.classifier_used.map(_cls[_col])
 cat = pd.read_csv(REPO / "data/catalogue/catalogue.csv")
 pas = pd.read_csv(REPO / "data/catalogue/passed.csv")
 known = pd.read_csv(REPO / "results/validation_known_mofs.csv")
@@ -116,6 +124,11 @@ for est in ["mu_prospective", "dft", "dft_kmesh", "chgnet", "pormake"]:
     c = xs[(xs.group == "closed-shell (Zn)") & (xs.estimate == est)].iloc[0]
     o = xs[(xs.group == "open-shell 3d") & (xs.estimate == est)].iloc[0]
     rows.append([lab_[est], f"{c.MAE_eV:.2f} ({c.bias_eV:+.2f}), n = {int(c.n)}", f"{o.MAE_eV:.2f} ({o.bias_eV:+.2f}), n = {int(o.n)}"])
+    if est == "mu_prospective":      # the simplest reference: the median QMOF gap of the primary metal
+        _bp = pd.read_csv(REPO / "results/revision/baseline_prospective.csv")
+        _bp = _bp[_bp.estimate == "QMOF primary-metal median"].set_index("group")
+        c, o = _bp.loc["closed-shell Zn4O"], _bp.loc["open-shell 3d"]
+        rows.append(["QMOF median gap of the metal", f"{c.MAE_eV:.2f} ({c.bias_eV:+.2f}), n = {int(c.n)}", f"{o.MAE_eV:.2f} ({o.bias_eV:+.2f}), n = {int(o.n)}"])
 T["xtb"] = dict(header=["Estimate", "Closed-shell Zn_{4}O: MAE (bias)", "Open-shell 3d: MAE (bias)"], rows=rows, widths=[2.4, 1.6, 1.6])
 
 # ---------------------------------------------------------------- SI tables
@@ -249,7 +262,7 @@ for r in sp.itertuples():
     else:
         e_ = ex[ex.name == r.name].iloc[0]
         fam_ = f"{FAM.get(e_.family, e_.family)}, {linker_fmt(e_.linker)} (no label)"
-    rows.append([fam_, r.start.replace("-start", ""), f"{r.energy_eV:.3f}", f"{r.dE_vs_fm_start_eV:+.3f}", f"{r.gap_eV:.3f}" if pd.notna(r.gap_eV) else "–",
+    rows.append([fam_, r.start.replace("-start", ""), f"{r.energy_eV:.3f}", f"{r.dE_vs_fm_start_eV:+.3f}" if pd.notna(r.dE_vs_fm_start_eV) else "–", f"{r.gap_eV:.3f}" if pd.notna(r.gap_eV) else "–",
                  f(r.mag_sum_abs_metal, 2), f(r.total_magnetization, 2), r.spin_state, "yes" if r.scf_converged else "no", "label" if r.label else ""])
 T["spin"] = dict(header=["Framework", "Initial moments", "E (eV)", "ΔE (eV)", "Gap (eV)", "Σ|m_{M}| (μ_{B})", "M_{tot} (μ_{B})", "State", "SCF conv.", ""],
                  rows=rows, widths=[2.0, 0.9, 0.9, 0.7, 0.7, 0.8, 0.8, 0.9, 0.6, 0.5])
@@ -270,9 +283,12 @@ T["band_edges"] = dict(header=["Framework", "Gap (eV)", "VB metal", "VB metal d"
                        rows=rows, widths=[2.4, 0.6] + [0.6] * 10)
 # S: xTB vs DFT band edges
 rows = []
+_be = be.set_index("name")
 for r in xbe.itertuples():
+    # DFT fractions from the table of Table S15, so that both tables round the same number
+    dft_ = lambda c: f"{_be.at[r.name, c.replace('_dft', '')]:.2f}"
     rows.append([r.label.replace("$", "").replace("_2", "_{2}").replace("_4", "_{4}"), f"{r.gap_dft:.2f}", f"{r.gap_xtb:.2f}"] +
-                [f"{getattr(r, c):.2f}" for c in ["VB_dft_linker", "VB_xtb_linker", "VB_dft_Ocarb", "VB_xtb_Ocarb", "VB_dft_oxo", "VB_xtb_oxo", "CB_dft_linker", "CB_xtb_linker", "CB_dft_Ocarb", "CB_xtb_Ocarb"]])
+                [dft_(c) if "_dft_" in c else f"{getattr(r, c):.2f}" for c in ["VB_dft_linker", "VB_xtb_linker", "VB_dft_Ocarb", "VB_xtb_Ocarb", "VB_dft_oxo", "VB_xtb_oxo", "CB_dft_linker", "CB_xtb_linker", "CB_dft_Ocarb", "CB_xtb_Ocarb"]])
 T["xtb_edges"] = dict(header=["Zn_{4}O framework", "Gap DFT", "Gap xTB", "VB linker DFT", "VB linker xTB", "VB O_{carb} DFT", "VB O_{carb} xTB", "VB μ_{4}-O DFT", "VB μ_{4}-O xTB",
                               "CB linker DFT", "CB linker xTB", "CB O_{carb} DFT", "CB O_{carb} xTB"], rows=rows, widths=[1.8, 0.6, 0.6] + [0.6] * 10)
 # S: xTB QMOF benchmark
@@ -285,7 +301,8 @@ T["xtb_qmof"] = dict(header=["Group", "Treatment", "Reference", "n", "MAE (eV)",
 rows = []
 for r in xc.itertuples():
     nm = lab[lab.name == r.name]
-    rows.append([f"{FAM[nm.family.iloc[0]]}, {linker_fmt(nm.linker.iloc[0])}", f"{r.gap_dft:.2f}", f"{r.mu_prospective:.2f}", f(r.dft), f(r.dft_kmesh) or "–", f(r.chgnet) or "–", f(r.pormake)])
+    # label and prediction from the full-precision table, so that they are rounded once (as in Table 1)
+    rows.append([f"{FAM[nm.family.iloc[0]]}, {linker_fmt(nm.linker.iloc[0])}", f"{nm.gap_eV.iloc[0]:.2f}", f"{nm.mu_prospective.iloc[0]:.2f}", f(r.dft), f(r.dft_kmesh) or "–", f(r.chgnet) or "–", f(r.pormake)])
 T["xtb_cand"] = dict(header=["Framework", "PBE-D3 label (eV)", "Model μ (eV)", "xTB, DFT geom. (Γ)", "xTB, DFT geom., k-mesh", "xTB, pre-relaxed geom.", "xTB, as assembled"],
                      rows=rows, widths=[2.2, 0.9, 0.9, 0.9, 1.0, 0.9, 0.9])
 # S: retrospective AL
@@ -294,7 +311,8 @@ name_ = {"random": "random", "greedy": "greedy (lowest μ)", "lcb": "LCB (μ −
 for n_ in (RETRO_BUDGET, RETRO_END):
     for s_ in ["random", "greedy", "lcb", "paper", "paper_static", "uncertainty"]:
         r = ra[(ra.labels == n_) & (ra.strategy == s_)].iloc[0]
-        rows.append([str(n_), name_[s_], f"{r.hits_lt_0p5:.1f} ± {r.hits_lt_0p5_sd:.1f}", f"{r.hits_lt_1p0:.1f}", f"{r.recall_top10:.2f}", f"{r.test_MAE:.3f}", f"{r.test_MAE_lowgap:.3f}"])
+        # means over 20 repeats are multiples of 0.05 (hits) or 0.005 (recall): one more decimal avoids rounding x.x5
+        rows.append([str(n_), name_[s_], f"{r.hits_lt_0p5:.2f} ± {r.hits_lt_0p5_sd:.1f}", f"{r.hits_lt_1p0:.2f}", f"{r.recall_top10:.3f}", f"{r.test_MAE:.3f}", f"{r.test_MAE_lowgap:.3f}"])
 T["retro"] = dict(header=["Labels", "Strategy", "Hits < 0.5 eV", "Hits < 1 eV", "Recall of 10 lowest", "OOD test MAE (eV)", "OOD test MAE, gap < 1 eV"],
                   rows=rows, widths=[0.6, 2.2, 1.1, 0.9, 1.0, 1.0, 1.1])
 # S: compute
@@ -328,7 +346,7 @@ for k in (0, 1, 2):
     # labels the model of this iteration was trained with (one label of iteration 1 was
     # accepted after the batch of iteration 2 had been selected)
     n_train = _json.load(open(REPO / f"data/al/iter{k}/model_info.json", encoding="utf-8"))["n_dft"]
-    rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), f"{s['max_per_topology']} per net, {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent", excl,
+    rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), f"{s['max_per_topology']}{' or more' if s.get('max_per_topology_reproducing') else ''} per net, {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent", excl,
                  ", ".join(_FORCED[x] for x in s["forced"]) or "none", f"{s['kappa']} / {s['alpha']} / {s['beta']}"])
 T["acquisition"] = dict(header=["Iteration", "Labels in training", "Eligible candidates", "Batch", "Diversity caps", "Eligibility rules", "Forced", "κ / α / β"],
                         rows=rows, widths=[0.6, 0.7, 0.8, 0.5, 1.6, 2.4, 1.6, 0.8], align=["l", "l", "l", "l", "l", "l", "l", "l"])

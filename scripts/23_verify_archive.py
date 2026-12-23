@@ -91,6 +91,12 @@ def check_batches() -> bool:
                                   forced=rules["forced"], max_per_substituent=rules["max_per_substituent"])["name"])
         same = again == archived
         ok &= same
+        for cap in rules.get("max_per_topology_reproducing", []):      # iteration 0: the cap per net was not recorded
+            other = list(select_batch(ranking, rules["n"], 10 ** 6 if cap == "no cap" else cap, rules["max_per_metal"],
+                                      forced=rules["forced"], max_per_substituent=rules["max_per_substituent"])["name"])
+            if other != archived:
+                same = ok = False
+                print(f"        a cap of {cap} per net does NOT reproduce the batch")
         caps = f"{rules['max_per_topology']} per net, {rules['max_per_metal']} per metal, " \
                f"{rules['max_per_substituent']} per substituent"
         print(f"[batch] {d.name}: {len(ranking)} eligible, batch of {rules['n']}, caps {caps}, "
