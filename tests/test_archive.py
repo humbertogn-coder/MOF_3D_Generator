@@ -253,3 +253,28 @@ def test_magnetic_controls_results_of_faster():
     log = pd.read_csv(ROOT / "data/dft/magnetic_controls_compute_log.csv")
     jobs = log[log.cluster == "FASTER"]
     assert len(jobs) == 13 and (jobs.state == "COMPLETED").all() and jobs.submit.min() > "2026-12-24 02:50:12"   # after the push of the deviation
+
+
+def test_magnetic_controls_replicates_on_two_clusters():
+    runs = pd.read_csv(ROOT / "data/dft/magnetic_controls.csv")
+    g = runs[(runs.cluster == "Grace") & (runs.status == "finished")]
+    assert len(g) == 13 and g.incar_as_prepared.all() and (g.cores == 48).all() and g.scf_converged.all()
+    checks = pd.read_csv(ROOT / "results/magnetic_controls/checks/runs_Grace.csv")
+    assert checks.inputs_are_the_prepared_files.all() and checks.potcar_titles_as_archived.all()
+    assert ((checks["gap_occ_1e-8_eV"] - checks.gap_parser_eV).abs() < 2e-4).all() and (checks.fractional_states == 0).all()
+    reps = pd.read_csv(ROOT / "results/magnetic_controls/replicates.csv")
+    assert len(reps) == 12 and int(reps.same_solution.sum()) == 6          # the same input, a different solution in half of the branches
+    assert reps[reps.same_solution].E_Grace_minus_FASTER_eV.abs().max() < 1e-3
+    counts = json.loads((ROOT / "results/magnetic_controls/counts.json").read_text(encoding="utf-8"))
+    assert counts["positive_control"]["passed"] == {"FASTER": True, "Grace": True}
+    assert counts["open_shell_labels_of_the_three_iterations"]["with_control_solutions"] == {"below_0p5": 7, "below_1": 13}
+    pool = counts["pool_of_iteration_2"]
+    assert (pool["archived"]["hits_in_pool"], pool["with_control_solutions"]["hits_in_pool"]) == (10, 8)
+    assert pool["with_control_solutions"]["prob_random_at_least_as_good"] == 0.48 and pool["archived"]["prob_random_at_least_as_good"] == 0.69
+    summary = pd.read_csv(ROOT / "results/magnetic_controls/summary.csv").set_index("name")
+    assert dict(summary.control_run[summary.changed]) == {"cds__Cu-N409__short-F4": "afm_ud_ud_m1 (FASTER)",
+                                                          "cds__Cu-N409__long-Nring2": "afm_ud_ud_m1 (Grace)",
+                                                          "cds__Co-N317__long-Nring1": "afm_ud_ud_m1 (FASTER)"}
+    log = pd.read_csv(ROOT / "data/dft/magnetic_controls_compute_log.csv")
+    assert len(log) == 26 and (log.state == "COMPLETED").all() and log.core_h.sum() < 3000
+    assert log.submit.min() > "2026-12-23 16:20:37"                         # every job after the plan was public

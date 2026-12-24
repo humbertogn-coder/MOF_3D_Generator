@@ -39,28 +39,32 @@
  ],
  "positive_control": {
   "label_gap_eV": 0.8934,
-  "runs_converged": 2,
-  "runs_reproducing_the_label": 2,
+  "runs_converged": 4,
+  "runs_reproducing_the_label": 3,
   "passed": {
-   "FASTER": true
+   "FASTER": true,
+   "Grace": true
   },
   "energy_minus_label_eV": {
    "afm_ud_du_m1 (FASTER)": -0.0,
-   "afm_ud_ud_m1 (FASTER)": 0.0
+   "afm_ud_du_m1 (Grace)": 0.4277,
+   "afm_ud_ud_m1 (FASTER)": 0.0,
+   "afm_ud_ud_m1 (Grace)": 0.0
   }
  },
  "replicates": {
-  "branches_run_on_two_clusters": 0,
-  "same_solution": 0,
-  "different_solution": 0,
-  "largest_energy_offset_between_clusters_eV": null,
-  "offset_above_the_rule_of_0p001_eV": null
+  "branches_run_on_two_clusters": 12,
+  "same_solution": 6,
+  "different_solution": 6,
+  "largest_energy_offset_between_clusters_eV": 0.00061,
+  "offset_above_the_rule_of_0p001_eV": false
  },
  "core_hours": {
   "budget": 3000,
-  "used": 870.9,
+  "used": 1905.7,
   "by_cluster": {
-   "FASTER": 870.9
+   "FASTER": 870.9,
+   "Grace": 1034.8
   }
  }
 }

@@ -9,7 +9,7 @@ tail -n +2 batch.csv | cut -d, -f1,4 | while IFS=, read -r b tier; do
   if [ -f "$b/INCAR.step1" ] && [ -f "$b/step1/OUTCAR" ] && [ ! -f "$b/OUTCAR" ]; then st="step 1"; fi
   if [ -f "$b/OUTCAR" ]; then
     st="running"
-    scf=$(grep -c "^DAV:\|^RMM:\|^CG :\|^DIA:\|^SDA:" "$b/OSZICAR" 2>/dev/null); scf=${scf:-0}
+    scf=$(grep -c "^DAV:\|^RMM:\|^CG :\|^CGA:\|^DIA:\|^SDA:" "$b/OSZICAR" 2>/dev/null); scf=${scf:-0}
     e=$(grep "E0=" "$b/OSZICAR" 2>/dev/null | tail -1 | awk '{print $5}')
     mag=$(grep "E0=" "$b/OSZICAR" 2>/dev/null | tail -1 | awk '{print $NF}')
     if grep -q "General timing" "$b/OUTCAR"; then

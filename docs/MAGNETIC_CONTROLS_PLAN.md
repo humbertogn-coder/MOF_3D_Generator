@@ -14,6 +14,10 @@ Status on 2026-12-24 (afternoon): the 13 runs of tiers 1 and 2 on FASTER are fin
 (see "Results on FASTER"). The replicates on Grace are not finished; the numbers of this file are
 those of FASTER alone until they are.
 
+Status on 2026-12-24 (evening): the 13 replicates on Grace are finished and analysed (see "Results
+on Grace and comparison of the replicates"). Tiers 1 and 2 are complete on both clusters. Tier 3
+and Part B were not run.
+
 ## Question
 
 `scripts/31_review_checks.py` read the magnetic moment of every metal atom of every static run
@@ -417,3 +421,83 @@ labels of the three iterations the mean absolute error of the model is 0.233 and
 that of the QMOF median of the metal 0.302 and 0.263 eV. For the 18 labels of the completed pool
 the model gives 0.370 and 0.323 eV, the median 0.377 and 0.344 eV, and the chemistry rule 0.259
 and 0.212 eV.
+
+## Results on Grace and comparison of the replicates (written on 2026-12-24, evening)
+
+Record (`data/dft/magnetic_controls_compute_log.csv`, from `sacct`). The test job was submitted on
+Grace at 16:23:53 on 2026-12-23, three minutes after the plan was pushed. Tiers 1 and 2 were
+submitted between 16:56:18 and 16:56:43. The four jobs of 2 h started at once and ended by 17:15.
+The eight long jobs started between 08:02 and 08:42 on 2026-12-24 and ended by 12:13, with the
+inputs submitted the day before. Their outputs were collected for the first time at 14:10 on
+2026-12-24, after the results of FASTER had been analysed and committed (13:46). All 13 jobs
+completed: 1,037 core-hours on Grace, 1,910 on both clusters, of a budget of 3,000.
+
+Checks (`results/magnetic_controls/checks/runs_Grace.csv`): the same as for FASTER, with the same
+outcome. Inputs are the prepared files; POTCAR titles and SHA256 sums as archived; VASP 6.3.2,
+build of 19 March 2025, 48 cores; printed parameters as archived except the planned ones, the
+printed `NELMDL` of Co4 F4-BDC and `NBANDS`, which follows from the number of cores (246 instead
+of 248 for Cu2 F4-BDC, 462 instead of 464 for Co4 F4-BDC, 252 instead of 258 for Co2 N-ring-BPDC).
+All 13 runs converged. The gap from EIGENVAL equals the gap of the parser in all of them, and no
+solution has fractionally occupied states.
+
+The same branch on the two clusters (`results/magnetic_controls/replicates.csv`). Energy in eV
+relative to the archived label, gap in eV.
+
+| Framework | Branch | FASTER, 64 cores | Grace, 48 cores | Same solution |
+|---|---|---|---|---|
+| Cu2 F4-BDC | `afm_ud_du_m1` | mixed (label state), 0.0000, 0.3390 | antiferromagnetic, -0.2229, 0.8807 | **no** |
+| | `afm_ud_ud_m1` | antiferromagnetic, -0.2234, 0.8855 | mixed (label state), 0.0000, 0.3390 | **no** |
+| | `afm_ud_du_m1_O` | mixed (label state), 0.0000, 0.3390 | mixed (label state), 0.0000, 0.3390 | yes |
+| Co4 bcu F4-BDC | `fm_m4` | high spin, +0.4261, 0.2299 | high spin, +0.4261, 0.2298 | yes |
+| | `hs_nup24` | high spin, +0.4261, 0.2300 | high spin, +0.4261, 0.2298 | yes |
+| Cu2 BDC | `afm_ud_du_m1` | antiferromagnetic (label), 0.0000, 0.8930 | no moments, +0.4277, 0.1852 | **no** |
+| | `afm_ud_ud_m1` | antiferromagnetic (label), 0.0000, 0.8934 | antiferromagnetic (label), 0.0000, 0.8934 | yes |
+| Cu2 N2-ring-BPDC | `afm_ud_du_m1` | not converged | antiferromagnetic, -0.0863, 0.7882 | not comparable |
+| | `afm_ud_ud_m1` | mixed, +0.0089, 0.5219 | antiferromagnetic, -0.0863, 0.7880 | **no** |
+| | `afm_ud_du_m1_O` | antiferromagnetic, -0.0863, 0.7880 | mixed, +0.0087, 0.5154 | **no** |
+| Co2 N-ring-BPDC | `nm` | non-magnetic, -0.2272, 0.6946 | non-magnetic, -0.2266, 0.6897 | yes |
+| | `fm_m1` | non-magnetic, -0.2272, 0.6969 | ferromagnetic, 1 muB per Co, +0.0308, 0.0859 | **no** |
+| | `afm_ud_ud_m1` | non-magnetic, -0.2274, 0.6957 | non-magnetic, -0.2272, 0.6895 | yes |
+
+Reading with the rules of the plan and of deviation 1:
+
+- **The same input does not always give the same solution.** Of the 12 branches that converged on
+  both clusters, 6 reached the same solution and 6 a different one; the thirteenth converged on
+  one cluster only. The files are identical; the runs differ in the number of cores, and with it
+  in the number of bands and their distribution, and in the build of VASP. Which solution a run
+  reaches depends on the run and not only on the initial moments (rule 3 of deviation 1).
+- **Offset between the clusters.** Where the solution is the same, the energies agree within
+  0.00001 eV for the Cu frameworks and for Co4 F4-BDC, and within 0.0006 eV for the non-magnetic
+  solution of Co2 N-ring-BPDC, whose five runs spread over 0.0008 eV in energy and 0.007 eV in
+  gap. All below the rule of 0.001 eV; the energy differences that decide the control solutions
+  are 0.09 to 0.43 eV (rule 4 of deviation 1).
+- **Positive control: passed on both clusters** (rule 5). Three of its four runs give back the
+  label. The fourth (`afm_ud_du_m1` on Grace) converged to a solution without moments, 0.43 eV
+  above the label, with a gap of 0.19 eV: also for the control a start can end in a higher
+  solution.
+- **Control solutions, both clusters** (`results/magnetic_controls/summary.csv`):
+  - Cu2 F4-BDC: antiferromagnetic in both units, 0.223 eV below the label, gap 0.8855 eV
+    (`afm_ud_ud_m1` on FASTER, the cluster of the label). Reached in 2 of 6 runs; the other one, with
+    the other relative orientation of the units, is 0.0005 eV higher with a gap of 0.8807 eV. Four
+    runs gave back the state of the label.
+  - Cu2 N2-ring-BPDC: antiferromagnetic in both units, 0.086 eV below the label, gap 0.7880 eV
+    (`afm_ud_ud_m1` on Grace, the cluster of the label). Reached in 3 of 5 converged runs, from three
+    different initial moments, within 0.00002 eV. Two runs gave mixed states 0.009 eV above the
+    label (gaps 0.52 eV).
+  - Co2 N-ring-BPDC: non-magnetic, 0.227 eV below the label, gap 0.6957 eV (`afm_ud_ud_m1` on
+    FASTER; 0.690 to 0.697 eV over the five runs that reached it). One run gave a ferromagnetic
+    solution with 1 muB per Co, 0.031 eV above the label.
+  - Co4 bcu F4-BDC: the label stays. All four runs gave the high spin solution, 0.426 eV above it.
+- **Counts: as with FASTER alone.** Open-shell labels of the three iterations below 0.5 eV: 8 of 13
+  with the archived labels, 7 of 13 with the control solutions. Pool of iteration 2: 10 and 8 of
+  26, 3 in the selected batch, expectation 3.08 and 2.46, probability 0.69 and 0.48.
+- The limit stated above for Cu2 N2-ring-BPDC (one initial moment of three) is lifted. The other
+  limits stay: solutions at the geometry of the label, tier 3 not run.
+
+What the replicates say about the labels of the study. Every open-shell label came from one or
+two starts on one cluster, and the lower one was taken. In the three frameworks whose label
+changed, 10 of the 17 converged control runs reached the uniform solution and 7 a higher one; in
+the positive control, 3 of 4. A label can therefore be a higher solution, and the five mixed
+labels were the ones where this was visible. The labels in uniform states were not repeated,
+except the positive control. No control found a solution below a uniform label, and the three
+control solutions fall in the ranges of the uniform labels of their families.

@@ -1,8 +1,8 @@
 name,tier,role,branches_planned,runs_finished,runs_converged,label_gap_eV,label_state,control_run,control_gap_eV,control_state,dE_control_vs_label_eV,changed,control_ligand_moment_max,control_is_label,control_fmax_eV_A
-cds__Cu-N409__short-F4,1,"label of iteration 1, mixed state",3,3,3,0.339,mixed,afm_ud_ud_m1 (FASTER),0.8855,AFM,-0.2234,True,0.082,True,0.162
-bcu__Co-N35__short-F4,1,"label of iteration 0, one low spin Co of eight",2,2,2,0.5334,mixed,archive fm-start,0.5334,mixed,0.0,False,,True,
-cds__Cu-N409__short-H,1,positive control: label is antiferromagnetic in both units,2,2,2,0.8934,AFM,archive afmbs-start,0.8934,AFM,0.0,False,,True,
-cds__Cu-N409__long-Nring2,2,"label of the completed pool, mixed state",3,3,2,0.462,mixed,afm_ud_du_m1_O (FASTER),0.788,AFM,-0.0863,True,0.084,True,0.269
-cds__Co-N317__long-Nring1,2,"label of the completed pool, mixed state",3,3,3,0.026,mixed,afm_ud_ud_m1 (FASTER),0.6957,NM (low spin),-0.2274,True,0.015,True,1.271
+cds__Cu-N409__short-F4,1,"label of iteration 1, mixed state",3,6,6,0.339,mixed,afm_ud_ud_m1 (FASTER),0.8855,AFM,-0.2234,True,0.082,True,0.162
+bcu__Co-N35__short-F4,1,"label of iteration 0, one low spin Co of eight",2,4,4,0.5334,mixed,archive fm-start,0.5334,mixed,0.0,False,,True,
+cds__Cu-N409__short-H,1,positive control: label is antiferromagnetic in both units,2,4,4,0.8934,AFM,archive afmbs-start,0.8934,AFM,0.0,False,,True,
+cds__Cu-N409__long-Nring2,2,"label of the completed pool, mixed state",3,6,5,0.462,mixed,afm_ud_ud_m1 (Grace),0.788,AFM,-0.0863,True,0.084,True,0.269
+cds__Co-N317__long-Nring1,2,"label of the completed pool, mixed state",3,6,6,0.026,mixed,afm_ud_ud_m1 (FASTER),0.6957,NM (low spin),-0.2274,True,0.015,True,1.271
 cds__Cu-N409__long-Nring1,3,no label: the static run from the ferromagnetic start did not converge,4,0,0,,,archive afmbs-start,0.6232,mixed,,False,,True,
 cds__Fe-N355__short-H,3,"label of the completed pool, mixed state; the two Fe2 units differ in the relaxed geometry",2,0,0,0.165,mixed,archive fm-start,0.165,mixed,0.0,False,,True,

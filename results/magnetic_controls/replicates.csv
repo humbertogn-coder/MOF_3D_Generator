@@ -1,1 +1,13 @@
-
+name,branch,state_FASTER,state_Grace,gap_FASTER_eV,gap_Grace_eV,same_solution,E_Grace_minus_FASTER_eV
+cds__Cu-N409__short-F4,afm_ud_du_m1,mixed,AFM,0.339,0.8807,False,-0.2229
+cds__Cu-N409__short-F4,afm_ud_ud_m1,AFM,mixed,0.8855,0.339,False,0.22337
+cds__Cu-N409__short-F4,afm_ud_du_m1_O,mixed,mixed,0.339,0.339,True,0.0
+bcu__Co-N35__short-F4,fm_m4,FM,FM,0.2299,0.2298,True,0.0
+bcu__Co-N35__short-F4,hs_nup24,FM,FM,0.23,0.2298,True,0.0
+cds__Cu-N409__short-H,afm_ud_du_m1,AFM,NM (low spin),0.893,0.1852,False,0.4277
+cds__Cu-N409__short-H,afm_ud_ud_m1,AFM,AFM,0.8934,0.8934,True,-0.0
+cds__Cu-N409__long-Nring2,afm_ud_ud_m1,mixed,AFM,0.5219,0.788,False,-0.09519
+cds__Cu-N409__long-Nring2,afm_ud_du_m1_O,AFM,mixed,0.788,0.5154,False,0.09497
+cds__Co-N317__long-Nring1,nm,NM (low spin),NM (low spin),0.6946,0.6897,True,0.00061
+cds__Co-N317__long-Nring1,fm_m1,NM (low spin),FM,0.6969,0.0859,False,0.25806
+cds__Co-N317__long-Nring1,afm_ud_ud_m1,NM (low spin),NM (low spin),0.6957,0.6895,True,0.0002
