@@ -183,7 +183,9 @@ are rebuilt deterministically by the scripts in a few minutes.
   0.48 that a random batch does at least as well). The labels of the study are not changed.
   The same input did not always give the same solution: of the 12 branches that converged on both
   clusters, 6 reached the same solution and 6 a different one
-  (`results/magnetic_controls/replicates.csv`); where the solution is the same the energies agree
+  (`results/magnetic_controls/replicates.csv`; Tables S31 to S33 of the Supporting Information
+  are `results/tables/table_S31_control_solutions.csv`, `table_S32_control_runs.csv` and
+  `table_S33_control_counts.csv`); where the solution is the same the energies agree
   within 0.0006 eV. The control solution of each framework is the lowest converged solution of
   all runs. Tier 3 (Cu₂ N-ring-BPDC, Fe₂ BDC) and the second walltime period were not run.
 - **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean

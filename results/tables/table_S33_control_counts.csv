@@ -1,0 +1,12 @@
+Quantity,Archived labels,With the control solutions
+Open-shell labels of the three iterations with a gap below 0.5 eV,8 of 13,7 of 13
+Open-shell labels of the three iterations with a gap below 1 eV,13 of 13,13 of 13
+Pool of iteration 2: frameworks with a gap below 0.5 eV,10 of 26,8 of 26
+of them in the selected batch of 8,3,3
+expected in a random batch of 8,3.08,2.46
+P(random >= selected),0.69,0.48
+"MAE of the model, 13 open-shell labels of the three iterations (eV) *",0.233,0.235
+"MAE of the QMOF median of the metal, same labels (eV) *",0.302,0.263
+"MAE of the model, 18 labels of the completed pool (eV) *",0.370,0.323
+"MAE of the QMOF median of the metal, same labels (eV) *",0.377,0.344
+"MAE of the chemistry rule, same labels (eV) *",0.259,0.212

@@ -48,6 +48,9 @@ tables and figures that are archived here were made from them.
 | S28 | Spin state of every open-shell label, atom by atom | `table_S28_spin_states.csv` | `results/checks/spin_state_moments.csv` | `scripts/31_review_checks.py --raw <raw>` |
 | S29 | Model against the QMOF median gap of the metal, by metal | `table_S29_baseline_by_metal.csv` | `results/revision/baseline_by_metal.csv` | `scripts/31_review_checks.py` |
 | S30 | Band-edge character of the 18 labels of the completed pool | `table_S30_pool_band_edges.csv` | `results/pool_completion/pool_band_edges.csv` | `scripts/31_review_checks.py --raw <raw>` |
+| S31 | Magnetic controls: label and lowest solution of each framework | `table_S31_control_solutions.csv` | `results/magnetic_controls/summary.csv`, `branches.csv` | `scripts/32_magnetic_controls.py` |
+| S32 | Magnetic controls: every branch on the two clusters | `table_S32_control_runs.csv` | `results/magnetic_controls/branches.csv`, `replicates.csv` | `scripts/32_magnetic_controls.py` |
+| S33 | Counts and errors with the archived labels and with the control solutions | `table_S33_control_counts.csv` | `results/magnetic_controls/counts.json`, `error_sensitivity.csv` | `scripts/32_magnetic_controls.py` |
 
 ## Figures of the main text
 

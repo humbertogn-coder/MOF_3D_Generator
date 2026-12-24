@@ -389,6 +389,87 @@ def error_sensitivity(ctrl: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def si_tables(allb: pd.DataFrame, summary: pd.DataFrame, counts: dict, err: pd.DataFrame):
+    """Tables S31 to S33 of the Supporting Information, as CSV (results/tables/)."""
+    rc = _review()
+    tab = ROOT / "results/tables"
+    batch = pd.read_csv(RUNS / "batch.csv").set_index("folder")
+    short = lambda s: {"NM (low spin)": "NM"}.get(s, s)
+    signed = lambda x, nd: "0" if round(x, nd) == 0 else f"{x:+.{nd}f}"
+    new = allb[allb.new & (allb.status == "finished")]
+    # S31: the label and the lowest solution of each framework
+    rows = []
+    for r in summary[summary.runs_finished > 0].itertuples():
+        runs = new[(new.name == r.name) & new.scf_converged.fillna(False).astype(bool)]
+        ctrl = allb[(allb.name == r.name) & allb.control_solution].iloc[0]
+        lab = allb[(allb.name == r.name) & allb.label].iloc[0]
+        near = int(((runs.energy_eV - ctrl.energy_eV).abs() <= DE_MIN).sum())
+        other = runs[(runs.energy_eV - ctrl.energy_eV).abs() > DE_MIN]
+        fam, link = rc.display(r.name)
+        rows.append({"Framework": fam, "Linker": link, "Label: state": short(lab.state), "Label: gap (eV)": f"{lab.gap_eV:.2f}",
+                     "Lowest solution: state": short(ctrl.state) + ("" if r.changed else " (the label)"), "Lowest solution: gap (eV)": f"{ctrl.gap_eV:.2f}",
+                     "Energy against the label (eV)": f"{ctrl.energy_eV - lab.energy_eV:+.3f}" if r.changed else "0",
+                     "Converged runs within 0.001 eV of it": f"{near} of {len(runs)}",
+                     "Other converged runs: energy against the label (eV), gap (eV)":
+                         "; ".join(sorted({f"{signed(e - lab.energy_eV, 3)}, {g:.2f}" for e, g in zip(other.energy_eV, other.gap_eV)}, key=lambda x: float(x.split(",")[0]))) or "–"})
+    s31 = pd.DataFrame(rows)
+    s31.to_csv(tab / "table_S31_control_solutions.csv", index=False, lineterminator="\n", encoding="utf-8")
+
+    # S32: every branch on the two clusters
+    def start(b):
+        m = [float(x) for x in str(b.seed_metals).split()]
+        txt = str(b.seed_metals).replace("+0", "0") if len(m) == 4 else f"{m[0]:+g} on each of the {len(m)} Co"
+        if pd.notna(b.seed_oxygen) and str(b.seed_oxygen) != "":
+            txt += "; 0.1 on the O atoms bound to Cu"
+        if pd.notna(b.nupdown_step1) and str(b.nupdown_step1) != "":
+            txt += f"; total moment fixed at {int(float(b.nupdown_step1))} muB in a first step"
+        return txt
+    rows = []
+    for folder, b in batch[batch.tier <= 2].iterrows():
+        lab = allb[(allb.name == b["name"]) & allb.label].iloc[0]
+        fam, link = rc.display(b["name"])
+        row = {"Framework": fam, "Linker": link, "Initial moments of the metal atoms (muB)": start(b)}
+        sol = {}
+        for cl in ("FASTER", "Grace"):
+            r = new[(new.name == b["name"]) & (new.branch == b["branch"]) & (new.cluster == cl)]
+            if r.empty:
+                row.update({f"{cl}: state": "not run", f"{cl}: energy against the label (eV)": "", f"{cl}: gap (eV)": ""})
+                continue
+            r = r.iloc[0]
+            if not bool(r.scf_converged):
+                row.update({f"{cl}: state": "not converged", f"{cl}: energy against the label (eV)": "–", f"{cl}: gap (eV)": "–"})
+                continue
+            same_as_label = abs(r.energy_eV - lab.energy_eV) <= DE_MIN
+            row.update({f"{cl}: state": short(r.state) + (" (label)" if same_as_label else ""),
+                        f"{cl}: energy against the label (eV)": signed(r.energy_eV - lab.energy_eV, 4), f"{cl}: gap (eV)": f"{r.gap_eV:.4f}"})
+            sol[cl] = r
+        reps = pd.read_csv(OUT / "replicates.csv")
+        k = reps[(reps.name == b["name"]) & (reps.branch == b["branch"])]
+        row["Same solution"] = ("yes" if bool(k.same_solution.iloc[0]) else "no") if len(k) else "–"
+        rows.append(row)
+    s32 = pd.DataFrame(rows)
+    s32.to_csv(tab / "table_S32_control_runs.csv", index=False, lineterminator="\n", encoding="utf-8")
+
+    # S33: counts fixed in the plan, and errors of the recorded predictions (not fixed in the plan)
+    o, pl = counts["open_shell_labels_of_the_three_iterations"], counts["pool_of_iteration_2"]
+    rows = [("Open-shell labels of the three iterations with a gap below 0.5 eV", f"{o['archived']['below_0p5']} of {o['n']}", f"{o['with_control_solutions']['below_0p5']} of {o['n']}"),
+            ("Open-shell labels of the three iterations with a gap below 1 eV", f"{o['archived']['below_1']} of {o['n']}", f"{o['with_control_solutions']['below_1']} of {o['n']}"),
+            ("Pool of iteration 2: frameworks with a gap below 0.5 eV", f"{pl['archived']['hits_in_pool']} of 26", f"{pl['with_control_solutions']['hits_in_pool']} of 26"),
+            ("of them in the selected batch of 8", pl["archived"]["hits_in_selected_batch"], pl["with_control_solutions"]["hits_in_selected_batch"]),
+            ("expected in a random batch of 8", f"{pl['archived']['expected_random_batch']:.2f}", f"{pl['with_control_solutions']['expected_random_batch']:.2f}"),
+            ("P(random >= selected)", f"{pl['archived']['prob_random_at_least_as_good']:.2f}", f"{pl['with_control_solutions']['prob_random_at_least_as_good']:.2f}")]
+    e = err.set_index(["set", "group", "estimate"])
+    for lab, key in (("MAE of the model, 13 open-shell labels of the three iterations (eV) *", ("18 labels of the three iterations", "Fe, Co, Cu", "model")),
+                     ("MAE of the QMOF median of the metal, same labels (eV) *", ("18 labels of the three iterations", "Fe, Co, Cu", "QMOF median of the metal")),
+                     ("MAE of the model, 18 labels of the completed pool (eV) *", ("18 labels of the completed pool", "all", "model")),
+                     ("MAE of the QMOF median of the metal, same labels (eV) *", ("18 labels of the completed pool", "all", "QMOF median of the metal")),
+                     ("MAE of the chemistry rule, same labels (eV) *", ("18 labels of the completed pool", "all", "chemistry rule"))):
+        rows.append((lab, f"{e.MAE_archived_labels_eV[key]:.3f}", f"{e.MAE_control_solutions_eV[key]:.3f}"))
+    s33 = pd.DataFrame(rows, columns=["Quantity", "Archived labels", "With the control solutions"])
+    s33.to_csv(tab / "table_S33_control_counts.csv", index=False, lineterminator="\n", encoding="utf-8")
+    return s31, s32, s33
+
+
 def analysis():
     OUT.mkdir(parents=True, exist_ok=True)
     if not TABLE.exists():
@@ -516,6 +597,8 @@ def analysis():
     print(summary.drop(columns=["role"]).to_string(index=False))
     print(json.dumps(counts, indent=1))
     print(err.to_string(index=False))
+    for tb in si_tables(allb, summary, counts, err):
+        print("\n" + tb.to_string(index=False))
 
 
 def main():

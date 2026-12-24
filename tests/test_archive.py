@@ -275,6 +275,12 @@ def test_magnetic_controls_replicates_on_two_clusters():
     assert dict(summary.control_run[summary.changed]) == {"cds__Cu-N409__short-F4": "afm_ud_ud_m1 (FASTER)",
                                                           "cds__Cu-N409__long-Nring2": "afm_ud_ud_m1 (Grace)",
                                                           "cds__Co-N317__long-Nring1": "afm_ud_ud_m1 (FASTER)"}
+    s31 = pd.read_csv(ROOT / "results/tables/table_S31_control_solutions.csv", dtype=str).set_index(["Framework", "Linker"])
+    assert dict(s31["Lowest solution: gap (eV)"]) == {("Cu2 cds", "F4-BDC"): "0.89", ("Co4 bcu", "F4-BDC"): "0.53", ("Cu2 cds", "BDC"): "0.89",
+                                                      ("Cu2 cds", "N2-ring-BPDC"): "0.79", ("Co2 cds", "N-ring-BPDC"): "0.70"}
+    assert list(s31["Converged runs within 0.001 eV of it"]) == ["2 of 6", "0 of 4", "3 of 4", "3 of 5", "5 of 6"]
+    s32 = pd.read_csv(ROOT / "results/tables/table_S32_control_runs.csv", dtype=str)
+    assert len(s32) == 13 and dict(s32["Same solution"].value_counts()) == {"yes": 6, "no": 6, "–": 1}
     log = pd.read_csv(ROOT / "data/dft/magnetic_controls_compute_log.csv")
     assert len(log) == 26 and (log.state == "COMPLETED").all() and log.core_h.sum() < 3000
     assert log.submit.min() > "2026-12-23 16:20:37"                         # every job after the plan was public

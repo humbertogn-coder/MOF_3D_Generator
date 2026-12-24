@@ -261,7 +261,9 @@ Anything that departs from this plan is added here with its date and reason befo
 ### 1. Tiers 1 and 2 are also run on FASTER, as replicates (written on 2026-12-24)
 
 Written before any job was submitted on FASTER. Results known at this time: the test branch of
-the record above, and nothing else.
+the record above, and nothing else. (Confirmed by C. H. Guerrero Navarro on 2026-12-24: the four short jobs of
+Grace had finished on 2026-12-23, and neither their status nor their outputs had been looked at
+when this deviation was written; they were first collected and read on 2026-12-24 at 14:10.)
 
 Reason. The jobs of more than 2 h wait in the queue of Grace while a reservation for node
 updates is active. FASTER is the cluster on which iterations 1 and 2 and part of iteration 0

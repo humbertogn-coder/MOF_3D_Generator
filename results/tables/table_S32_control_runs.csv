@@ -1,0 +1,14 @@
+Framework,Linker,Initial moments of the metal atoms (muB),FASTER: state,FASTER: energy against the label (eV),FASTER: gap (eV),Grace: state,Grace: energy against the label (eV),Grace: gap (eV),Same solution
+Cu2 cds,F4-BDC,+1 -1 -1 +1,mixed (label),0,0.3390,AFM,-0.2229,0.8807,no
+Cu2 cds,F4-BDC,+1 -1 +1 -1,AFM,-0.2234,0.8855,mixed (label),0,0.3390,no
+Cu2 cds,F4-BDC,+1 -1 -1 +1; 0.1 on the O atoms bound to Cu,mixed (label),0,0.3390,mixed (label),0,0.3390,yes
+Co4 bcu,F4-BDC,+4 on each of the 8 Co,FM,+0.4261,0.2299,FM,+0.4261,0.2298,yes
+Co4 bcu,F4-BDC,+3 on each of the 8 Co; total moment fixed at 24 muB in a first step,FM,+0.4261,0.2300,FM,+0.4261,0.2298,yes
+Cu2 cds,BDC,+1 -1 -1 +1,AFM (label),0,0.8930,NM,+0.4277,0.1852,no
+Cu2 cds,BDC,+1 -1 +1 -1,AFM (label),0,0.8934,AFM (label),0,0.8934,yes
+Cu2 cds,N2-ring-BPDC,+1 -1 -1 +1,not converged,–,–,AFM,-0.0863,0.7882,–
+Cu2 cds,N2-ring-BPDC,+1 -1 +1 -1,mixed,+0.0089,0.5219,AFM,-0.0863,0.7880,no
+Cu2 cds,N2-ring-BPDC,+1 -1 -1 +1; 0.1 on the O atoms bound to Cu,AFM,-0.0863,0.7880,mixed,+0.0087,0.5154,no
+Co2 cds,N-ring-BPDC,0 0 0 0,NM,-0.2272,0.6946,NM,-0.2266,0.6897,yes
+Co2 cds,N-ring-BPDC,+1 +1 +1 +1,NM,-0.2272,0.6969,FM,+0.0308,0.0859,no
+Co2 cds,N-ring-BPDC,+1 -1 +1 -1,NM,-0.2274,0.6957,NM,-0.2272,0.6895,yes

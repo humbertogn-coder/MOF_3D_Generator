@@ -1,0 +1,6 @@
+Framework,Linker,Label: state,Label: gap (eV),Lowest solution: state,Lowest solution: gap (eV),Energy against the label (eV),Converged runs within 0.001 eV of it,"Other converged runs: energy against the label (eV), gap (eV)"
+Cu2 cds,F4-BDC,mixed,0.34,AFM,0.89,-0.223,2 of 6,"0, 0.34"
+Co4 bcu,F4-BDC,mixed,0.53,mixed (the label),0.53,0,0 of 4,"+0.426, 0.23"
+Cu2 cds,BDC,AFM,0.89,AFM (the label),0.89,0,3 of 4,"+0.428, 0.19"
+Cu2 cds,N2-ring-BPDC,mixed,0.46,AFM,0.79,-0.086,3 of 5,"+0.009, 0.52"
+Co2 cds,N-ring-BPDC,mixed,0.03,NM,0.70,-0.227,5 of 6,"+0.031, 0.09"
