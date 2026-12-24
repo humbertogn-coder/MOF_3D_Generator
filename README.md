@@ -248,6 +248,19 @@ python scripts/19_dos_figures.py                   # DOS figures
 The EIGENVAL file of a broken-symmetry static run (`static_bs/`) was not collected from the
 cluster; the eigenvalues of those runs are in their `vasprun.xml`.
 
+The outputs of the magnetic controls are two further archives of a later version of the same
+record, one per cluster (`mof_al_vasp_outputs_magnetic_controls_FASTER.tar.gz` and
+`mof_al_vasp_outputs_magnetic_controls_Grace.tar.gz`). With them unpacked in `controls/FASTER` and
+`controls/Grace`:
+
+```bash
+python scripts/32_magnetic_controls.py --parse controls/FASTER --cluster FASTER
+python scripts/32_magnetic_controls.py --parse controls/Grace --cluster Grace
+python scripts/33_magnetic_controls_checks.py --results controls/FASTER --raw raw --cluster FASTER
+python scripts/33_magnetic_controls_checks.py --results controls/Grace --raw raw --cluster Grace
+git status --short      # data/dft/magnetic_controls.csv and results/magnetic_controls/ are regenerated unchanged
+```
+
 QMOF is available from https://doi.org/10.6084/m9.figshare.13147324 (cite Rosen et al.,
 Matter 2021). Of its 20,372 structures, 16,881 are marked as synthesised and 3,491 as
 hypothetical (`info.synthesized`); `results/checks/qmof_provenance.csv` gives the split of the
