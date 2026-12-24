@@ -87,7 +87,8 @@ the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.
 | Errors, cost, spin states, QMOF provenance | `python scripts/25_supplementary_checks.py --qmof data/external/qmof.csv` | `results/checks/*.csv` |
 | Check batches, relaxation inputs and (with the raw outputs) labels | `python scripts/23_verify_archive.py [--raw DIR]` | printed report, exit code |
 | Spin state of every static run atom by atom, band edges of the later 18 labels, batches allowed by the caps, other ways of counting the pool comparison, model against the metal median by metal | `python scripts/31_review_checks.py [--raw DIR]` | `results/checks/spin_state_moments.csv`, `results/pool_completion/cap_feasible_batches.csv`, `pool_sensitivity.csv`, `pool_band_edges.csv`, `results/revision/baseline_by_metal.csv` |
-| Magnetic controls at fixed geometry and the second walltime period of one relaxation: inputs, parser and analysis (prepared on 2026-12-23; running, **no result yet**; `docs/MAGNETIC_CONTROLS_PLAN.md`) | `python scripts/32_magnetic_controls.py [--prepare --raw DIR \| --parse RESULTS [--cluster FASTER] \| --parse-budget RESULTS]` | `runs/magnetic_controls/`, `runs/budget_control/`; after the runs `data/dft/magnetic_controls.csv`, `results/magnetic_controls/` |
+| Magnetic controls at fixed geometry and the second walltime period of one relaxation: inputs, parser and analysis (prepared on 2026-12-23; results of one cluster, replicates pending; `docs/MAGNETIC_CONTROLS_PLAN.md`) | `python scripts/32_magnetic_controls.py [--prepare --raw DIR \| --parse RESULTS [--cluster FASTER] \| --parse-budget RESULTS]` | `runs/magnetic_controls/`, `runs/budget_control/`; after the runs `data/dft/magnetic_controls.csv`, `results/magnetic_controls/` |
+| Checks of the magnetic controls without the parser: inputs, POTCAR titles, printed parameters, gap from EIGENVAL, forces, band edges, metal-oxygen distances | `python scripts/33_magnetic_controls_checks.py --results RESULTS --raw DIR [--cluster FASTER]` | `results/magnetic_controls/checks/` |
 
 All random seeds are fixed. The benchmark split is `train_test_split(test_size=0.2,
 stratify=gap<1 eV, random_state=42)`; the surrogate ensemble uses seeds
@@ -161,7 +162,7 @@ are rebuilt deterministically by the scripts in a few minutes.
   three hits of the pool come from mixed spin states. Counting these differently gives
   probabilities from 0.17 to 0.69 (`results/pool_completion/pool_sensitivity.csv`,
   `scripts/31_review_checks.py`); in none of them does the batch beat random selection.
-- **Magnetic controls (running; no result yet).** `docs/MAGNETIC_CONTROLS_PLAN.md` was written on
+- **Magnetic controls (first results; replicates pending).** `docs/MAGNETIC_CONTROLS_PLAN.md` was written on
   2026-12-23, before any calculation. It prepares static runs with initial moments that were not
   used before for the five frameworks whose label is a mixed spin state, for the selected Cu₂
   framework that has no label, and for one positive control (19 runs, `runs/magnetic_controls/`),
@@ -170,7 +171,16 @@ are rebuilt deterministically by the scripts in a few minutes.
   change, and the counts are reported both with the archived labels and with the control
   solutions. Tiers 1 and 2 (13 runs) were submitted on 2026-12-23; a deviation written on
   2026-12-24, before it was made, runs them a second time on another cluster as replicates.
-  No result of these calculations is in this repository yet.
+  The 13 runs on FASTER are finished (`data/dft/magnetic_controls.csv`,
+  `results/magnetic_controls/`; section "Results on FASTER" of the plan). Three of the mixed
+  labels are not the lowest solution at their geometry: a uniform solution lies 0.22 eV (Cu₂
+  F₄-BDC, gap 0.89 instead of 0.34 eV), 0.09 eV (Cu₂ N₂-ring-BPDC, 0.79 instead of 0.46 eV) and
+  0.23 eV (Co₂ N-ring-BPDC, 0.70 instead of 0.03 eV) below them. For Co₄ F₄-BDC the uniform high
+  spin solution is 0.43 eV higher and the label stays. With the control solutions 7 instead of 8
+  of the 13 open-shell labels of the three iterations are below 0.5 eV, and the pool of
+  iteration 2 holds 8 instead of 10 such frameworks (selected batch 3; expected 2.46; probability
+  0.48 that a random batch does at least as well). The labels of the study are not changed, and
+  the replicates on the first cluster are not finished.
 - **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean
   predicted gap 0.499 eV, mean calculated gap 0.405 eV, largest single error 0.57 eV;
   `results/checks/error_summary.csv`). The QMOF median gap of the metal gives 0.30 eV on the same

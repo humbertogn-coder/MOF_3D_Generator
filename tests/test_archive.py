@@ -228,3 +228,25 @@ def test_cluster_scripts_of_the_controls():
     assert "sbatch_extra" in submit and ".cluster" in submit          # a second cluster only in its own copy of the folder
     plan = (ROOT / "docs/MAGNETIC_CONTROLS_PLAN.md").read_text(encoding="utf-8")
     assert "Written before any job was submitted on FASTER" in plan and "not a second attempt" in plan
+
+
+def test_magnetic_controls_results_of_faster():
+    runs = pd.read_csv(ROOT / "data/dft/magnetic_controls.csv")
+    f = runs[(runs.cluster == "FASTER") & (runs.status == "finished")].set_index(["name", "branch"])
+    assert len(f) == 13 and f.incar_as_prepared.all() and (f.cores == 64).all() and int(f.scf_converged.sum()) == 12
+    checks = pd.read_csv(ROOT / "results/magnetic_controls/checks/runs_FASTER.csv")
+    assert checks.inputs_are_the_prepared_files.all() and checks.potcar_titles_as_archived.all()
+    assert ((checks["gap_occ_1e-8_eV"] - checks.gap_parser_eV).abs() < 2e-4).all() and (checks.fractional_states == 0).all()
+    labels = pd.concat([pd.read_csv(ROOT / "data/dft/dft_results.csv"), pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")])
+    labels = labels[labels.label_ok.astype(bool)].set_index("name")
+    # a uniform solution below three of the mixed labels, with a gap inside the range of its family
+    for name, branch, low, high in (("cds__Cu-N409__short-F4", "afm_ud_ud_m1", 0.69, 0.90), ("cds__Cu-N409__long-Nring2", "afm_ud_du_m1_O", 0.69, 0.90),
+                                    ("cds__Co-N317__long-Nring1", "afm_ud_ud_m1", 0.64, 0.76)):
+        r = f.loc[(name, branch)]
+        assert r.energy_eV < labels.energy_eV[name] - 0.05 and low <= r.gap_eV <= high and r.state in ("AFM", "NM (low spin)")
+    # the positive control gives back its label; the high spin solution of Co4 F4-BDC lies above the label
+    pc = f.loc["cds__Cu-N409__short-H"]
+    assert ((pc.energy_eV - labels.energy_eV["cds__Cu-N409__short-H"]).abs() < 0.005).all() and ((pc.gap_eV - 0.8934).abs() < 0.02).all()
+    assert (f.loc["bcu__Co-N35__short-F4"].energy_eV > labels.energy_eV["bcu__Co-N35__short-F4"] + 0.4).all()
+    # the labels of the study are the archived ones
+    assert abs(labels.gap_eV["cds__Cu-N409__short-F4"] - 0.339) < 1e-3 and abs(labels.gap_eV["cds__Co-N317__long-Nring1"] - 0.026) < 1e-3

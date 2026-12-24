@@ -1,0 +1,13 @@
+set,group,n,replaced,estimate,MAE_archived_labels_eV,MAE_control_solutions_eV
+18 labels of the three iterations,"Fe, Co, Cu",13,1,model,0.233,0.235
+18 labels of the three iterations,"Fe, Co, Cu",13,1,QMOF median of the metal,0.302,0.263
+18 labels of the three iterations,all,18,1,model,0.434,0.436
+18 labels of the three iterations,all,18,1,QMOF median of the metal,0.4,0.372
+18 labels of the completed pool,"Fe, Co, Cu",15,2,model,0.287,0.231
+18 labels of the completed pool,"Fe, Co, Cu",15,2,QMOF median of the metal,0.297,0.257
+18 labels of the completed pool,"Fe, Co, Cu",15,2,GFN1-xTB,0.731,0.708
+18 labels of the completed pool,"Fe, Co, Cu",15,2,chemistry rule,0.287,0.231
+18 labels of the completed pool,all,18,2,model,0.37,0.323
+18 labels of the completed pool,all,18,2,QMOF median of the metal,0.377,0.344
+18 labels of the completed pool,all,18,2,GFN1-xTB,0.629,0.61
+18 labels of the completed pool,all,18,2,chemistry rule,0.259,0.212

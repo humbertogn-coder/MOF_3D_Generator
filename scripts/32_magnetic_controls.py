@@ -335,6 +335,32 @@ def control_solution(h: pd.DataFrame, new: pd.DataFrame):
     return best, (lab.iloc[0] if len(lab) else None)
 
 
+def error_sensitivity(ctrl: dict) -> pd.DataFrame:
+    """Errors of the predictions recorded before the DFT, against the archived labels and against the control
+    solutions. Not fixed in the plan: added after the first results, and reported as such."""
+    med = pd.read_csv(ROOT / "results/revision/qmof_metal_medians.csv").set_index("primary_metal").QMOF_median_gap_eV
+    d = pd.read_csv(ROOT / "data/dft/dft_results.csv")
+    d = d[d.label_ok.astype(bool) & ~d.name.str.contains("__afm")].copy()
+    d["model"] = [pd.read_csv(ROOT / f"data/al/iter{int(k)}/predictions.csv").set_index("name").mu[n] for n, k in zip(d.name, d.iteration)]
+    d["QMOF median of the metal"] = d.metal.map(med)
+    p = pd.read_csv(ROOT / "data/al/pool_completion/predictions_before_dft.csv").set_index("name")
+    q = pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")
+    q = q[q.label_ok.astype(bool) & ~q.name.str.contains("__afm")].copy()
+    for col, src in (("model", "mu_iter2"), ("QMOF median of the metal", "qmof_metal_median"), ("GFN1-xTB", "xtb_prerelaxed"), ("chemistry rule", "chemistry_rule")):
+        q[col] = q.name.map(p[src])
+    rows = []
+    for title, df in (("18 labels of the three iterations", d), ("18 labels of the completed pool", q)):
+        for group, sel in (("Fe, Co, Cu", df.metal != "Zn"), ("all", df.metal == df.metal)):
+            x = df[sel]
+            control = np.array([ctrl.get(n, g) for n, g in zip(x.name, x.gap_eV)], float)
+            for est in ("model", "QMOF median of the metal", "GFN1-xTB", "chemistry rule"):
+                if est in x:
+                    rows.append(dict(set=title, group=group, n=len(x), replaced=int(sum(n in ctrl for n in x.name)), estimate=est,
+                                     MAE_archived_labels_eV=round(float((x[est] - x.gap_eV).abs().mean()), 3),
+                                     MAE_control_solutions_eV=round(float(np.nanmean(np.abs(x[est].values - control))), 3)))
+    return pd.DataFrame(rows)
+
+
 def analysis():
     OUT.mkdir(parents=True, exist_ok=True)
     if not TABLE.exists():
@@ -457,8 +483,11 @@ def analysis():
                                                    + g.get("step1_core_h", pd.Series(dtype=float)).sum()), 1)
                                     for c, g in new_all.groupby("cluster")}))
     (OUT / "counts.json").write_text(json.dumps(counts, indent=1) + "\n", encoding="utf-8")
+    err = error_sensitivity({n: g for n, g in gap_c.items() if pd.notna(g)})
+    err.to_csv(OUT / "error_sensitivity.csv", index=False, lineterminator="\n", encoding="utf-8")
     print(summary.drop(columns=["role"]).to_string(index=False))
     print(json.dumps(counts, indent=1))
+    print(err.to_string(index=False))
 
 
 def main():

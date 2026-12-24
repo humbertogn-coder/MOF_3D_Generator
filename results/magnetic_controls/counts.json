@@ -1,0 +1,66 @@
+{
+ "open_shell_labels_of_the_three_iterations": {
+  "n": 13,
+  "archived": {
+   "below_0p5": 8,
+   "below_1": 13
+  },
+  "with_control_solutions": {
+   "below_0p5": 7,
+   "below_1": 13
+  }
+ },
+ "pool_of_iteration_2": {
+  "archived": {
+   "hits_in_pool": 10,
+   "hits_in_selected_batch": 3,
+   "expected_random_batch": 3.08,
+   "prob_random_at_least_as_good": 0.69
+  },
+  "with_control_solutions": {
+   "hits_in_pool": 8,
+   "hits_in_selected_batch": 3,
+   "expected_random_batch": 2.46,
+   "prob_random_at_least_as_good": 0.48
+  },
+  "with_control_solutions_and_Cu2_N_ring_BPDC_labelled": {
+   "hits_in_pool": 8,
+   "hits_in_selected_batch": 3,
+   "expected_random_batch": 2.46,
+   "prob_random_at_least_as_good": 0.48
+  },
+  "archived_and_second_period_of_Fe2_NH2_BDC": null,
+  "all_controls_and_second_period_of_Fe2_NH2_BDC": null
+ },
+ "frameworks_changed": [
+  "cds__Co-N317__long-Nring1",
+  "cds__Cu-N409__long-Nring2",
+  "cds__Cu-N409__short-F4"
+ ],
+ "positive_control": {
+  "label_gap_eV": 0.8934,
+  "runs_converged": 2,
+  "runs_reproducing_the_label": 2,
+  "passed": {
+   "FASTER": true
+  },
+  "energy_minus_label_eV": {
+   "afm_ud_du_m1 (FASTER)": -0.0,
+   "afm_ud_ud_m1 (FASTER)": 0.0
+  }
+ },
+ "replicates": {
+  "branches_run_on_two_clusters": 0,
+  "same_solution": 0,
+  "different_solution": 0,
+  "largest_energy_offset_between_clusters_eV": null,
+  "offset_above_the_rule_of_0p001_eV": null
+ },
+ "core_hours": {
+  "budget": 3000,
+  "used": 870.9,
+  "by_cluster": {
+   "FASTER": 870.9
+  }
+ }
+}

@@ -7,8 +7,12 @@ result cannot shape the way it is evaluated. The inputs are in `runs/magnetic_co
 
 Status on 2026-12-23: prepared, not run. The group decides which tiers are run.
 
-Status on 2026-12-24: tiers 1 and 2 submitted on Grace on 2026-12-23 (see "Record of the runs");
-one deviation recorded before it was made (see "Deviations"). No result has been analysed yet.
+Status on 2026-12-24 (morning): tiers 1 and 2 submitted on Grace on 2026-12-23 (see "Record of
+the runs"); one deviation recorded before it was made (see "Deviations").
+
+Status on 2026-12-24 (afternoon): the 13 runs of tiers 1 and 2 on FASTER are finished and analysed
+(see "Results on FASTER"). The replicates on Grace are not finished; the numbers of this file are
+those of FASTER alone until they are.
 
 ## Question
 
@@ -289,3 +293,127 @@ Rules, fixed now:
    N-ring-BPDC and Fe2 BDC are reported as not tested.
 7. The conditional repetition of rule 2 (archived input repeated on Grace) is not needed for
    Cu2 F4-BDC and Co4 F4-BDC, which now have runs on the cluster of their archived label.
+
+## Results on FASTER (written on 2026-12-24; the replicates on Grace are pending)
+
+Record. Deviation 1 was committed at 02:44 on 2026-12-24 (commit `3cadf19`). The steps were given
+in this order: push, copy of the inputs, POTCAR files, submission. The public repository was seen
+at that commit at 02:54, two minutes after the first job started (02:52), so the repository alone
+does not prove that the push came before the submission; the commit time does show that the
+deviation was written before the jobs existed. The POTCAR files
+were built on Grace in a separate copy of the folder and the 13 branches of tiers 1 and 2 were
+submitted on FASTER (jobs 3340903 to 3340915). All started at once; the OUTCAR files give start
+times between 02:52 and 04:07 (the second step of `hs_nup24`). 871 core-hours. The eight long
+jobs on Grace were still in its queue when this was written.
+
+Checks, made by `scripts/33_magnetic_controls_checks.py` without the parser
+(`results/magnetic_controls/checks/runs_FASTER.csv`):
+
+- In all 13 runs the INCAR, POSCAR and KPOINTS are the prepared files byte for byte, and the
+  POTCAR titles and SHA256 sums printed by VASP are those of the archived run of the label.
+- VASP 6.3.2, build of 31 October 2022, 64 cores: the build of the archived runs on FASTER. The
+  archived runs on Grace used a build of 19 March 2025 of the same version.
+- Every parameter printed in the OUTCAR equals that of the archived run, except `ISYM`, `ISTART`
+  and `ICHARG` (planned) and two that follow from them. `NBANDS` of Co2 N-ring-BPDC is 248 or 256
+  instead of 258: VASP sets it from the initial moments and the number of cores (194 bands are
+  occupied per spin). `NELMDL` is printed as 0 in the archived run of Co4 F4-BDC and as -5 in the
+  new ones; in both, the first five steps keep the initial density, as the OSZICAR files show.
+- 12 of the 13 runs converged. `afm_ud_du_m1` of Cu2 N2-ring-BPDC reached `NELM = 300` and is
+  reported as not converged (rule 3); it was not repeated.
+- The gap read directly from EIGENVAL equals the gap of the parser in all 13 runs, and the two
+  occupation conventions (1e-8 and 0.5) give the same gap: none of the new solutions has
+  fractionally occupied states.
+- In `hs_nup24` step 1 converged with the total moment fixed at 24 muB, and step 2 read its density
+  and converged without the constraint to the same solution.
+
+Solutions (`results/magnetic_controls/branches.csv`). Energies in eV per cell relative to the
+archived label; gaps as the parser gives them (four decimals); moments in muB; forces in eV/A.
+
+| Framework | Run | Converged | Energy - label | Gap (eV) | Metal moments | State | Largest force |
+|---|---|---|---|---|---|---|---|
+| Cu2 F4-BDC | label (archive, FASTER) | yes | 0 | 0.3390 | 0 0 +0.54 -0.54 | mixed | 0.10 |
+| | `afm_ud_du_m1` | yes | 0.0000 | 0.3390 | 0 0 -0.54 +0.54 | mixed, the state of the label | 0.10 |
+| | `afm_ud_du_m1_O` | yes | 0.0000 | 0.3390 | 0 0 -0.54 +0.54 | mixed, the state of the label | 0.10 |
+| | `afm_ud_ud_m1` | yes | **-0.2234** | **0.8855** | +0.54 -0.54 +0.54 -0.54 | antiferromagnetic in both units | 0.16 |
+| Co4 bcu F4-BDC | label (archive, FASTER) | yes | 0 | 0.5334 | seven Co at 2.5, one at 1.03 (22 in all) | mixed | 0.13 |
+| | `fm_m4` | yes | +0.4261 | 0.2299 | eight Co at 2.52 to 2.57 (24) | high spin | 1.51 (O76) |
+| | `hs_nup24` | yes | +0.4261 | 0.2300 | the same | high spin | 1.51 (O76) |
+| Cu2 BDC (positive control) | label (archive, Grace) | yes | 0 | 0.8934 | +0.51 -0.51 +0.54 -0.54 | antiferromagnetic | 0.24 |
+| | `afm_ud_ud_m1` | yes | +0.000003 | 0.8934 | +0.51 -0.51 +0.54 -0.54 | antiferromagnetic | 0.24 |
+| | `afm_ud_du_m1` | yes | -0.000014 | 0.8930 | +0.51 -0.51 -0.54 +0.54 | antiferromagnetic | 0.24 |
+| Cu2 N2-ring-BPDC | label (archive, Grace) | yes | 0 | 0.4620 | +0.55 +0.55 -0.53 +0.53 | mixed | 0.44 |
+| | `afm_ud_du_m1` | **no** (300 steps) | | | | not a solution | |
+| | `afm_ud_ud_m1` | yes | +0.0089 | 0.5219 | +0.51 -0.51 -0.57 -0.57 | mixed (the units exchanged) | 0.43 |
+| | `afm_ud_du_m1_O` | yes | **-0.0863** | **0.7880** | -0.51 +0.51 -0.53 +0.53 | antiferromagnetic in both units | 0.27 |
+| Co2 N-ring-BPDC | label (archive, Grace) | yes | 0 | 0.0260 | +1.19 +2.44 +1.00 +1.00 | mixed | 0.52 |
+| | `nm` | yes | -0.2272 | 0.6946 | all below 0.01 | non-magnetic | 1.27 (O93) |
+| | `fm_m1` | yes | -0.2272 | 0.6969 | all below 0.01 | non-magnetic | 1.27 (O93) |
+| | `afm_ud_ud_m1` | yes | **-0.2274** | **0.6957** | all below 0.01 | non-magnetic | 1.27 (O93) |
+
+Reading with the rules of the plan:
+
+- **Positive control: passed on FASTER.** Both new initial moments give back the label of Cu2 BDC.
+  The energy of the same state differs by 0.000003 eV between the archived run on Grace and the
+  new run on FASTER (different builds and core counts), and the two relative orientations of the
+  Cu2 units differ by 0.00002 eV: the units are not coupled.
+- **Cu2 F4-BDC: the label is not the lowest solution.** A solution that is antiferromagnetic in
+  both units lies 0.223 eV below it, with a gap of 0.89 eV. Two of the three new initial moments
+  gave back the mixed state of the label, to 0.000001 eV. Expectation (0.1 to 0.3 eV below, gap
+  0.69 to 0.90 eV): met.
+- **Cu2 N2-ring-BPDC: the label is not the lowest solution.** The solution that is
+  antiferromagnetic in both units lies 0.086 eV below it, with a gap of 0.79 eV. It was reached
+  from one of three initial moments. Expectation (less than 0.1 eV below, 0.69 to 0.90 eV): met.
+- **Co2 N-ring-BPDC: the label is not the lowest solution.** The non-magnetic solution lies
+  0.227 eV below it, with a gap of 0.70 eV; all three initial moments reached it (the three
+  energies agree within 0.0002 eV and the gaps within 0.003 eV). Expectation (non-magnetic, 0.64
+  to 0.76 eV): met.
+- **Co4 bcu F4-BDC: the label stays.** A solution with all eight Co high spin exists at this
+  geometry, but it lies 0.426 eV above the label, and its gap is 0.23 eV. Expectation (uniform
+  high spin as the control solution, 0.33 to 0.38 eV): not met.
+- With these three control solutions, every Cu2 cds framework whose lowest known solution is
+  antiferromagnetic in both units has a gap between 0.69 and 0.90 eV (seven frameworks), and all
+  eight Co2 cds frameworks are non-magnetic with gaps between 0.64 and 0.76 eV. The band edges of
+  the control solutions have the character of their families
+  (`results/magnetic_controls/checks/band_edges_FASTER.csv`): Cu d and carboxylate O for Cu2
+  F4-BDC (as in Cu2 BDC), Co d at both edges for Co2 N-ring-BPDC; in Cu2 N2-ring-BPDC the valence
+  band edge is mostly on the linker (0.53 of the weight).
+
+Counts (rule 6; `results/magnetic_controls/counts.json`):
+
+| | Archived labels | With the control solutions |
+|---|---|---|
+| Open-shell labels of the three iterations below 0.5 eV | 8 of 13 | 7 of 13 |
+| Open-shell labels of the three iterations below 1 eV | 13 of 13 | 13 of 13 |
+| Pool of iteration 2: frameworks below 0.5 eV | 10 of 26 | 8 of 26 |
+| of them in the selected batch of 8 | 3 | 3 |
+| expected in a random batch of 8 | 3.08 | 2.46 |
+| probability that a random batch does at least as well | 0.69 | 0.48 |
+
+The selected batch does no better than chance in either case. The change is in the description
+of three labels: they are solutions in which the self-consistent cycle had stopped, 0.09 to
+0.23 eV above a uniform solution of the same geometry.
+
+Limits of these results:
+
+- They are solutions at the geometry of the label. In Co2 N-ring-BPDC that geometry has one Co
+  atom with longer Co-O bonds (2.00 A against 1.89 A for the other three,
+  `checks/metal_oxygen_distances_label_geometries.csv`), the atom that carries 2.44 muB in the
+  label. In the non-magnetic solution the four O atoms bound to it carry forces of 1.2 to
+  1.3 eV/A. A relaxation in the non-magnetic state would lower its energy further and may change
+  its gap. The other seven Co2 labels are also non-magnetic solutions at geometries relaxed from
+  the ferromagnetic start, with forces of 0.46 to 0.66 eV/A on the Co atoms.
+- In Co4 F4-BDC the geometry of the label has one Co atom with shorter Co-O bonds (1.90 A against
+  1.98 to 2.03 A), the low spin one. The high spin solution carries forces of up to 1.5 eV/A on
+  the O atoms bound to it. The control shows that the label is the lowest solution at its
+  geometry; it cannot show what a structure relaxed with all Co high spin would give.
+- The control solution of Cu2 N2-ring-BPDC was reached from one initial moment of three; the
+  replicates on Grace will show whether it is reached again.
+- Tier 3 was not run: Cu2 N-ring-BPDC and Fe2 BDC are not tested.
+
+Not fixed in the plan, added after these results and reported as such
+(`results/magnetic_controls/error_sensitivity.csv`): the errors of the predictions recorded before
+the DFT, against the archived labels and against the control solutions. For the 13 open-shell
+labels of the three iterations the mean absolute error of the model is 0.233 and 0.235 eV, and
+that of the QMOF median of the metal 0.302 and 0.263 eV. For the 18 labels of the completed pool
+the model gives 0.370 and 0.323 eV, the median 0.377 and 0.344 eV, and the chemistry rule 0.259
+and 0.212 eV.
