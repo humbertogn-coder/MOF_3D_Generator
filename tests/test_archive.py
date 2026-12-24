@@ -203,3 +203,28 @@ def test_magnetic_controls_are_prepared_as_planned():
     assert (b / "relax/INCAR").read_text() == (ROOT / "runs/iter2/cds__Fe-N355__short-NH2/relax/INCAR").read_text()
     plan = (ROOT / "docs/MAGNETIC_CONTROLS_PLAN.md").read_text(encoding="utf-8")
     assert "before any of the calculations below was run" in plan and "The labels of the study do not change" in plan
+
+
+def test_control_solution_is_the_lowest_converged_run_of_any_cluster():
+    mc = _script("32_magnetic_controls")
+    old = pd.DataFrame([dict(run="archive fm-start", label=True, scf_converged=True, energy_eV=-10.0, gap_eV=0.3)])
+    new = pd.DataFrame([dict(run="a (Grace)", scf_converged=True, energy_eV=-10.0005, gap_eV=0.8),
+                        dict(run="a (FASTER)", scf_converged=False, energy_eV=-12.0, gap_eV=0.1)])
+    # 0.0005 eV lower is inside the rule of 0.001 eV, and a run that did not converge is not a solution
+    assert mc.control_solution(old, new)[0].run == "archive fm-start"
+    new.loc[0, "energy_eV"] = -10.2
+    assert mc.control_solution(old, new)[0].run == "a (Grace)"
+    new.loc[1, ["scf_converged", "energy_eV"]] = [True, -10.3]
+    assert mc.control_solution(old, new)[0].run == "a (FASTER)"
+
+
+def test_cluster_scripts_of_the_controls():
+    for f in ("runs/magnetic_controls/collect_results.sh", "runs/budget_control/collect_results.sh"):
+        text = (ROOT / f).read_text(encoding="utf-8")
+        # with set -e a "[ -f x ] && echo x" at the end of the list ends the script when x is missing
+        code = [line.split("#")[0] for line in text.split("tar czf")[0].splitlines()]
+        assert not [line for line in code if "] && echo" in line], f
+    submit = (ROOT / "runs/magnetic_controls/submit_all.sh").read_text(encoding="utf-8")
+    assert "sbatch_extra" in submit and ".cluster" in submit          # a second cluster only in its own copy of the folder
+    plan = (ROOT / "docs/MAGNETIC_CONTROLS_PLAN.md").read_text(encoding="utf-8")
+    assert "Written before any job was submitted on FASTER" in plan and "not a second attempt" in plan

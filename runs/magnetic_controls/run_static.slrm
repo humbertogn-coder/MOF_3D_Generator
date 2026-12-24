@@ -10,7 +10,8 @@
 #SBATCH --error=slurm_%j.err
 # ---------------------------------------------------------------------------
 # One static run of a magnetic control (docs/MAGNETIC_CONTROLS_PLAN.md), submitted from the
-# folder of the branch by submit_all.sh. The geometry, the k-mesh and every INCAR tag except
+# folder of the branch by submit_all.sh. The #SBATCH lines are the defaults for Grace; on FASTER
+# submit_all.sh passes the options of the file sbatch_extra (64 cores, 240 GB), as in iterations 1 and 2. The geometry, the k-mesh and every INCAR tag except
 # the initial moments are those of the static run that gave the label.
 #
 # A branch with INCAR.step1 runs twice: step 1 with the total moment fixed (NUPDOWN) writes

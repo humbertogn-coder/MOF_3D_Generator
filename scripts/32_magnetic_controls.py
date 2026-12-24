@@ -16,10 +16,13 @@ frameworks computed afterwards were allowed two. Part B gives it the second peri
 
 Usage
     python scripts/32_magnetic_controls.py --prepare --raw RAW   inputs -> runs/magnetic_controls, runs/budget_control
-    python scripts/32_magnetic_controls.py --parse RESULTS       finished branches -> data/dft/magnetic_controls.csv
+    python scripts/32_magnetic_controls.py --parse RESULTS [--cluster Grace|FASTER]
+                                                                 finished branches -> data/dft/magnetic_controls.csv
     python scripts/32_magnetic_controls.py --parse-budget RESULTS   part B -> data/dft/budget_control_results.csv
     python scripts/32_magnetic_controls.py                       analysis -> results/magnetic_controls/
 RAW holds iter0, iter1, iter2 and pool_completion of the Zenodo record, unpacked.
+The same inputs may be run on two clusters (replicates; section "Deviations" of the plan). --parse
+keeps the rows of the other cluster, and every run is reported.
 """
 from __future__ import annotations
 
@@ -199,8 +202,14 @@ def prepare(raw: Path):
     shutil.copy(contcar, new / "relax" / "POSCAR")
     (new / "walltime").write_text("12:00:00\n", encoding="utf-8")
     shutil.copy(ROOT / "runs/pool_completion/cds__Fe-N355__short-H/run.slrm", new / "run.slrm")
-    for f in ("submit_all.sh", "make_potcar.sh", "check_status.sh", "collect_results.sh"):
+    for f in ("submit_all.sh", "make_potcar.sh", "make_potcars_all.sh", "check_status.sh", "collect_results.sh"):
         shutil.copy(ROOT / "runs/pool_completion" / f, BUDGET / f)
+    # with set -e, '[ -f x ] && echo x' ends the script when the last file of the list is missing (relax/RELAX_DONE
+    # of a relaxation that did not converge); the copy used here must also collect such a run
+    c = BUDGET / "collect_results.sh"
+    old = '[ -f "$n/$f" ] && echo "$n/$f"'
+    assert c.read_text(encoding="utf-8").count(old) == 1
+    c.write_text(c.read_text(encoding="utf-8").replace(old, 'if [ -f "$n/$f" ]; then echo "$n/$f"; fi'), encoding="utf-8")
     print(f"part B: {B_NAME}, relaxation continued from the last geometry of iteration 2, one period of 12 h")
 
 
@@ -221,7 +230,12 @@ def core_hours(outcar: Path) -> float:
     return round(float(el[-1]) * int(nc.group(1)) / 3600, 1) if el and nc else float("nan")
 
 
-def parse(results: Path):
+def cores(outcar: Path) -> float:
+    nc = re.search(r"running on\s+(\d+) total cores", outcar.read_text(errors="ignore"))
+    return int(nc.group(1)) if nc else float("nan")
+
+
+def parse(results: Path, cluster: str = "Grace"):
     from pymatgen.io.vasp import Poscar
     from mofal.qc import magnetization_report
     from mofal.vasp import parse_run
@@ -230,7 +244,7 @@ def parse(results: Path):
     rows = []
     for b in batch.itertuples():
         d = results / b.name / b.branch
-        row = dict(name=b.name, branch=b.branch, tier=b.tier, seed_metals=b.seed_metals, nupdown_step1=b.nupdown_step1)
+        row = dict(name=b.name, branch=b.branch, cluster=cluster, tier=b.tier, seed_metals=b.seed_metals, nupdown_step1=b.nupdown_step1)
         if not (d / "vasprun.xml").exists() or not (d / "OUTCAR").exists():
             row["status"] = "not run"
             rows.append(row)
@@ -249,7 +263,7 @@ def parse(results: Path):
                        total_magnetization=round(r.get("total_magnetization", float("nan")), 3),
                        metal_moments=" ".join(f"{x:+.2f}" for x in m), state=state, detail=detail,
                        mag_max_abs_ligand=round(mr["max_abs_ligand"], 3), static_fmax=round(last_fmax(d / "OUTCAR"), 3),
-                       core_h=core_hours(d / "OUTCAR"), incar_as_prepared=inc == ref)
+                       core_h=core_hours(d / "OUTCAR"), cores=cores(d / "OUTCAR"), incar_as_prepared=inc == ref)
             if (d / "step1" / "OUTCAR").exists():
                 r1 = parse_run(d / "step1")
                 row.update(step1_scf_converged=bool(r1["converged_electronic"]), step1_energy_eV=round(r1["energy_eV"], 6),
@@ -261,11 +275,18 @@ def parse(results: Path):
             row["status"] = f"unreadable: {type(exc).__name__}"
         rows.append(row)
     t = pd.DataFrame(rows)
-    t.to_csv(TABLE, index=False, lineterminator="\n", encoding="utf-8")
     print(t.drop(columns=[c for c in ("detail", "seed_metals") if c in t.columns]).to_string(index=False))
+    print(f"\n{cluster}: {int((t.status == 'finished').sum())} of {len(t)} branches finished")
+    if TABLE.exists():            # runs of the same inputs on another cluster are kept
+        old = pd.read_csv(TABLE)
+        if "cluster" not in old:
+            old["cluster"] = "Grace"
+        t = pd.concat([old[old.cluster != cluster], t], ignore_index=True)
+    order = {f: i for i, f in enumerate(batch.folder)}
+    t = t.assign(_o=[order[f"{n}/{b}"] for n, b in zip(t.name, t.branch)]).sort_values(["_o", "cluster"], kind="stable").drop(columns="_o")
+    t.to_csv(TABLE, index=False, lineterminator="\n", encoding="utf-8")
     used = t.get("core_h", pd.Series(dtype=float)).sum() + t.get("step1_core_h", pd.Series(dtype=float)).sum()
-    print(f"\n{int((t.status == 'finished').sum())} of {len(t)} branches finished; {used:,.0f} core-hours read from the OUTCAR files "
-          f"(budget {BUDGET_CORE_H:,})")
+    print(f"all clusters: {used:,.0f} core-hours read from the OUTCAR files (budget {BUDGET_CORE_H:,})")
 
 
 def parse_budget(results: Path):
@@ -322,11 +343,15 @@ def analysis():
         print(pd.read_csv(RUNS / "batch.csv")[["folder", "tier", "seed_metals", "nupdown_step1", "walltime", "estimate_core_h"]].to_string(index=False))
         return
     new_all = pd.read_csv(TABLE)
+    if "cluster" not in new_all:
+        new_all["cluster"] = "Grace"
     new_all["new"], new_all["label"] = True, False
+    new_all["run"] = new_all.branch + " (" + new_all.cluster + ")"      # one run of a branch on one cluster
     for c in ("scf_converged", "energy_eV", "gap_eV", "state"):
         if c not in new_all:
             new_all[c] = np.nan
     hist = historical()
+    hist["run"] = hist.branch
     rows, branches = [], []
     for fw in FRAMEWORKS:
         h, n = hist[hist.name == fw["name"]].reset_index(drop=True), new_all[new_all.name == fw["name"]].reset_index(drop=True)
@@ -334,25 +359,47 @@ def analysis():
         ref = lab.energy_eV if lab is not None else (best.energy_eV if best is not None else np.nan)
         both = pd.concat([h, n], ignore_index=True)
         both["dE_vs_label_eV"] = (both.energy_eV - ref).where(both.scf_converged.fillna(False).astype(bool)).round(4)
-        both["control_solution"] = [best is not None and x == best.branch for x in both.branch]
+        both["control_solution"] = [best is not None and x == best.run for x in both.run]
         branches.append(both)
         rows.append(dict(name=fw["name"], tier=fw["tier"], role=fw["role"],
-                         branches_planned=len(n), branches_finished=int((n.get("status", pd.Series(dtype=str)) == "finished").sum()),
-                         branches_converged=int(n.scf_converged.fillna(False).astype(bool).sum()),
+                         branches_planned=int(n.branch.nunique()), runs_finished=int((n.get("status", pd.Series(dtype=str)) == "finished").sum()),
+                         runs_converged=int(n.scf_converged.fillna(False).astype(bool).sum()),
                          label_gap_eV=None if lab is None else lab.gap_eV, label_state=None if lab is None else lab.state,
-                         control_branch=None if best is None else best.branch, control_gap_eV=None if best is None else best.gap_eV,
+                         control_run=None if best is None else best.run, control_gap_eV=None if best is None else best.gap_eV,
                          control_state=None if best is None else best.state,
                          dE_control_vs_label_eV=None if (lab is None or best is None) else round(best.energy_eV - lab.energy_eV, 4),
-                         changed=bool(best is not None and lab is not None and best.branch != lab.branch),
+                         changed=bool(best is not None and lab is not None and best.run != lab.run),
                          control_ligand_moment_max=None if best is None else best.get("mag_max_abs_ligand", np.nan),
                          control_is_label=bool(best is not None and not (best.get("mag_max_abs_ligand", 0) > RADICAL)),
                          control_fmax_eV_A=None if best is None else best.get("static_fmax", np.nan)))
     summary = pd.DataFrame(rows)
-    cols = ["name", "branch", "new", "label", "control_solution", "scf_converged", "energy_eV", "dE_vs_label_eV", "gap_eV", "total_magnetization",
-            "metal_moments", "state", "mag_max_abs_ligand", "static_fmax", "core_h", "status"]
+    cols = ["name", "branch", "cluster", "new", "label", "control_solution", "scf_converged", "energy_eV", "dE_vs_label_eV", "gap_eV",
+            "total_magnetization", "metal_moments", "state", "mag_max_abs_ligand", "static_fmax", "cores", "core_h", "status"]
     allb = pd.concat(branches)
     allb[[c for c in cols if c in allb.columns]].to_csv(OUT / "branches.csv", index=False, lineterminator="\n", encoding="utf-8")
     summary.to_csv(OUT / "summary.csv", index=False, lineterminator="\n", encoding="utf-8")
+
+    # replicates: the same branch on two clusters. Where both reach the same state, the energy difference is the offset between clusters.
+    conv = new_all[new_all.scf_converged.fillna(False).astype(bool)]
+    reps = []
+    for (name, branch), g in conv.groupby(["name", "branch"], sort=False):
+        if g.cluster.nunique() < 2:
+            continue
+        a, b = g.sort_values("cluster").iloc[0], g.sort_values("cluster").iloc[1]
+        ma, mb = (np.array([float(x) for x in str(r.metal_moments).split()]) for r in (a, b))
+        alike = len(ma) == len(mb) and min(np.abs(ma - mb).max(), np.abs(ma + mb).max()) <= 0.1      # a state and its spin-flipped twin are one state
+        same = bool(a.state == b.state and alike and abs(a.gap_eV - b.gap_eV) <= 0.02)
+        reps.append({"name": name, "branch": branch, f"state_{a.cluster}": a.state, f"state_{b.cluster}": b.state,
+                     f"gap_{a.cluster}_eV": a.gap_eV, f"gap_{b.cluster}_eV": b.gap_eV, "same_solution": same,
+                     f"E_{b.cluster}_minus_{a.cluster}_eV": round(float(b.energy_eV - a.energy_eV), 5)})
+    reps = pd.DataFrame(reps)
+    reps.to_csv(OUT / "replicates.csv", index=False, lineterminator="\n", encoding="utf-8")
+    ecol = [c for c in reps.columns if c.startswith("E_")]
+    offsets = reps[reps.same_solution][ecol[0]].abs() if len(reps) and ecol else pd.Series(dtype=float)
+    replicates = dict(branches_run_on_two_clusters=int(len(reps)), same_solution=int(reps.same_solution.sum()) if len(reps) else 0,
+                      different_solution=int((~reps.same_solution).sum()) if len(reps) else 0,
+                      largest_energy_offset_between_clusters_eV=None if offsets.empty else round(float(offsets.max()), 5),
+                      offset_above_the_rule_of_0p001_eV=None if offsets.empty else bool(offsets.max() > DE_MIN))
 
     # counts with the archived labels and with the control solutions; the archived labels stay the labels of the study
     ctrl = summary.set_index("name")
@@ -376,9 +423,9 @@ def analysis():
     new_pc = new_all[(new_all.name == pc) & new_all.scf_converged.fillna(False).astype(bool)]
     ok_pc = [bool(r.state == "AFM" and abs(r.gap_eV - lab_pc.gap_eV) <= 0.02 and abs(r.energy_eV - lab_pc.energy_eV) <= 0.005)
              for r in new_pc.itertuples()]
-    positive = dict(label_gap_eV=float(lab_pc.gap_eV), branches_converged=int(len(new_pc)),
-                    branches_reproducing_the_label=int(sum(ok_pc)), passed=(bool(any(ok_pc)) if len(new_pc) else None),
-                    energy_minus_label_eV={r.branch: round(float(r.energy_eV - lab_pc.energy_eV), 4) for r in new_pc.itertuples()})
+    positive = dict(label_gap_eV=float(lab_pc.gap_eV), runs_converged=int(len(new_pc)), runs_reproducing_the_label=int(sum(ok_pc)),
+                    passed={c: bool(any(o for o, k in zip(ok_pc, new_pc.cluster) if k == c)) for c in sorted(new_pc.cluster.unique())},
+                    energy_minus_label_eV={r.run: round(float(r.energy_eV - lab_pc.energy_eV), 4) for r in new_pc.itertuples()})
     if cu in ctrl.index and pd.notna(ctrl.control_gap_eV[cu]) and ctrl.control_is_label[cu]:
         gp_with_cu[cu] = ctrl.control_gap_eV[cu]
     bfile = B_TABLE
@@ -403,9 +450,12 @@ def analysis():
                                  with_control_solutions_and_Cu2_N_ring_BPDC_labelled=pool_counts(gp_with_cu),
                                  archived_and_second_period_of_Fe2_NH2_BDC=None if arch_with_fe is None else pool_counts(arch_with_fe),
                                  all_controls_and_second_period_of_Fe2_NH2_BDC=None if gp_with_fe is None else pool_counts(gp_with_fe)),
-        frameworks_changed=sorted(gap_c), positive_control=positive,
+        frameworks_changed=sorted(gap_c), positive_control=positive, replicates=replicates,
         core_hours=dict(budget=BUDGET_CORE_H, used=round(float(new_all.get("core_h", pd.Series(dtype=float)).sum()
-                                                               + new_all.get("step1_core_h", pd.Series(dtype=float)).sum()), 1)))
+                                                               + new_all.get("step1_core_h", pd.Series(dtype=float)).sum()), 1),
+                        by_cluster={c: round(float(g.get("core_h", pd.Series(dtype=float)).sum()
+                                                   + g.get("step1_core_h", pd.Series(dtype=float)).sum()), 1)
+                                    for c, g in new_all.groupby("cluster")}))
     (OUT / "counts.json").write_text(json.dumps(counts, indent=1) + "\n", encoding="utf-8")
     print(summary.drop(columns=["role"]).to_string(index=False))
     print(json.dumps(counts, indent=1))
@@ -416,6 +466,7 @@ def main():
     ap.add_argument("--prepare", action="store_true")
     ap.add_argument("--raw", default=None, help="folder with iter0, iter1, iter2 and pool_completion of the Zenodo record")
     ap.add_argument("--parse", default=None, metavar="RESULTS", help="folder with <name>/<branch>/ of the finished branches")
+    ap.add_argument("--cluster", default="Grace", choices=["Grace", "FASTER"], help="cluster of the runs given to --parse")
     ap.add_argument("--parse-budget", default=None, metavar="RESULTS", help="folder with the finished run of part B")
     args = ap.parse_args()
     warnings.filterwarnings("ignore")
@@ -424,7 +475,7 @@ def main():
             sys.exit("--prepare needs --raw")
         prepare(Path(args.raw))
     elif args.parse:
-        parse(Path(args.parse))
+        parse(Path(args.parse), args.cluster)
         analysis()
     elif args.parse_budget:
         parse_budget(Path(args.parse_budget))

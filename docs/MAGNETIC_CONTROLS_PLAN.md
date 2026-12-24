@@ -7,6 +7,9 @@ result cannot shape the way it is evaluated. The inputs are in `runs/magnetic_co
 
 Status on 2026-12-23: prepared, not run. The group decides which tiers are run.
 
+Status on 2026-12-24: tiers 1 and 2 submitted on Grace on 2026-12-23 (see "Record of the runs");
+one deviation recorded before it was made (see "Deviations"). No result has been analysed yet.
+
 ## Question
 
 `scripts/31_review_checks.py` read the magnetic moment of every metal atom of every static run
@@ -194,7 +197,8 @@ would change how the five mixed labels are described.
 | `data/dft/magnetic_controls.csv` | one row per branch after `--parse`: convergence, energy, gap, moments, state, largest force, core-hours |
 | `results/magnetic_controls/branches.csv` | archived and new solutions of each framework, energy relative to the label |
 | `results/magnetic_controls/summary.csv` | label and control solution of each framework |
-| `results/magnetic_controls/counts.json` | the counts of rule 6, the positive control and the core-hours used |
+| `results/magnetic_controls/replicates.csv` | branches run on two clusters (deviation 1): state and gap on each, and the energy difference |
+| `results/magnetic_controls/counts.json` | the counts of rule 6, the positive control, the replicates and the core-hours used |
 
 ## Part B: the second walltime period of the selected Fe2 framework with NH2-BDC
 
@@ -226,7 +230,62 @@ No hybrid functional and no Hubbard U: they answer another question (how the gap
 functional) and would change the level of theory of the labels. No relaxation in a different
 spin state. No calculation for frameworks whose label is a uniform state.
 
+## Record of the runs
+
+Times are those of the cluster (Central time), from `squeue`.
+
+- 2026-12-23, before the tiers: one job on Grace as a test of the scripts, the branch
+  `afm_ud_ud_m1` of the positive control (Cu2 BDC). Seen before anything else was submitted:
+  finished, converged in 43 steps, energy -473.14755 eV (label -473.147548 eV), Cu moments
+  +0.514 -0.514 +0.543 -0.543, total moment 0. The gap was not read at that time.
+- 2026-12-23, 16:56: tiers 1 and 2 submitted on Grace in one go (12 jobs; the test branch was
+  already done), so tier 2 was not decided after seeing tier 1. Tier 3 was not submitted.
+- 2026-12-24: the four jobs of 2 h (Cu2 F4-BDC, three branches; Cu2 BDC, `afm_ud_du_m1`) had left
+  the queue. Their outputs had not been copied from the cluster or analysed. The other eight
+  jobs (6 to 10 h requested) were pending with reason "Priority", with estimated starts between
+  01:03 and 11:07 on 2026-12-25. A reservation named `node_updates` was active from
+  2026-12-23 20:00 to 2027-01-02 08:00; the number of nodes it holds was not read.
+
 ## Deviations
 
-None on 2026-12-23. Anything that departs from this plan is added here with its date and reason
-before it is done.
+Anything that departs from this plan is added here with its date and reason before it is done.
+
+### 1. Tiers 1 and 2 are also run on FASTER, as replicates (written on 2026-12-24)
+
+Written before any job was submitted on FASTER. Results known at this time: the test branch of
+the record above, and nothing else.
+
+Reason. The jobs of more than 2 h wait in the queue of Grace while a reservation for node
+updates is active. FASTER is the cluster on which iterations 1 and 2 and part of iteration 0
+were run, and the archived labels of two of the frameworks of tier 1 (Cu2 F4-BDC and Co4 F4-BDC)
+were computed there, so a run on FASTER also gives, for these two, a comparison of energies
+inside one cluster.
+
+What is done. The 13 branches of tiers 1 and 2 are run a second time on FASTER, with the same
+files byte for byte (POSCAR, INCAR, KPOINTS, and POTCAR built from the same library) and the same
+VASP version, on 64 cores instead of 48. The jobs on Grace are not cancelled. The scratch file
+system is shared by the two clusters, so the runs of FASTER are made in a separate copy of the
+folder (`magnetic_controls_faster`); two jobs never write in the same folder.
+
+Rules, fixed now:
+
+1. A run on FASTER is a replicate of the branch, not a second attempt to make it converge.
+   Rule 3 (one attempt, `NELM = 300`, no change of settings) holds on each cluster.
+2. Every run of every branch on both clusters is reported: convergence, state, energy, gap
+   (`results/magnetic_controls/branches.csv` and `replicates.csv`). None is left out.
+3. Rule 2 is applied to all converged solutions of both clusters: the control solution of a
+   framework is the lowest one, and it replaces the archived label only if it is lower by more
+   than 0.001 eV. If the two replicates of a branch reach different solutions, both are
+   solutions at that geometry, and the fact is reported: it shows that the result of the
+   self-consistent cycle depends on the run.
+4. Where the two replicates of a branch reach the same solution (same state, metal moments
+   within 0.1 muB, gap within 0.02 eV), their energy difference is the offset between the
+   clusters. If the largest offset is above 0.001 eV, a change of control solution that rests on
+   a comparison between the two clusters within that offset is reported as not settled.
+5. The positive control (rule 5) is evaluated on each cluster. The Cu results of a cluster where
+   it fails are reported as inconclusive.
+6. The budget stays at 3,000 core-hours, counting both clusters. The estimate for tiers 1 and 2
+   on both clusters is 2,220 core-hours. Tier 3 (1,120) does not fit and is not run: Cu2
+   N-ring-BPDC and Fe2 BDC are reported as not tested.
+7. The conditional repetition of rule 2 (archived input repeated on Grace) is not needed for
+   Cu2 F4-BDC and Co4 F4-BDC, which now have runs on the cluster of their archived label.

@@ -106,7 +106,7 @@ Plan written before the calculations, and what happened afterwards: `docs/POOL_C
 | Batches allowed by the caps, other ways of counting the comparison with random selection, gap ranges per family over the 36 labels, numbers quoted in the text | `results/pool_completion/cap_feasible_batches.csv`, `results/pool_completion/pool_sensitivity.csv`, `results/checks/family_gap_ranges_all_labels.csv`, `results/checks/review_numbers.json` | `scripts/31_review_checks.py` |
 | Model against the QMOF median gap of the metal, by metal, for the 18 labels and for the 18 later labels | `results/revision/baseline_by_metal.csv` | `scripts/31_review_checks.py` |
 | Labels each model was trained with (6, 11 and 18) | `data/al/iter1/training_labels.csv`, `data/al/iter2/training_labels.csv`, `data/al/iter3/training_labels.csv` | recorded on 2026-12-23 from `model_info.json` and `runs/iter2/README.txt`; `scripts/05_train_predict.py --labels` |
-| Magnetic controls and second walltime period: plan and inputs, prepared on 2026-12-23 and not run (no result yet) | `docs/MAGNETIC_CONTROLS_PLAN.md`, `runs/magnetic_controls/` (19 static runs, `batch.csv`), `runs/budget_control/` | `scripts/32_magnetic_controls.py --prepare --raw <raw>` |
+| Magnetic controls and second walltime period: plan and inputs, prepared on 2026-12-23; tiers 1 and 2 running since then, also as replicates on a second cluster (no result yet) | `docs/MAGNETIC_CONTROLS_PLAN.md`, `runs/magnetic_controls/` (19 static runs, `batch.csv`), `runs/budget_control/` | `scripts/32_magnetic_controls.py --prepare --raw <raw>` |
 
 ## Analyses added after the first submission (no new DFT)
 

@@ -11,7 +11,7 @@ files=$(for d in */; do n=${d%/}; [ -d "$n/relax" ] || continue
            static/OSZICAR static/INCAR static/KPOINTS static/POSCAR static/STATIC_DONE \
            static_bs/OUTCAR static_bs/vasprun.xml static_bs/DOSCAR static_bs/EIGENVAL static_bs/OSZICAR \
            static_bs/INCAR static_bs/KPOINTS static_bs/POSCAR static_bs/STATIC_DONE relax/RELAX_DONE; do
-    [ -f "$n/$f" ] && echo "$n/$f"
+    if [ -f "$n/$f" ]; then echo "$n/$f"; fi
   done; done)
 tar czf "${tag}_results.tar.gz" $files
 ls -lh "${tag}_results.tar.gz"

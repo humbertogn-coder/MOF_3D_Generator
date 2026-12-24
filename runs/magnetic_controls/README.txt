@@ -1,4 +1,4 @@
-Magnetic controls at fixed geometry (static runs, TAMU Grace). Prepared 2026-12-23, not run.
+Magnetic controls at fixed geometry (static runs, TAMU Grace). Prepared 2026-12-23.
 Plan, rules and expectations fixed beforehand: docs/MAGNETIC_CONTROLS_PLAN.md.
 
 What it is: 19 static runs on 7 frameworks (batch.csv). Five labels of the study come from a spin
@@ -29,12 +29,33 @@ Budget fixed in the plan: 3,000 core-hours. Walltime requested if every job used
      ACCOUNT=<account> RETRY=1 bash submit_all.sh <framework>/<branch>
 4) When the tiers that were submitted show "finished":
      bash collect_results.sh      # -> magnetic_controls_results.tar.gz (no WAVECAR, CHG*, POTCAR)
+   (The first copy of collect_results.sh, of 2026-12-23, stopped without writing the archive when
+   the last branch of batch.csv had no attempt1/ folder. Corrected on 2026-12-24; in a folder
+   that holds the first copy:  sed -i 's/^set -euo pipefail/set -uo pipefail/' collect_results.sh)
      sacct -u $USER -S 2026-12-23 -P --format=JobID,JobName%70,Start,Elapsed,NCPUS,State > magnetic_controls_sacct.txt
    Copy both files back.
 5) On the PC, in the repository (results unpacked in <results>):
      python scripts/32_magnetic_controls.py --parse <results>
    -> data/dft/magnetic_controls.csv and results/magnetic_controls/ (branches.csv, summary.csv,
       counts.json). data/dft/dft_results.csv and data/dft/pool_completion_results.csv are not changed.
+
+Replicates on FASTER (deviation 1 of the plan, 2026-12-24): tiers 1 and 2 are also run on FASTER
+(64 cores), in a SEPARATE copy of this folder. /scratch is shared by Grace and FASTER: never
+submit from FASTER in the folder used on Grace, two jobs would write the same files.
+  a) Copy magnetic_controls_faster.tar.gz to scratch. It unpacks as magnetic_controls_faster/ and
+     holds the same inputs plus the file sbatch_extra ("--partition=cpu --ntasks=64 --mem=240G").
+  b) On Grace (the PAW library is there):
+       cd /scratch/user/$USER && tar xzf magnetic_controls_faster.tar.gz
+       cd magnetic_controls_faster && bash make_potcars_all.sh       # 19 POTCARs
+  c) On FASTER:
+       cd /scratch/user/$USER/magnetic_controls_faster
+       ACCOUNT=<FASTER account> TIER=1 bash submit_all.sh
+       ACCOUNT=<FASTER account> TIER=2 bash submit_all.sh
+       bash check_status.sh
+  d) bash collect_results.sh       # -> magnetic_controls_faster_results.tar.gz
+  e) On the PC:  python scripts/32_magnetic_controls.py --parse <results of FASTER> --cluster FASTER
+     (the rows of Grace are kept; every run of both clusters is reported)
+  SUs reserved on FASTER at submission: 74 h x 64 = 4,736; estimate of use about 1,100.
 
 The two branches with INCAR.step1 (hs_nup24, hs_nup16) run VASP twice in one job: step 1 with the
 total moment fixed, then the run that counts, started from the density of step 1 with no
