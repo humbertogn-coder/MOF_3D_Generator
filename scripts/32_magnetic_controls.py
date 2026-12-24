@@ -19,6 +19,8 @@ Usage
     python scripts/32_magnetic_controls.py --parse RESULTS [--cluster Grace|FASTER]
                                                                  finished branches -> data/dft/magnetic_controls.csv
     python scripts/32_magnetic_controls.py --parse-budget RESULTS   part B -> data/dft/budget_control_results.csv
+    python scripts/32_magnetic_controls.py --sacct FILE [--cluster Grace|FASTER]
+                                                                 accounting of the jobs -> data/dft/magnetic_controls_compute_log.csv
     python scripts/32_magnetic_controls.py                       analysis -> results/magnetic_controls/
 RAW holds iter0, iter1, iter2 and pool_completion of the Zenodo record, unpacked.
 The same inputs may be run on two clusters (replicates; section "Deviations" of the plan). --parse
@@ -47,6 +49,7 @@ RUNS, BUDGET = ROOT / "runs/magnetic_controls", ROOT / "runs/budget_control"
 OUT = ROOT / "results/magnetic_controls"
 TABLE = ROOT / "data/dft/magnetic_controls.csv"
 B_TABLE = ROOT / "data/dft/budget_control_results.csv"
+LOG = ROOT / "data/dft/magnetic_controls_compute_log.csv"
 RADICAL = 0.3                 # muB on a non-metal atom: a solution with more is not a label (scripts/08_parse_dft.py)
 BUDGET_CORE_H = 3000          # core-hours, docs/MAGNETIC_CONTROLS_PLAN.md
 DE_MIN = 1e-3                 # eV per cell: a solution replaces another only if it is lower by more than this (scripts/08_parse_dft.py)
@@ -289,6 +292,31 @@ def parse(results: Path, cluster: str = "Grace"):
     print(f"all clusters: {used:,.0f} core-hours read from the OUTCAR files (budget {BUDGET_CORE_H:,})")
 
 
+def sacct_log(path: Path, cluster: str):
+    """Jobs of the controls from a file written by
+    sacct -P --format=JobID,JobName%70,Submit,Start,Elapsed,NCPUS,State (job names mc__<framework>__<branch>)."""
+    s = pd.read_csv(path, sep="|", dtype=str)
+    s = s[s.JobName.str.startswith("mc__") & ~s.JobID.str.contains(".", regex=False)]
+    rows = []
+    for r in s.itertuples():
+        parts = r.JobName[4:].split("__")
+        h, m, sec = (int(x) for x in r.Elapsed.split("-")[-1].split(":"))
+        hours = (int(r.Elapsed.split("-")[0]) * 24 if "-" in r.Elapsed else 0) + h + m / 60 + sec / 3600
+        rows.append(dict(cluster=cluster, job_id=r.JobID, framework="__".join(parts[:3]), branch="__".join(parts[3:]), cores=int(r.NCPUS),
+                         submit=r.Submit.replace("T", " "), start=r.Start.replace("T", " "), wall_h=round(hours, 3),
+                         core_h=round(hours * int(r.NCPUS), 1), state=r.State))
+    t = pd.DataFrame(rows)
+    known = set(pd.read_csv(RUNS / "batch.csv").folder)
+    assert all(f"{f}/{b}" in known for f, b in zip(t.framework, t.branch)), "a job name is not a branch of batch.csv"
+    if LOG.exists():
+        old = pd.read_csv(LOG, dtype={"job_id": str})
+        t = pd.concat([old[old.cluster != cluster], t], ignore_index=True)
+    t.to_csv(LOG, index=False, lineterminator="\n", encoding="utf-8")
+    c = t[t.cluster == cluster]
+    print(f"{cluster}: {len(c)} jobs, submitted {c.submit.min()} to {c.submit.max()}, {c.core_h.sum():,.0f} core-hours, states {dict(c.state.value_counts())}")
+    print(f"all clusters: {t.core_h.sum():,.0f} core-hours charged (budget {BUDGET_CORE_H:,})")
+
+
 def parse_budget(results: Path):
     """Part B with the parser of the study. Its files are written apart: data/dft/dft_results.csv
     and data/dft/spin_solutions.csv keep the record of iteration 2 (one period, no label)."""
@@ -497,6 +525,7 @@ def main():
     ap.add_argument("--parse", default=None, metavar="RESULTS", help="folder with <name>/<branch>/ of the finished branches")
     ap.add_argument("--cluster", default="Grace", choices=["Grace", "FASTER"], help="cluster of the runs given to --parse")
     ap.add_argument("--parse-budget", default=None, metavar="RESULTS", help="folder with the finished run of part B")
+    ap.add_argument("--sacct", default=None, metavar="FILE", help="accounting of the jobs of one cluster (sacct -P)")
     args = ap.parse_args()
     warnings.filterwarnings("ignore")
     if args.prepare:
@@ -509,6 +538,8 @@ def main():
     elif args.parse_budget:
         parse_budget(Path(args.parse_budget))
         analysis()
+    elif args.sacct:
+        sacct_log(Path(args.sacct), args.cluster)
     else:
         analysis()
 

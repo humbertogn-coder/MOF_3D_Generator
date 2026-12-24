@@ -250,3 +250,6 @@ def test_magnetic_controls_results_of_faster():
     assert (f.loc["bcu__Co-N35__short-F4"].energy_eV > labels.energy_eV["bcu__Co-N35__short-F4"] + 0.4).all()
     # the labels of the study are the archived ones
     assert abs(labels.gap_eV["cds__Cu-N409__short-F4"] - 0.339) < 1e-3 and abs(labels.gap_eV["cds__Co-N317__long-Nring1"] - 0.026) < 1e-3
+    log = pd.read_csv(ROOT / "data/dft/magnetic_controls_compute_log.csv")
+    jobs = log[log.cluster == "FASTER"]
+    assert len(jobs) == 13 and (jobs.state == "COMPLETED").all() and jobs.submit.min() > "2026-12-24 02:50:12"   # after the push of the deviation

@@ -296,15 +296,15 @@ Rules, fixed now:
 
 ## Results on FASTER (written on 2026-12-24; the replicates on Grace are pending)
 
-Record. Deviation 1 was committed at 02:44 on 2026-12-24 (commit `3cadf19`). The steps were given
-in this order: push, copy of the inputs, POTCAR files, submission. The public repository was seen
-at that commit at 02:54, two minutes after the first job started (02:52), so the repository alone
-does not prove that the push came before the submission; the commit time does show that the
-deviation was written before the jobs existed. The POTCAR files
-were built on Grace in a separate copy of the folder and the 13 branches of tiers 1 and 2 were
-submitted on FASTER (jobs 3340903 to 3340915). All started at once; the OUTCAR files give start
-times between 02:52 and 04:07 (the second step of `hs_nup24`). 871 core-hours. The eight long
-jobs on Grace were still in its queue when this was written.
+Record. Deviation 1 was committed at 02:44:45 on 2026-12-24 (commit `3cadf19`) and pushed to the
+public repository at 02:50:12 (time of the push in the reflog of the clone that made it). The
+POTCAR files were then built on Grace in a separate copy of the folder, and the 13 branches of
+tiers 1 and 2 were submitted on FASTER between 02:52:07 and 02:52:32 (jobs 3340903 to 3340915,
+`data/dft/magnetic_controls_compute_log.csv`, from `sacct`). The deviation was public two minutes
+before the first job. All jobs started within seconds and completed; 873 core-hours charged (871
+from the OUTCAR files). The plan itself had been pushed at 16:20:37 on 2026-12-23, before any job
+of the controls (commit `8d4bff5`; tiers 1 and 2 on Grace at 16:56). The eight long jobs on Grace
+were still in its queue when this was written.
 
 Checks, made by `scripts/33_magnetic_controls_checks.py` without the parser
 (`results/magnetic_controls/checks/runs_FASTER.csv`):
