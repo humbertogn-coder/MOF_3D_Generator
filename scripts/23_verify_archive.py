@@ -9,7 +9,10 @@ Three checks, each independent of the others:
    name, in order.
 2. Labels (needs the raw VASP outputs of the data archive, see the README). Every run is
    parsed again with scripts/08_parse_dft.py and the result is compared, column by column,
-   with data/dft/dft_results.csv and data/dft/spin_solutions.csv.
+   with data/dft/dft_results.csv and data/dft/spin_solutions.csv (rows matched by name, and by
+   name and initial moments). If raw/pool_completion is there, the 18 frameworks of the
+   completed pool are compared in the same way with data/dft/pool_completion_results.csv and
+   data/dft/pool_completion_spin_solutions.csv.
 3. Relaxation inputs. The INCAR of every relaxation in runs/ is read and the values of the
    parameters reported in the paper are counted, so that the table of VASP settings can be
    compared with the files that were run.
@@ -18,6 +21,7 @@ Usage
 -----
     python scripts/23_verify_archive.py                    # checks 1 and 3
     python scripts/23_verify_archive.py --raw /path/raw    # also check 2; raw/iter0, raw/iter1, raw/iter2
+                                                           # and, if present, raw/pool_completion
 
 Exit code 0 when every check that ran passed.
 """
@@ -167,6 +171,36 @@ def check_labels(raw: Path) -> bool:
         accepted = accepted[accepted.label_ok.astype(bool)]
         print(f"[labels] {len(accepted)} accepted labels, gaps {accepted.gap_eV.min():.3f} to "
               f"{accepted.gap_eV.max():.3f} eV")
+    return ok & check_pool_labels(raw)
+
+
+def check_pool_labels(raw: Path) -> bool:
+    """The 18 frameworks of the completed pool of iteration 2, parsed again in a folder of their own."""
+    folder = raw / "pool_completion"
+    if not folder.is_dir():
+        print(f"[labels] completed pool NOT CHECKED ({folder} not found)")
+        return True
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "pool_completion_results.csv"
+        run = subprocess.run([sys.executable, str(ROOT / "scripts/08_parse_dft.py"), "--runs", str(folder),
+                              "--iteration", "3", "--out", str(out)], capture_output=True, text=True)
+        if run.returncode != 0:
+            print(f"[labels] FAILED, the parser stopped on {folder}:\n{run.stderr[-800:]}")
+            return False
+        ok = True
+        for name, again, keys in (("pool_completion_results.csv", out, ["name"]),
+                                  ("pool_completion_spin_solutions.csv", Path(tmp) / "spin_solutions.csv", ["name", "start"])):
+            problems = _compare(ROOT / "data/dft" / name, again, keys)
+            n = len(pd.read_csv(ROOT / "data/dft" / name))
+            print(f"[labels] {name}: {n} rows, " + ("identical to the raw outputs parsed again"
+                                                    if not problems else f"{len(problems)} difference(s)"))
+            for line in problems[:20]:
+                print("        " + line)
+            ok &= not problems
+        accepted = pd.read_csv(out)
+        accepted = accepted[accepted.label_ok.astype(bool)]
+        print(f"[labels] completed pool: {len(accepted)} accepted labels, gaps {accepted.gap_eV.min():.3f} to "
+              f"{accepted.gap_eV.max():.3f} eV")
     return ok
 
 
@@ -196,7 +230,7 @@ def check_relax_inputs() -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--raw", default=None, help="folder with iter0, iter1 and iter2 of the raw VASP outputs")
+    ap.add_argument("--raw", default=None, help="folder with iter0, iter1, iter2 and pool_completion of the raw VASP outputs")
     args = ap.parse_args()
     ok = check_batches()
     ok &= check_relax_inputs()

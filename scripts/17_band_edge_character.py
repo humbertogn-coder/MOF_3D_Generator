@@ -15,7 +15,8 @@ to four site groups:
 
 The same partition is applied to the Mulliken populations of the GFN1-xTB frontier
 orbitals (periodic, Gamma, DFT geometry) for the closed-shell Zn labels, where the
-spin-restricted xTB Hamiltonian is meaningful.
+spin-restricted xTB Hamiltonian is meaningful. The archived xTB values are reproduced
+with tblite 0.7.0 (see requirements.txt).
 
 Outputs (results/band_edges/):
     band_edge_character.csv       18 labels, DFT fractions (band projection) and the
@@ -67,8 +68,7 @@ def short(row) -> str:
     sub = {"H": "H", "NH2": "NH$_2$", "F4": "F$_4$", "F8": "F$_8$", "Nring1": "N-ring",
            "Nring2": "N$_2$-ring"}.get(row.substituent, row.substituent)
     lk = "long-" if "long" in row["name"] else ""
-    known = {"pcu__Zn-N16__short-H": " (MOF-5)", "pcu__Zn-N16__short-NH2": " (IRMOF-3)"}
-    return f"{lk}{sub}{known.get(row['name'], '')}"
+    return f"{lk}{sub}"       # as in the archived tables and figure: MOF-5 is "H", IRMOF-3 is "NH2" of Zn4O pcu
 
 
 def labels() -> pd.DataFrame:
@@ -115,8 +115,10 @@ def compute(window: float):
     pd.DataFrame(rows).to_csv(OUT / "band_edge_character.csv", index=False, float_format="%.4f",
                               lineterminator="\n")
     if xrows:
+        # six decimals: Table S19 shows two, and a value rounded to three decimals first can end one
+        # unit of the last digit away (0.04502 -> 0.045 -> 0.04)
         pd.DataFrame(xrows).to_csv(OUT / "xtb_vs_dft_band_edges.csv", index=False,
-                                   float_format="%.3f", lineterminator="\n")
+                                   float_format="%.6f", lineterminator="\n")
 
 
 def figure():

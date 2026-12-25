@@ -347,14 +347,25 @@ def historical() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def finished_and_converged(new: pd.DataFrame) -> pd.Series:
+    """A control run gives a solution only if the job finished and its self-consistent cycle converged."""
+    done = new.status == "finished" if "status" in new else pd.Series(False, index=new.index)
+    return done & new.scf_converged.fillna(False).astype(bool)
+
+
 def control_solution(h: pd.DataFrame, new: pd.DataFrame):
-    """The lowest converged solution at the geometry of the label. The archived solution is kept
-    (the label, or the lowest converged one where there is no label) unless a new one is lower by
-    more than DE_MIN, the rule of scripts/08_parse_dft.py."""
+    """The lowest converged solution at the geometry of the label (rule 2 of the plan). The archived
+    solution is kept unless a new one is lower by more than DE_MIN, the rule of scripts/08_parse_dft.py.
+
+    A framework without a label has a control solution only if a control of it finished and converged
+    (rule 7 of the plan). Without one, its archived solutions stay in branches.csv as archived
+    solutions: they were not accepted as a label in the study and no control was compared with them."""
     lab = h[h.label]
     old = h[h.scf_converged]
+    fresh = new[finished_and_converged(new)]
+    if not len(lab) and not len(fresh):
+        return None, None
     ref = lab.iloc[0] if len(lab) else (old.loc[old.energy_eV.idxmin()] if len(old) else None)
-    fresh = new[new.scf_converged.fillna(False).astype(bool)]
     best = ref
     if len(fresh):
         low = fresh.loc[fresh.energy_eV.idxmin()]
@@ -498,7 +509,7 @@ def analysis():
         branches.append(both)
         rows.append(dict(name=fw["name"], tier=fw["tier"], role=fw["role"],
                          branches_planned=int(n.branch.nunique()), runs_finished=int((n.get("status", pd.Series(dtype=str)) == "finished").sum()),
-                         runs_converged=int(n.scf_converged.fillna(False).astype(bool).sum()),
+                         runs_converged=int(finished_and_converged(n).sum()),
                          label_gap_eV=None if lab is None else lab.gap_eV, label_state=None if lab is None else lab.state,
                          control_run=None if best is None else best.run, control_gap_eV=None if best is None else best.gap_eV,
                          control_state=None if best is None else best.state,
@@ -515,7 +526,7 @@ def analysis():
     summary.to_csv(OUT / "summary.csv", index=False, lineterminator="\n", encoding="utf-8")
 
     # replicates: the same branch on two clusters. Where both reach the same state, the energy difference is the offset between clusters.
-    conv = new_all[new_all.scf_converged.fillna(False).astype(bool)]
+    conv = new_all[finished_and_converged(new_all)]
     reps = []
     for (name, branch), g in conv.groupby(["name", "branch"], sort=False):
         if g.cluster.nunique() < 2:
@@ -555,13 +566,15 @@ def analysis():
     cu, pc = "cds__Cu-N409__long-Nring1", "cds__Cu-N409__short-H"
     # positive control: the new seeds must give back the antiferromagnetic label of Cu2 BDC
     lab_pc = hist[(hist.name == pc) & hist.label].iloc[0]
-    new_pc = new_all[(new_all.name == pc) & new_all.scf_converged.fillna(False).astype(bool)]
+    new_pc = new_all[(new_all.name == pc) & finished_and_converged(new_all)]
     ok_pc = [bool(r.state == "AFM" and abs(r.gap_eV - lab_pc.gap_eV) <= 0.02 and abs(r.energy_eV - lab_pc.energy_eV) <= 0.005)
              for r in new_pc.itertuples()]
     positive = dict(label_gap_eV=float(lab_pc.gap_eV), runs_converged=int(len(new_pc)), runs_reproducing_the_label=int(sum(ok_pc)),
                     passed={c: bool(any(o for o, k in zip(ok_pc, new_pc.cluster) if k == c)) for c in sorted(new_pc.cluster.unique())},
                     energy_minus_label_eV={r.run: round(float(r.energy_eV - lab_pc.energy_eV), 4) for r in new_pc.itertuples()})
-    if cu in ctrl.index and pd.notna(ctrl.control_gap_eV[cu]) and ctrl.control_is_label[cu]:
+    # rule 7 of the plan: the third row exists only if a control of Cu2 N-ring-BPDC finished and converged
+    cu_has_control = bool(cu in ctrl.index and ctrl.runs_converged[cu] > 0 and pd.notna(ctrl.control_gap_eV[cu]) and ctrl.control_is_label[cu])
+    if cu_has_control:
         gp_with_cu[cu] = ctrl.control_gap_eV[cu]
     bfile = B_TABLE
     g_arch = pool.gap_eV.where(pool.label)
@@ -582,7 +595,7 @@ def analysis():
             n=int(len(lab18)), archived=dict(below_0p5=int((lab18 < 0.5).sum()), below_1=int((lab18 < 1).sum())),
             with_control_solutions=dict(below_0p5=int((g18 < 0.5).sum()), below_1=int((g18 < 1).sum()))),
         pool_of_iteration_2=dict(archived=pool_counts(g_arch), with_control_solutions=pool_counts(gp),
-                                 with_control_solutions_and_Cu2_N_ring_BPDC_labelled=pool_counts(gp_with_cu),
+                                 with_control_solutions_and_Cu2_N_ring_BPDC_labelled=pool_counts(gp_with_cu) if cu_has_control else None,
                                  archived_and_second_period_of_Fe2_NH2_BDC=None if arch_with_fe is None else pool_counts(arch_with_fe),
                                  all_controls_and_second_period_of_Fe2_NH2_BDC=None if gp_with_fe is None else pool_counts(gp_with_fe)),
         frameworks_changed=sorted(gap_c), positive_control=positive, replicates=replicates,

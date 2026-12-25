@@ -503,3 +503,22 @@ the positive control, 3 of 4. A label can therefore be a higher solution, and th
 labels were the ones where this was visible. The labels in uniform states were not repeated,
 except the positive control. No control found a solution below a uniform label, and the three
 control solutions fall in the ranges of the uniform labels of their families.
+
+## Correction of the analysis script (written on 2026-12-24, after the results)
+
+Found in an internal review of the repository at commit `652f89f`. No run, no control solution,
+no count and no table of the Supporting Information changes.
+
+- Cu2 N-ring-BPDC has no label, and tier 3 was not run, so no control of it exists. The analysis
+  nevertheless marked its archived broken symmetry solution (0.6232 eV, a mixed state that the
+  study did not accept as a label) as its "control solution" in `summary.csv` and `branches.csv`,
+  and filled the third row of rule 7 in `counts.json` with it. Rule 7 gives that row only "if the
+  controls give a converged solution". The numbers of that row were equal to those of the second
+  row, because 0.6232 eV is above 0.5 eV, and it was not used in any table or text.
+- `scripts/32_magnetic_controls.py` now gives a framework without a label a control solution only
+  if a control of it finished and converged. The archived solution stays listed in `branches.csv`
+  as an archived solution. In `summary.csv` the framework has `runs_finished` 0 and no control
+  solution, and the third row of `counts.json` is empty. For a framework with a label, a control
+  must have finished and converged to replace it, as before; all 25 converged controls had
+  finished, so nothing else changes. Fe2 BDC, the other framework of tier 3, keeps its label as
+  its lowest known solution, with `runs_finished` 0: it was not tested.

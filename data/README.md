@@ -30,12 +30,42 @@ Key columns: `node_family`, `node_id`, `metal`, `metal_ox_state`, `open_shell`,
 | `selected_batch.csv` | candidates sent to DFT in iteration k |
 | `selection_rules.json` | the settings the batch was selected with: batch size, caps per net, metal and substituent, forced candidates, eligibility rules, and the number of labels per net at that time. For iteration 0 the file was written afterwards (see its note) |
 | `model_info.json` | training-set size, seeds, hyperparameters, package versions |
+| `training_labels.csv` (iterations 1 to 3) | the labels each model was trained with (6, 11 and 18), always the archived ones |
 
 ## `dft/`
 `dft_results.csv`: one row per DFT run with PBE gap (eV), VBM/CBM, convergence flags
 (`relax_converged_ionic`, `relax_converged_electronic`, `static_converged_electronic`),
 final-structure QC, magnetisation summary (`mag_*`), `label_ok` and `label_reasons`.
 Only rows with `label_ok == True` are used to retrain the surrogate.
+
+| file | content | role |
+|---|---|---|
+| `dft_results.csv` | the 27 frameworks of the three iterations: 18 labels. The runs from other initial moments are rows of their own (`__afm`, `__afm2`, `__afmbs`; `label_ok` False); when one of them is the lowest solution, its gap is the gap in the row of the framework, and `spin_solution` names it | labels of the study |
+| `spin_solutions.csv` | every converged or unconverged static solution of the frameworks that had more than one initial magnetic configuration, by `name` and `start` | which solution gave each label |
+| `compute_log.csv` | SLURM accounting of the three iterations (24,604 core-hours) | cost |
+| `pool_completion_results.csv`, `pool_completion_spin_solutions.csv` | the 18 frameworks of the iteration-2 pool that were not selected, computed in December 2026 (`docs/POOL_COMPLETION_PLAN.md`): 18 labels | labels of the prospective comparison; not used to select any batch |
+| `pool_completion_compute_log.csv` | SLURM accounting of the completion (13,400 core-hours) | cost |
+| `magnetic_controls.csv` | static runs at fixed geometry from other initial moments: 19 branches planned for seven frameworks, one row per branch and cluster; the 13 branches of five frameworks were run, on each of two clusters (`status`; `docs/MAGNETIC_CONTROLS_PLAN.md`) | **sensitivity analysis; changes no label** |
+| `magnetic_controls_compute_log.csv` | SLURM accounting of the 26 control jobs (1,910 core-hours) | cost |
+
+The archived labels stay the labels: no file of `al/`, no model and no table of the labels reads
+`magnetic_controls.csv`. The control solutions enter only `results/magnetic_controls/` and
+Tables S31 to S33, where they are given next to the archived values. The same framework never
+appears in both label files (18 + 18 labels, no name in common).
+
+`static_fmax` in `dft_results.csv` and `pool_completion_results.csv` is the largest force at the
+end of the static run in `static/`, the ferromagnetic start. It is a check of the relaxation and
+does not follow the spin solution that gave the label: for a label taken from the broken
+symmetry run (`spin_solution` = `afmbs-start`) the force at the labelled solution is in the
+OUTCAR of `static_bs/` in the raw outputs (`run_folder` in `scripts/31_review_checks.py` gives
+the folder of each solution). `results/checks/spin_state_moments.csv` gives that force for every
+static run of the open-shell frameworks (`fmax_eV_A`); for the runs from the ferromagnetic start
+it equals `static_fmax`.
+
+## `al/pool_completion/`
+`predictions_before_dft.csv`: the predictions recorded on 2026-12-16, before the completion of
+the pool, for its 18 frameworks: model of iteration 2 (`mu_iter2`), QMOF median gap of the metal,
+GFN1-xTB at the pre-relaxed geometry, and the chemistry rule.
 
 ## `xtb/`
 | file | content |

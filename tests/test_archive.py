@@ -208,8 +208,8 @@ def test_magnetic_controls_are_prepared_as_planned():
 def test_control_solution_is_the_lowest_converged_run_of_any_cluster():
     mc = _script("32_magnetic_controls")
     old = pd.DataFrame([dict(run="archive fm-start", label=True, scf_converged=True, energy_eV=-10.0, gap_eV=0.3)])
-    new = pd.DataFrame([dict(run="a (Grace)", scf_converged=True, energy_eV=-10.0005, gap_eV=0.8),
-                        dict(run="a (FASTER)", scf_converged=False, energy_eV=-12.0, gap_eV=0.1)])
+    new = pd.DataFrame([dict(run="a (Grace)", status="finished", scf_converged=True, energy_eV=-10.0005, gap_eV=0.8),
+                        dict(run="a (FASTER)", status="finished", scf_converged=False, energy_eV=-12.0, gap_eV=0.1)])
     # 0.0005 eV lower is inside the rule of 0.001 eV, and a run that did not converge is not a solution
     assert mc.control_solution(old, new)[0].run == "archive fm-start"
     new.loc[0, "energy_eV"] = -10.2
@@ -284,3 +284,168 @@ def test_magnetic_controls_replicates_on_two_clusters():
     log = pd.read_csv(ROOT / "data/dft/magnetic_controls_compute_log.csv")
     assert len(log) == 26 and (log.state == "COMPLETED").all() and log.core_h.sum() < 3000
     assert log.submit.min() > "2026-12-23 16:20:37"                         # every job after the plan was public
+
+
+def test_a_control_solution_needs_a_control_that_finished_and_converged():
+    mc = _script("32_magnetic_controls")
+    label = pd.DataFrame([dict(run="archive fm-start", label=True, scf_converged=True, energy_eV=-10.0, gap_eV=0.3)])
+    lower = dict(run="a (Grace)", scf_converged=True, energy_eV=-10.2, gap_eV=0.8)
+    # a lower run that is not finished is not a solution: the label stays
+    assert mc.control_solution(label, pd.DataFrame([dict(lower, status="running")]))[0].run == "archive fm-start"
+    assert mc.control_solution(label, pd.DataFrame([dict(lower, status="finished")]))[0].run == "a (Grace)"
+    # a framework without a label: its archived solution is not a control solution; a finished control gives one
+    archived = pd.DataFrame([dict(run="archive afmbs-start", label=False, scf_converged=True, energy_eV=-10.0, gap_eV=0.6)])
+    not_run = pd.DataFrame([dict(run="nm (Grace)", status="not run", scf_converged=None, energy_eV=None, gap_eV=None)])
+    assert mc.control_solution(archived, not_run) == (None, None)
+    assert mc.control_solution(archived, pd.DataFrame([dict(lower, status="finished")]))[0].run == "a (Grace)"
+
+    # the archive: Cu2 N-ring-BPDC (no label, tier 3 not run) has no control solution
+    cu = "cds__Cu-N409__long-Nring1"
+    summary = pd.read_csv(ROOT / "results/magnetic_controls/summary.csv").set_index("name")
+    assert summary.runs_finished[cu] == 0 and not summary.control_is_label[cu] and not summary.changed[cu]
+    assert pd.isna(summary.control_run[cu]) and pd.isna(summary.control_gap_eV[cu]) and pd.isna(summary.label_gap_eV[cu])
+    branches = pd.read_csv(ROOT / "results/magnetic_controls/branches.csv")
+    old = branches[(branches.name == cu) & (branches.branch == "archive afmbs-start")].iloc[0]
+    assert abs(old.gap_eV - 0.6232) < 1e-4 and not old.control_solution and not old.label          # still listed, as an archived solution
+    assert not branches[branches.name == cu].control_solution.any()
+    counts = json.loads((ROOT / "results/magnetic_controls/counts.json").read_text(encoding="utf-8"))
+    assert counts["pool_of_iteration_2"]["with_control_solutions_and_Cu2_N_ring_BPDC_labelled"] is None
+    # every control solution that is a new run finished and converged; only frameworks with such a run change
+    chosen = branches[branches.control_solution & branches.new]
+    assert len(chosen) == 3 and (chosen.status == "finished").all() and chosen.scf_converged.astype(bool).all()
+    assert not summary.changed[summary.runs_converged == 0].any()
+    runs = pd.read_csv(ROOT / "data/dft/magnetic_controls.csv")
+    done = runs[runs.status == "finished"]
+    assert dict(runs.groupby("cluster").size()) == {"FASTER": 19, "Grace": 19} and dict(done.groupby("cluster").size()) == {"FASTER": 13, "Grace": 13}
+    assert int(done.scf_converged.astype(bool).sum()) == 25
+    # the labels of the study are the archived ones, in the label files and in the training sets
+    first = pd.read_csv(ROOT / "data/dft/dft_results.csv")
+    first = first[first.label_ok.astype(bool) & ~first.name.str.contains("__afm")].set_index("name")
+    later = pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")
+    later = later[later.label_ok.astype(bool) & ~later.name.str.contains("__afm")].set_index("name")
+    assert len(first) == 18 and len(later) == 18 and not set(first.index) & set(later.index)
+    gaps = pd.concat([first.gap_eV, later.gap_eV])
+    archived_gap = {"cds__Cu-N409__short-F4": 0.339, "cds__Cu-N409__long-Nring2": 0.462, "cds__Co-N317__long-Nring1": 0.026}
+    assert dict(summary.control_gap_eV[summary.changed]) == {"cds__Cu-N409__short-F4": 0.8855, "cds__Cu-N409__long-Nring2": 0.788,
+                                                             "cds__Co-N317__long-Nring1": 0.6957}
+    for name, gap in archived_gap.items():
+        assert abs(gaps[name] - gap) < 5e-4 and abs(summary.label_gap_eV[name] - gap) < 5e-4
+    trained = pd.read_csv(ROOT / "data/al/iter3/training_labels.csv").set_index("name")
+    assert abs(trained.gap_eV["cds__Cu-N409__short-F4"] - 0.339) < 5e-4
+    # sensitivity, kept apart: 15 and 12 of the 28 open-shell labels below 0.5 eV; 10 and 8 of the pool of 26
+    open_shell = gaps[pd.concat([first.metal, later.metal]) != "Zn"]
+    control = open_shell.copy()
+    control.update(summary.control_gap_eV[summary.changed])
+    assert len(open_shell) == 28 and (open_shell < 1).all() and (control < 1).all()
+    assert (int((open_shell < 0.5).sum()), int((control < 0.5).sum())) == (15, 12)
+    pool = counts["pool_of_iteration_2"]
+    assert (pool["archived"]["hits_in_pool"], pool["archived"]["hits_in_selected_batch"]) == (10, 3)
+    assert (pool["with_control_solutions"]["hits_in_pool"], pool["with_control_solutions"]["hits_in_selected_batch"]) == (8, 3)
+    primary = json.loads((ROOT / "results/pool_completion/pool_summary.json").read_text(encoding="utf-8"))["complete_pool"]["gap_lt_0p5"]
+    assert (primary["hits_in_pool"], primary["hits_in_selected_batch"], round(primary["prob_random_batch_at_least_as_good"], 2)) == (10, 3, 0.69)
+    # no script other than the two of the controls reads their results: models, batches, tables of the labels and the
+    # prospective comparison are built from the archived labels only
+    readers = sorted(f.name for f in list((ROOT / "scripts").glob("*.py")) + list((ROOT / "src/mofal").glob("*.py"))
+                     if "magnetic_controls" in f.read_text(encoding="utf-8"))
+    assert readers == ["32_magnetic_controls.py", "33_magnetic_controls_checks.py"]
+
+
+def test_table_s29_is_rounded_once():
+    rc = _script("31_review_checks")
+    archived = pd.read_csv(ROOT / "results/revision/baseline_by_metal.csv")
+    table = pd.read_csv(ROOT / "results/tables/table_S29_baseline_by_metal.csv", dtype=str)
+    med = pd.read_csv(ROOT / "results/revision/qmof_metal_medians.csv").set_index("primary_metal").QMOF_median_gap_eV
+    first = pd.read_csv(ROOT / "data/dft/dft_results.csv")
+    first = first[first.label_ok.astype(bool) & ~first.name.str.contains("__afm")].copy()
+    first["mu"] = [pd.read_csv(ROOT / f"data/al/iter{int(k)}/predictions.csv").set_index("name").mu[n] for n, k in zip(first.name, first.iteration)]
+    first["median"] = first.metal.map(med)
+    rec = pd.read_csv(ROOT / "data/al/pool_completion/predictions_before_dft.csv").set_index("name")
+    later = pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")
+    later = later[later.label_ok.astype(bool) & ~later.name.str.contains("__afm")].copy()
+    later["mu"], later["median"] = later.name.map(rec.mu_iter2), later.name.map(rec.qmof_metal_median)
+    sets = {"18 labels of the three iterations": first, "18 labels of the completed pool": later}
+    assert len(table) == 12 and list(table.Labels) == list(archived.set) and list(table.Metal) == list(archived.metal)
+    for row in table.itertuples():
+        g = sets[row.Labels]
+        x = g if row.Metal == "all" else g[g.metal != "Zn"] if row.Metal == "Fe, Co, Cu" else g[g.metal == row.Metal]
+        assert int(row.n) == len(x)
+        for column, value in (("MAE model (eV)", (x.mu - x.gap_eV).abs().mean()), ("Bias model (eV)", (x.mu - x.gap_eV).mean()),
+                              ("MAE QMOF median of the metal (eV)", (x["median"] - x.gap_eV).abs().mean()),
+                              ("Bias median (eV)", (x["median"] - x.gap_eV).mean())):
+            assert table.at[row.Index, column] == (f"{value:+.2f}" if "Bias" in column else f"{value:.2f}"), (row.Labels, row.Metal, column)
+    # the cell that two roundings had moved: -0.0949 eV is -0.09, not -0.10 (through -0.095)
+    co = (table.Labels == "18 labels of the completed pool") & (table.Metal == "Co")
+    x = later[later.metal == "Co"]
+    assert len(x) == 7 and abs((x["median"] - x.gap_eV).mean() + 0.0949) < 1e-6 and table[co]["Bias median (eV)"].iloc[0] == "-0.09"
+    assert "base_full" in (ROOT / "scripts/31_review_checks.py").read_text(encoding="utf-8") and callable(rc.baseline_by_metal)
+
+
+def test_documented_xtb_comparisons_and_core_hours():
+    from scipy.stats import spearmanr
+    xtb = pd.read_csv(ROOT / "results/xtb_candidates/xtb_candidates.csv")
+    labels = pd.read_csv(ROOT / "data/dft/dft_results.csv")
+    labels = labels[labels.label_ok.astype(bool) & ~labels.name.str.contains("__afm")].set_index("name")
+    # 1. GFN1-xTB at the DFT geometry against the PBE-D3 labels of the 13 open-shell frameworks
+    at_dft = xtb[(xtb.geometry == "dft") & (xtb.status == "ok")].set_index("name").gap_eV
+    o = labels[labels.metal != "Zn"]
+    assert len(o) == 13 and at_dft.reindex(o.index).notna().all()
+    assert abs((at_dft[o.index] - o.gap_eV).abs().mean() - 0.515069) < 1e-6
+    assert abs(spearmanr(at_dft[o.index], o.gap_eV)[0] + 0.445055) < 1e-6
+    # 2. GFN1-xTB at the pre-relaxed geometry against the initial model: two predictors, 56 of 131 frameworks
+    first = pd.read_csv(ROOT / "data/al/iter0/predictions.csv").set_index("name")
+    pre = xtb[(xtb.geometry == "chgnet") & (xtb.status == "ok") & xtb.gap_eV.notna()].set_index("name").join(first[["mu", "open_shell"]])
+    assert len(first) == 131 and len(pre) == 56 and pre.mu.notna().all()
+    closed, opened = pre[~pre.open_shell.astype(bool)], pre[pre.open_shell.astype(bool)]
+    assert (len(closed), len(opened)) == (33, 23)
+    assert abs(spearmanr(closed.gap_eV, closed.mu)[0] - 0.589906) < 1e-6 and abs(spearmanr(opened.gap_eV, opened.mu)[0] - 0.163043) < 1e-6
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert "Against the PBE-D3(BJ) labels, at the DFT geometry" in readme and "−0.45 (n = 13" in readme
+    assert "Against the prediction μ of the initial model" in readme and "agreement between two predictors, not an accuracy" in readme
+    assert "56 frameworks of the catalogue of 131" in readme
+    # 3. core-hours: the three stages are added once; the OUTCAR timing of the controls is not a further cost
+    stages = [pd.read_csv(ROOT / f"data/dft/{f}").core_h.sum() for f in ("compute_log.csv", "pool_completion_compute_log.csv", "magnetic_controls_compute_log.csv")]
+    assert [round(float(s), 1) for s in stages] == [24604.0, 13400.1, 1909.8] and round(sum(stages)) == 39914
+    counts = json.loads((ROOT / "results/magnetic_controls/counts.json").read_text(encoding="utf-8"))
+    assert counts["core_hours"]["used"] == 1905.7
+    assert "about 39,914" in readme and "not a cost to add" in readme
+    # the title of the manuscript, as in the submitted file
+    assert "Active-learning-guided screening of three-dimensional metal-organic frameworks: Prospective validation and limits of band-gap prediction" in readme
+
+
+def test_forces_are_recorded_at_the_solution_that_gave_the_label():
+    runs = pd.read_csv(ROOT / "results/checks/spin_state_moments.csv")
+    assert len(runs) == 54 and runs.fmax_eV_A.notna().all()
+    files = pd.concat([pd.read_csv(ROOT / "data/dft/dft_results.csv"), pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")])
+    files = files[~files.name.str.contains("__afm")].set_index("name")
+    fm = runs[runs.start == "fm-start"]
+    # static_fmax of the label files is the force at the ferromagnetic start, whatever solution gave the label
+    assert len(fm) == 29 and ((fm.fmax_eV_A.values - files.static_fmax[fm.name].values).__abs__() < 2e-3).all()
+    other = runs[runs.label & (runs.start != "fm-start")].set_index("name")
+    assert len(other) == 13 and other.fmax_eV_A.idxmax() == "cds__Co-N317__short-F4" and abs(other.fmax_eV_A.max() - 0.660) < 1e-9
+    assert abs(files.static_fmax["cds__Co-N317__short-F4"] - 0.593) < 1e-9          # the other number, at the other solution
+    numbers = json.loads((ROOT / "results/checks/review_numbers.json").read_text(encoding="utf-8"))
+    assert numbers["largest_force_at_such_a_label_eV_A"] == 0.66 and numbers["labels_from_another_start_than_the_ferromagnetic_one"] == 13
+
+
+def test_table_s19_is_rounded_once_and_the_xtb_version_is_recorded():
+    xbe = pd.read_csv(ROOT / "results/band_edges/xtb_vs_dft_band_edges.csv")
+    text = pd.read_csv(ROOT / "results/band_edges/xtb_vs_dft_band_edges.csv", dtype=str)
+    assert all(len(v.split(".")[1]) == 6 for v in text.VB_xtb_Ocarb)                  # enough decimals to round once
+    be = pd.read_csv(ROOT / "results/band_edges/band_edge_character.csv").set_index("name")
+    table = pd.read_csv(ROOT / "results/tables/table_S19_xtb_edges.csv", dtype=str)
+    assert list(xbe.label) == ["NH$_2$", "long-N$_2$-ring", "long-N-ring", "N-ring", "H"] and len(table) == 5
+    columns = {"Gap xTB": "gap_xtb", "VB linker xTB": "VB_xtb_linker", "VB O_{carb} xTB": "VB_xtb_Ocarb", "VB μ_{4}-O xTB": "VB_xtb_oxo",
+               "CB linker xTB": "CB_xtb_linker", "CB O_{carb} xTB": "CB_xtb_Ocarb"}
+    for i, r in xbe.iterrows():
+        for shown, column in columns.items():
+            assert table.at[i, shown] == f"{r[column]:.2f}", (r["name"], column)
+        for shown, column in (("VB linker DFT", "VB_linker"), ("VB O_{carb} DFT", "VB_Ocarb"), ("CB linker DFT", "CB_linker")):
+            assert table.at[i, shown] == f"{be.at[r['name'], column]:.2f}"            # the same numbers as Table S15
+    cell = xbe.set_index("name").VB_xtb_Ocarb["pcu__Zn-N16__long-Nring2"]
+    assert 0.04500 < cell < 0.04505 and table.at[1, "VB O_{carb} xTB"] == "0.05"      # 0.045 in the old file, shown as 0.04
+    # the archived gaps of script 16 at the DFT geometry are the gaps of this file (one version of tblite made both)
+    cand = pd.read_csv(ROOT / "results/xtb_candidates/xtb_candidates.csv")
+    cand = cand[(cand.geometry == "dft") & (cand.status == "ok")].set_index("name").gap_eV
+    assert ((xbe.set_index("name").gap_xtb - cand[xbe.name]).abs() < 6e-5).all()
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "tblite==0.7.0" in req and "tblite==0.4" not in req

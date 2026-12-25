@@ -1,8 +1,14 @@
 # Active learning for low-band-gap 3D metal–organic frameworks
 
-Code and data for the manuscript *"Active learning guided screening of three-dimensional
-metal-organic frameworks: prospective DFT validation and the limits of band gap prediction"*
+Code and data for the manuscript *"Active-learning-guided screening of three-dimensional
+metal-organic frameworks: Prospective validation and limits of band-gap prediction"*
 (C. H. Guerrero Navarro, M. Ghotbi, P. B. Balbuena; Texas A&M University).
+
+The labels of the study are the archived ones: `data/dft/dft_results.csv` (18 labels of the three
+iterations) and `data/dft/pool_completion_results.csv` (18 labels of the completed pool). Every
+model, batch, table and figure is built from them. The magnetic controls of December 2026
+(`data/dft/magnetic_controls.csv`, `results/magnetic_controls/`) are a sensitivity analysis and
+are kept apart: they change no label, and their counts are always given next to the archived ones.
 
 Every table and figure of the manuscript and of its Supporting Information is listed in
 [docs/RESULTS_MAP.md](docs/RESULTS_MAP.md) with the script that makes it and the file it is
@@ -56,8 +62,10 @@ conda activate mofal
 ```
 
 Tested with Python 3.13. Key packages: PORMAKE 0.2.3, ASE, pymatgen, scikit-learn,
-pyzeo (Zeo++ bindings), xgboost, lightgbm, shap; tblite for the xTB scripts and chgnet for
-the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.txt`).
+pyzeo (Zeo++ bindings), xgboost, lightgbm, shap; tblite 0.7.0 for the xTB scripts (the version
+that reproduces the archived xTB values; other versions change the gaps by up to 0.03 eV, see
+`requirements.txt`) and chgnet for the pre-relaxation (separate, see `requirements.txt` and
+`requirements-prerelax.txt`).
 
 ## Reproducing the results
 
@@ -186,8 +194,16 @@ are rebuilt deterministically by the scripts in a few minutes.
   (`results/magnetic_controls/replicates.csv`; Tables S31 to S33 of the Supporting Information
   are `results/tables/table_S31_control_solutions.csv`, `table_S32_control_runs.csv` and
   `table_S33_control_counts.csv`); where the solution is the same the energies agree
-  within 0.0006 eV. The control solution of each framework is the lowest converged solution of
-  all runs. Tier 3 (Cu₂ N-ring-BPDC, Fe₂ BDC) and the second walltime period were not run.
+  within 0.0006 eV. The control solution of a framework is its label unless a control that
+  finished and converged lies lower by more than 0.001 eV. Tier 3 (Cu₂ N-ring-BPDC, Fe₂ BDC) and
+  the second walltime period were not run, so four of the five mixed labels were tested; Fe₂ BDC
+  was not, and its label stays for want of a control (`summary.csv`: `runs_finished` 0).
+  Cu₂ N-ring-BPDC (`cds__Cu-N409__long-Nring1`) has no label and had no control: its archived
+  broken symmetry solution (0.62 eV) is listed in `results/magnetic_controls/branches.csv` as an
+  archived solution and is not a control solution (`summary.csv`: `runs_finished` 0, no
+  `control_run`), and the row of `counts.json` that would count it as labelled is empty. Over the
+  28 open-shell labels, 15 are below 0.5 eV with the archived labels and 12 with the control
+  solutions; all 28 are below 1 eV either way.
 - **0.23 eV** for the open-shell frameworks is a mean absolute error over 13 labels (mean
   predicted gap 0.499 eV, mean calculated gap 0.405 eV, largest single error 0.57 eV;
   `results/checks/error_summary.csv`). The QMOF median gap of the metal gives 0.30 eV on the same
@@ -196,6 +212,22 @@ are rebuilt deterministically by the scripts in a few minutes.
   (`results/revision/baseline_by_metal.csv`).
 - **The GFN1-xTB benchmark on QMOF** uses 2,000 structures stratified by PBE gap, in which low
   gaps are over-represented (see `data/README.md`). Its statistics describe that sample.
+- **GFN1-xTB on the generated frameworks: what each number is compared with**
+  (`results/xtb_candidates/`, `scripts/16_xtb_candidates.py --summarize`).
+  - Against the PBE-D3(BJ) labels, at the DFT geometry: MAE 0.14 eV for the five Zn₄O labels; MAE
+    0.52 eV and a Spearman correlation of −0.45 (n = 13, p = 0.13) for the 13 open-shell labels
+    of the three iterations (`xtb_candidates_summary.csv`, `xtb_vs_dft_vs_surrogate.csv`,
+    `results/revision/paired_model_xtb_labels.csv`).
+  - Against the prediction μ of the initial model, at the pre-relaxed (CHGNet) geometry: Spearman
+    0.59 for 33 closed-shell and 0.16 for 23 open-shell frameworks
+    (`catalogue_xtb_vs_surrogate.csv`). These two numbers measure the agreement between two
+    predictors, not an accuracy: no DFT gap enters them. They cover the 56 frameworks of the
+    catalogue of 131 that have an xTB gap at a pre-relaxed geometry, not the whole catalogue.
+- **Computing time.** Three iterations 24,604 core-hours (`data/dft/compute_log.csv`), completion
+  of the pool 13,400 (`data/dft/pool_completion_compute_log.csv`), magnetic controls 1,910
+  (`data/dft/magnetic_controls_compute_log.csv`, SLURM accounting of the 26 jobs): about 39,914
+  in all. The 1,905.7 core-hours in `results/magnetic_controls/counts.json` are the same control
+  runs timed from their OUTCAR files, a second estimate of the same stage and not a cost to add.
 
 ## Batch selection
 
@@ -233,17 +265,25 @@ because of their size (9.8 GB, 600 MB compressed), on Zenodo:
 https://doi.org/10.5281/zenodo.25217915. It holds one archive per iteration (`iter0`, `iter1`,
 `iter2`, with the same structure as `runs/`) and one for the completion of the iteration-2 pool
 (`docs/POOL_COMPLETION_PLAN.md`); its README gives the commands that unpack them. With the
-archives unpacked in a folder `raw/`:
+archives unpacked in a folder `raw/` (`raw/iter0`, `raw/iter1`, `raw/iter2`, `raw/pool_completion`):
 
 ```bash
-python scripts/23_verify_archive.py --raw raw      # parses every run again and compares with data/dft/
+# parses every run again in a temporary folder and compares with data/dft/: the three iterations
+# (dft_results.csv by name, spin_solutions.csv by name and initial moments) and the completed pool
+# (pool_completion_results.csv and pool_completion_spin_solutions.csv, in the same way)
+python scripts/23_verify_archive.py --raw raw
+python scripts/30_gap_occupation_check.py --raw raw   # gaps of the 36 labels with two occupation thresholds
+python scripts/31_review_checks.py --raw raw          # spin state of every static run, band edges of the pool
+git status --short                                    # nothing changes: the archived tables are reproduced
 cp -rn raw/iter0/. runs/iter0/ && cp -rn raw/iter1/. runs/iter1/ && cp -rn raw/iter2/. runs/iter2/
-# completion of the iteration-2 pool: parse again and compare with the archived table
-python scripts/08_parse_dft.py --runs raw/pool_completion --iteration 3 --out /tmp/pool_check.csv
-diff <(sort /tmp/pool_check.csv) <(sort data/dft/pool_completion_results.csv) && echo identical
 python scripts/17_band_edge_character.py           # band-edge character from the projections
 python scripts/19_dos_figures.py                   # DOS figures
 ```
+
+Scripts 17 and 19 write figures, whose files differ from one computer to another in fonts and
+metadata; do the comparison with `git status` before them, and run the block in a copy of the
+repository if the working copy must stay clean. With tblite 0.7.0, script 17 reproduces
+`results/band_edges/band_edge_character.csv` and `xtb_vs_dft_band_edges.csv` exactly.
 
 The EIGENVAL file of a broken-symmetry static run (`static_bs/`) was not collected from the
 cluster; the eigenvalues of those runs are in their `vasprun.xml`.
