@@ -1,0 +1,10 @@
+Estimate,n,"MAE, all (eV)","MAE, Fe, Co, Cu (eV)","MAE, Zn4O (eV)","Bias, all (eV)",Closer than the final model
+"Model, QMOF only (0 labels of this work)",18,0.39,0.30,0.81,-0.00,6 of 18
+Model after iteration 0 (6 labels),18,0.37,0.28,0.79,+0.00,13 of 18
+Model after iteration 1 (11 labels),18,0.37,0.29,0.78,-0.01,8 of 18
+Final model (18 labels),18,0.37,0.29,0.77,-0.00,–
+QMOF median of the metal,18,0.38,0.30,0.78,-0.01,10 of 18
+"Model for Fe, Co, Cu; GFN1-xTB for Zn4O",18,0.26,0.29,0.12,+0.12,11 of 18
+Mean of the earlier labels of the metal,18,0.20,0.21,0.12,-0.12,12 of 18
+Median of the earlier labels of the node,18,0.13,0.15,0.08,-0.02,14 of 18
+Mean of the earlier labels of the node,18,0.15,0.15,0.12,-0.04,13 of 18

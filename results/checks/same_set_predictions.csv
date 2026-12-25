@@ -1,0 +1,10 @@
+estimate,description,n,MAE_all_eV,MAE_Fe_Co_Cu_eV,MAE_Zn4O_eV,bias_all_eV,closer_than_final_model
+mu_iter0,"Model, QMOF only (0 labels of this work)",18,0.385833,0.301243,0.808781,-0.004834,6
+mu_iter1,Model after iteration 0 (6 labels),18,0.36558,0.280885,0.789051,0.001162,13
+mu_iter2,Model after iteration 1 (11 labels),18,0.370095,0.287261,0.784264,-0.005257,8
+mu_iter3,Final model (18 labels),18,0.368801,0.289455,0.765534,-0.000498,0
+qmof_metal_median,QMOF median of the metal,18,0.377406,0.297447,0.7772,-0.011183,10
+chemistry_rule,"Model for Fe, Co, Cu; GFN1-xTB for Zn4O",18,0.259472,0.287267,0.1205,0.124006,11
+mean_earlier_labels_of_metal,Mean of the earlier labels of the metal,18,0.198081,0.212865,0.12416,-0.12323,12
+median_earlier_labels_of_node,Median of the earlier labels of the node,18,0.134767,0.14572,0.08,-0.019744,14
+mean_earlier_labels_of_node,Mean of the earlier labels of the node,18,0.146754,0.151273,0.12416,-0.040988,13

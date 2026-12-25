@@ -327,7 +327,15 @@ for r in hse_metal[hse_metal.primary_metal.isin(["Mn", "Fe", "Co", "Ni", "Cu", "
 T["hse"] = dict(header=["QMOF subset (primary metal)", "n", "Median PBE (eV)", "Median HSE06 (eV)", "Median HSE06 − PBE (eV)", "n with PBE < 1 eV", "of which HSE06 < 1 eV (%)", "of which HSE06 < 2 eV (%)"],
                 rows=rows, widths=[1.8, 0.6, 0.8, 0.8, 0.9, 0.8, 0.9, 0.9])
 # S: known MOFs
-rows = [[r.mof, formula(r.expected_formula), "yes" if r.composition_matches else "no", "yes" if r.qc_passed else "no", f"{r.density_built:.2f}", f"{r.density_qmof:.2f}", f"{r.gap_PBE_qmof:.2f}", str(int(r.n_qmof))] for r in known.itertuples()]
+# QMOF values of the entries that are the same framework (same linker, not interpenetrated); the entries
+# are listed one by one in results/validation_known_mofs_entries.csv
+def span(a, b):
+    return f"{a:.2f}" if f"{a:.2f}" == f"{b:.2f}" else f"{a:.2f} to {b:.2f}"
+
+
+rows = [[r.mof, formula(r.expected_formula), "yes" if r.composition_matches else "no", "yes" if r.qc_passed else "no", f"{r.density_built:.2f}",
+         span(r.density_qmof_same_min, r.density_qmof_same_max), span(r.gap_PBE_qmof_same_min, r.gap_PBE_qmof_same_max),
+         f"{int(r.n_qmof_same)} of {int(r.n_qmof)}"] for r in known.itertuples()]
 T["known"] = dict(header=["Known MOF", "Formula (cell)", "Composition reproduced", "Passes QC", "Density built (g cm^{−3})", "Density QMOF", "QMOF PBE gap (eV)", "QMOF entries"],
                   rows=rows, widths=[1.3, 1.5, 0.9, 0.6, 0.9, 0.8, 0.9, 0.7])
 

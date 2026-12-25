@@ -1,0 +1,8 @@
+mof,name,qmof_id,qmof_name,source,synthesized,linker_of_mofid,catenation,density_qmof,gap_PBE_qmof,same_framework
+MOF-5 (IRMOF-1),pcu__Zn-N16__short-H,qmof-84773bf,core_HIFTOG02_freeONLY,CoRE,True,[O-]C(=O)c1ccc(cc1)C(=O)[O-],cat1,1.1593,3.4699,False
+MOF-5 (IRMOF-1),pcu__Zn-N16__short-H,qmof-a2d95c3,MIBQAR01_FSR,CSD,True,[O-]C(=O)c1ccc(cc1)C(=O)[O-],cat0,0.5786,3.5518,True
+MOF-5 (IRMOF-1),pcu__Zn-N16__short-H,qmof-a6bbcbb,core_MEJMOE_freeONLY,CoRE,True,[O-]C(=O)c1ccc(cc1)C(=O)[O-],cat0,0.5998,3.5376,True
+IRMOF-10,pcu__Zn-N16__long-H,qmof-835565b,MOF-5_cooh_2_68_1,Haranczyk_MOF5,False,[O-]C(=O)c1ccc(cc1)c1ccc(cc1)C(=O)[O-],cat0,0.3196,3.1267,True
+IRMOF-3,pcu__Zn-N16__short-NH2,qmof-1d8ceca,MOF-5_cooh_2_97_2,Haranczyk_MOF5,False,Nc1cc(cc(c1)C(=O)[O-])C(=O)[O-],cat0,0.8343,2.3536,False
+IRMOF-3,pcu__Zn-N16__short-NH2,qmof-67dc5d7,VURMOL_FSR,CSD,True,[O-]C(=O)c1ccc(c(c1)N)C(=O)[O-],cat0,0.6757,2.3706,True
+IRMOF-3,pcu__Zn-N16__short-NH2,qmof-c406647,MOF-5_cooh_2_42_1,Haranczyk_MOF5,False,[O-]C(=O)c1ccc(c(c1)N)C(=O)[O-],cat0,0.6142,2.3171,True

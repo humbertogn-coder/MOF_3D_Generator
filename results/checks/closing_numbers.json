@@ -1,0 +1,123 @@
+{
+ "MAE_eV": {
+  "mu_iter0": 0.3858,
+  "mu_iter1": 0.3656,
+  "mu_iter2": 0.3701,
+  "mu_iter3": 0.3688,
+  "qmof_metal_median": 0.3774,
+  "chemistry_rule": 0.2595,
+  "mean_earlier_labels_of_metal": 0.1981,
+  "median_earlier_labels_of_node": 0.1348,
+  "mean_earlier_labels_of_node": 0.1468
+ },
+ "MAE_Fe_Co_Cu_eV": {
+  "mu_iter0": 0.3012,
+  "mu_iter1": 0.2809,
+  "mu_iter2": 0.2873,
+  "mu_iter3": 0.2895,
+  "qmof_metal_median": 0.2974,
+  "chemistry_rule": 0.2873,
+  "mean_earlier_labels_of_metal": 0.2129,
+  "median_earlier_labels_of_node": 0.1457,
+  "mean_earlier_labels_of_node": 0.1513
+ },
+ "MAE_Zn4O_eV": {
+  "mu_iter0": 0.8088,
+  "mu_iter1": 0.7891,
+  "mu_iter2": 0.7843,
+  "mu_iter3": 0.7655,
+  "qmof_metal_median": 0.7772,
+  "chemistry_rule": 0.1205,
+  "mean_earlier_labels_of_metal": 0.1242,
+  "median_earlier_labels_of_node": 0.08,
+  "mean_earlier_labels_of_node": 0.1242
+ },
+ "node_mean_closer_than_final_model": "13 of 18",
+ "with_control_solutions": {
+  "later_labels_replaced": 2,
+  "earlier_labels_replaced": 1,
+  "MAE_node_mean_later_replaced_eV": 0.1038,
+  "MAE_final_model_later_replaced_eV": 0.3212,
+  "MAE_node_mean_both_replaced_eV": 0.0877
+ },
+ "classes_below_0p5_eV": {
+  "model_after_iteration_1": {
+   "true_positive": 1,
+   "false_positive": 2,
+   "false_negative": 6,
+   "true_negative": 9
+  },
+  "final_model": {
+   "true_positive": 1,
+   "false_positive": 3,
+   "false_negative": 6,
+   "true_negative": 8
+  }
+ },
+ "spearman_acquisition_score_vs_gap": {
+  "all labels of the pool": {
+   "n": 24,
+   "rho": 0.73
+  },
+  "Fe, Co, Cu": {
+   "n": 19,
+   "rho": 0.468
+  },
+  "Co2 cds": {
+   "n": 7,
+   "rho": 0.143
+  },
+  "Cu2 cds": {
+   "n": 4,
+   "rho": 0.4
+  },
+  "Fe2 cds": {
+   "n": 6,
+   "rho": 0.086
+  },
+  "Zn4O pcu": {
+   "n": 5,
+   "rho": 0.3
+  }
+ },
+ "note": "written after the labels were known; the comparison with the earlier labels of the node was not planned",
+ "forces": {
+  "labels": 36,
+  "above_0p05_eV_A": 20,
+  "above_0p25_eV_A": 10,
+  "at_or_below_0p05_eV_A": 16,
+  "relaxation_stopped_by_hand": 9,
+  "largest_eV_A": 0.66,
+  "framework_of_the_largest": "cds__Co-N317__short-F4"
+ },
+ "projection": {
+  "labels": 36,
+  "labels_with_fractional_occupations": 7,
+  "largest_change_of_a_share_window_0p25": 0.079,
+  "largest_change_of_a_share_window_0p10": 0.109,
+  "largest_change_without_fractional_occupations": 0.0,
+  "labels_whose_largest_group_changes": 0
+ },
+ "geometry": {
+  "labels": 36,
+  "three_dimensional": 36,
+  "neighbour_criterion": "distance below 1.15 times the sum of the covalent radii (ASE natural_cutoffs)",
+  "coordination_changed": [
+   "bcu__Co-N35__short-F4",
+   "bcu__Co-N35__short-NH2",
+   "bcu__Co-N35__short-Nring1",
+   "bcu__Fe-N350__short-NH2"
+  ],
+  "coordination_changed_factor_1p10": [
+   "bcu__Co-N35__short-NH2",
+   "bcu__Co-N35__short-Nring1",
+   "bcu__Fe-N350__short-NH2"
+  ],
+  "coordination_changed_factor_1p25": [
+   "bcu__Co-N35__short-F4",
+   "bcu__Co-N35__short-NH2",
+   "bcu__Co-N35__short-Nring1",
+   "bcu__Fe-N350__short-NH2"
+  ]
+ }
+}

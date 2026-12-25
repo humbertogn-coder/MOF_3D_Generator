@@ -1,0 +1,8 @@
+Framework,Labels,Smallest (eV/Å),Median (eV/Å),Largest (eV/Å),Labels above 0.05 eV/Å,Labels above 0.25 eV/Å,Relaxation stopped by hand
+Zn4O pcu,8,0.03,0.05,0.05,1,0,0
+Co4 bcu,4,0.05,0.05,0.12,1,0,1
+Fe4 bcu,2,0.18,0.21,0.25,2,0,2
+Cu2 cds,7,0.03,0.19,0.45,5,2,1
+Co2 cds,8,0.46,0.59,0.66,8,8,5
+Fe2 cds,7,0.04,0.05,0.06,3,0,0
+All,36,0.03,0.05,0.66,20,10,9

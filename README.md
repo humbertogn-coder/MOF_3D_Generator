@@ -10,6 +10,13 @@ model, batch, table and figure is built from them. The magnetic controls of Dece
 (`data/dft/magnetic_controls.csv`, `results/magnetic_controls/`) are a sensitivity analysis and
 are kept apart: they change no label, and their counts are always given next to the archived ones.
 
+The checks of 25 December 2026 (`scripts/34_closing_checks.py`, Tables S34 to S39) add no
+calculation and change no label either. They were written after all labels were known and are
+reported as such: the 18 later labels against the mean of the earlier labels of the same node,
+the batches allowed by the caps under three ways of counting, the largest force at every label,
+the band-edge projection with a single occupation threshold, and the metal coordination of the
+geometry of every label.
+
 Every table and figure of the manuscript and of its Supporting Information is listed in
 [docs/RESULTS_MAP.md](docs/RESULTS_MAP.md) with the script that makes it and the file it is
 made from. `python scripts/23_verify_archive.py` checks that the archived batches and labels
@@ -261,10 +268,12 @@ and EIGENVAL files of the runs.
 
 The raw VASP outputs of every run (`OUTCAR`, `vasprun.xml`, `DOSCAR`, `OSZICAR`, `CONTCAR`; all
 spin solutions; POTCAR files excluded for licence reasons) are in a separate data archive,
-because of their size (9.8 GB, 600 MB compressed), on Zenodo:
-https://doi.org/10.5281/zenodo.25217915. It holds one archive per iteration (`iter0`, `iter1`,
+because of their size (9.8 GB, 600 MB compressed), on Zenodo. Version 1.0 of the record,
+https://doi.org/10.5281/zenodo.25217915, holds one archive per iteration (`iter0`, `iter1`,
 `iter2`, with the same structure as `runs/`) and one for the completion of the iteration-2 pool
-(`docs/POOL_COMPLETION_PLAN.md`); its README gives the commands that unpack them. With the
+(`docs/POOL_COMPLETION_PLAN.md`). Version 1.1, https://doi.org/10.5281/zenodo.25618593
+(published on 2026-12-25), holds the same four archives, unchanged, and the two archives of the
+magnetic controls; it is the version to download. Its README gives the commands that unpack them. With the
 archives unpacked in a folder `raw/` (`raw/iter0`, `raw/iter1`, `raw/iter2`, `raw/pool_completion`):
 
 ```bash
@@ -274,6 +283,7 @@ archives unpacked in a folder `raw/` (`raw/iter0`, `raw/iter1`, `raw/iter2`, `ra
 python scripts/23_verify_archive.py --raw raw
 python scripts/30_gap_occupation_check.py --raw raw   # gaps of the 36 labels with two occupation thresholds
 python scripts/31_review_checks.py --raw raw          # spin state of every static run, band edges of the pool
+python scripts/34_closing_checks.py --raw raw         # one occupation threshold in the projection, geometry of the labels
 git status --short                                    # nothing changes: the archived tables are reproduced
 cp -rn raw/iter0/. runs/iter0/ && cp -rn raw/iter1/. runs/iter1/ && cp -rn raw/iter2/. runs/iter2/
 python scripts/17_band_edge_character.py           # band-edge character from the projections
@@ -288,7 +298,7 @@ repository if the working copy must stay clean. With tblite 0.7.0, script 17 rep
 The EIGENVAL file of a broken-symmetry static run (`static_bs/`) was not collected from the
 cluster; the eigenvalues of those runs are in their `vasprun.xml`.
 
-The outputs of the magnetic controls are two further archives of a later version of the same
+The outputs of the magnetic controls are the two further archives of version 1.1 of the
 record, one per cluster (`mof_al_vasp_outputs_magnetic_controls_FASTER.tar.gz` and
 `mof_al_vasp_outputs_magnetic_controls_Grace.tar.gz`). With them unpacked in `controls/FASTER` and
 `controls/Grace`:

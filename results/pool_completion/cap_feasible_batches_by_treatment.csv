@@ -1,0 +1,4 @@
+treatment,hits_in_pool,hits_in_selected_batch,expected_random_batch,prob_random_at_least_selected,prob_random_at_most_selected,batches_allowed_by_caps,mean_hits_allowed_batches,share_allowed_with_more_hits,share_allowed_with_fewer_hits,distribution
+Budget as planned (labels finished within it),9,3,2.769231,0.587219,0.745496,2022,3.84817,0.678536,0.027695,2: 56; 3: 594; 4: 973; 5: 399
+"Completed pool, labels as archived",10,3,3.076923,0.687872,0.647639,2022,4.1182,0.825915,0.0,3: 352; 4: 1079; 5: 591
+"Completed pool, control solutions",8,3,2.461538,0.476314,0.830808,2022,3.707221,0.707221,0.0,3: 592; 4: 1430

@@ -1,0 +1,4 @@
+Way of counting,Hits in pool,Hits in selected batch,Expected in a random batch of 8,P(random >= selected),P(random <= selected),Mean over the batches allowed by the caps,Allowed batches with more hits,Allowed batches with fewer hits
+Budget as planned (labels finished within it),9,3,2.77,0.59,0.75,3.85,67.9%,2.8%
+"Completed pool, labels as archived",10,3,3.08,0.69,0.65,4.12,82.6%,0.0%
+"Completed pool, control solutions",8,3,2.46,0.48,0.83,3.71,70.7%,0.0%

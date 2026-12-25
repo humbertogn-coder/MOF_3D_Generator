@@ -347,7 +347,9 @@ def test_a_control_solution_needs_a_control_that_finished_and_converged():
     # prospective comparison are built from the archived labels only
     readers = sorted(f.name for f in list((ROOT / "scripts").glob("*.py")) + list((ROOT / "src/mofal").glob("*.py"))
                      if "magnetic_controls" in f.read_text(encoding="utf-8"))
-    assert readers == ["32_magnetic_controls.py", "33_magnetic_controls_checks.py"]
+    # script 34 reads the control solutions for the rows that carry their name and for nothing else
+    # (test_closing_checks_follow_from_the_archive checks it)
+    assert readers == ["32_magnetic_controls.py", "33_magnetic_controls_checks.py", "34_closing_checks.py"]
 
 
 def test_table_s29_is_rounded_once():
@@ -449,3 +451,72 @@ def test_table_s19_is_rounded_once_and_the_xtb_version_is_recorded():
     assert ((xbe.set_index("name").gap_xtb - cand[xbe.name]).abs() < 6e-5).all()
     req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     assert "tblite==0.7.0" in req and "tblite==0.4" not in req
+
+
+def test_closing_checks_follow_from_the_archive(monkeypatch):
+    """Script 34 without raw outputs gives the archived files again, and the numbers quoted in the text."""
+    c = _script("34_closing_checks")
+    written = {}
+    monkeypatch.setattr(c, "write", lambda df, path, **kw: written.__setitem__(path.name, df))
+    lab = c.labels()
+    nb = c.node_baseline(lab)
+    feas = c.feasible_by_treatment()
+    forces = c.label_forces(lab)
+    for name, new in written.items():
+        folder = "pool_completion" if name.startswith("cap_feasible") else "checks"
+        old = pd.read_csv(ROOT / "results" / folder / name)
+        pd.testing.assert_frame_equal(pd.read_csv(pd.io.common.StringIO(new.to_csv(index=False))), old, check_exact=False, atol=1e-9)
+    s = nb["summary"].set_index("estimate")
+    assert round(s.MAE_all_eV["mean_earlier_labels_of_node"], 3) == 0.147 and round(s.MAE_all_eV["mu_iter3"], 3) == 0.369
+    assert s.closer_than_final_model["mean_earlier_labels_of_node"] == 13
+    assert list(nb["node"].earlier_labels) == [5, 4, 1, 2] and list(nb["node"].later_labels) == [3, 3, 7, 5]
+    # the model did not get better on these labels as labels were added
+    assert s.MAE_all_eV[["mu_iter0", "mu_iter1", "mu_iter2", "mu_iter3"]].round(2).tolist() == [0.39, 0.37, 0.37, 0.37]
+    assert list(feas.hits_in_pool) == [9, 10, 8] and list(feas.hits_in_selected_batch) == [3, 3, 3]
+    old = pd.read_csv(ROOT / "results/pool_completion/cap_feasible_batches.csv")
+    old = old[old.outcome == "gap_lt_0p5"]
+    assert feas.distribution[1] == "; ".join(f"{h}: {b}" for h, b in zip(old.hits, old.batches))
+    assert (feas.share_allowed_with_more_hits > 0.67).all() and (feas.prob_random_at_least_selected > 0.47).all()
+    assert len(forces) == 36 and int((forces.fmax_eV_A > 0.05).sum()) == 20 and int((forces.fmax_eV_A > 0.25).sum()) == 10
+    co2 = forces[forces.framework == "Co2 cds"]
+    assert len(co2) == 8 and co2.fmax_eV_A.min() > 0.45
+    t = pd.read_csv(ROOT / "results/tables/table_S37_label_forces.csv")
+    assert t.Labels.tolist()[-1] == 36 and t["Relaxation stopped by hand"].tolist()[-1] == 9
+    # the control solutions enter only the rows that carry their name: without them nothing else changes
+    monkeypatch.setattr(c, "control_gaps", lambda: pd.Series(dtype=float))
+    nb0, feas0 = c.node_baseline(lab), c.feasible_by_treatment()
+    pd.testing.assert_frame_equal(nb0["summary"], nb["summary"])
+    pd.testing.assert_frame_equal(nb0["node"], nb["node"])
+    pd.testing.assert_frame_equal(nb0["table"], nb["table"])
+    pd.testing.assert_frame_equal(feas0.iloc[:2], feas.iloc[:2])
+    assert feas0.hits_in_pool[2] == feas0.hits_in_pool[1] and "control" in feas.treatment[2]
+    assert {k: v for k, v in nb0["numbers"].items() if k != "with_control_solutions"} == \
+           {k: v for k, v in nb["numbers"].items() if k != "with_control_solutions"}
+
+
+def test_projection_and_geometry_checks_of_the_labels():
+    p = pd.read_csv(ROOT / "results/checks/projection_convention.csv")
+    cols = [c for c in p.columns if c.startswith("max_change_of_a_share")]
+    assert len(p) == 36 and int((p.n_fractional_occupations > 0).sum()) == 7
+    assert p.loc[p.n_fractional_occupations == 0, cols].abs().max().max() < 1e-9     # integer occupations: nothing changes
+    assert p[cols].max().max() < 0.12 and p.largest_group_unchanged.all()
+    assert (p.gap_A_eV - p.gap_label_eV).abs().max() < 2e-3                           # the labels use the 1e-8 threshold
+    g = pd.read_csv(ROOT / "results/checks/label_geometry_coordination.csv")
+    assert len(g) == 36 and (g.dimensionality_label == "3D").all()
+    changed = g[g.coordination_changed]
+    assert len(changed) == 4 and changed.framework.isin(["Co4 bcu", "Fe4 bcu"]).all()
+    for col in ("coordination_changed_factor_1p1", "coordination_changed_factor_1p25"):
+        assert g.loc[g[col], "framework"].isin(["Co4 bcu", "Fe4 bcu"]).all() and g[col].sum() >= 3
+    assert len(pd.read_csv(ROOT / "results/tables/table_S38_projection_convention.csv")) == 7
+
+
+def test_table_s5_compares_with_the_qmof_entries_of_the_same_framework():
+    e = pd.read_csv(ROOT / "results/validation_known_mofs_entries.csv")
+    assert len(e) == 7 and int(e.same_framework.sum()) == 5
+    out = e[~e.same_framework].set_index("mof")
+    assert out.catenation["MOF-5 (IRMOF-1)"] == "cat1" and out.linker_of_mofid["IRMOF-3"].startswith("Nc1cc(")
+    t = pd.read_csv(ROOT / "results/tables/table_S05_known.csv").set_index("Known MOF")
+    assert t["QMOF entries"].tolist() == ["2 of 3", "1 of 1", "2 of 3"]
+    assert t["QMOF PBE gap (eV)"]["MOF-5 (IRMOF-1)"] == "3.54 to 3.55" and t["Density QMOF"]["MOF-5 (IRMOF-1)"] == "0.58 to 0.60"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "scripts/34_closing_checks.py" in readme and "table_S39_label_geometry.csv" in (ROOT / "docs/RESULTS_MAP.md").read_text(encoding="utf-8")

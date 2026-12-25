@@ -22,7 +22,7 @@ tables and figures that are archived here were made from them.
 | S2 | Edge building blocks and linkers | `table_S02_linkers.csv` | `data/catalogue/catalogue.csv`, `data/catalogue/passed.csv` | `scripts/02_generate_catalogue.py` |
 | S3 | Quality-control criteria and rejections | `table_S03_qc.csv` | `data/catalogue/catalogue.csv` | `scripts/02_generate_catalogue.py` |
 | S4 | Composition of the catalogue | `table_S04_catalogue.csv` | `data/catalogue/passed.csv` | `scripts/02_generate_catalogue.py` |
-| S5 | Known frameworks reproduced | `table_S05_known.csv` | `results/validation_known_mofs.csv` | `scripts/04_validate_known_mofs.py` |
+| S5 | Known frameworks reproduced; QMOF values of the entries that are the same framework | `table_S05_known.csv` | `results/validation_known_mofs.csv`, `results/validation_known_mofs_entries.csv` (the QMOF entries one by one) | `scripts/04_validate_known_mofs.py` (needs `qmof.csv`), `scripts/24_paper_tables.py` |
 | S6 | QMOF benchmark, feature set C | `table_S06_benchmark.csv` | `results/benchmark/table_benchmark_feature_set_C.csv` | `scripts/00_qmof_benchmark.py` |
 | S7 | Feature sets | `table_S07_feature_sets.csv` | `results/benchmark/benchmark_combined.csv` | `scripts/00_qmof_benchmark.py` |
 | S8 | Hyperparameters of the model | `table_S08_hyper.csv` | `data/al/iter0/model_info.json` | `scripts/05_train_predict.py` |
@@ -51,6 +51,12 @@ tables and figures that are archived here were made from them.
 | S31 | Magnetic controls: label and lowest solution of each framework | `table_S31_control_solutions.csv` | `results/magnetic_controls/summary.csv`, `branches.csv` | `scripts/32_magnetic_controls.py` |
 | S32 | Magnetic controls: every branch on the two clusters | `table_S32_control_runs.csv` | `results/magnetic_controls/branches.csv`, `replicates.csv` | `scripts/32_magnetic_controls.py` |
 | S33 | Counts and errors with the archived labels and with the control solutions | `table_S33_control_counts.csv` | `results/magnetic_controls/counts.json`, `error_sensitivity.csv` | `scripts/32_magnetic_controls.py` |
+| S34 | Every model of the campaign and the simple estimates on the same 18 later labels | `table_S34_same_set_predictions.csv` | `results/checks/same_set_predictions.csv`, `node_mean_baseline.csv` | `scripts/34_closing_checks.py` |
+| S35 | Later labels against the mean of the earlier labels of the same node | `table_S35_node_baseline.csv` | `results/checks/node_mean_baseline.csv` | `scripts/34_closing_checks.py` |
+| S36 | Selected batch, random batches and batches allowed by the caps under three ways of counting | `table_S36_cap_feasible_by_treatment.csv` | `results/pool_completion/cap_feasible_batches_by_treatment.csv` | `scripts/34_closing_checks.py` |
+| S37 | Largest force at the geometry of the labels, by family | `table_S37_label_forces.csv` | `results/checks/label_forces.csv` | `scripts/34_closing_checks.py` |
+| S38 | Band-edge projection with a single occupation threshold | `table_S38_projection_convention.csv` | `results/checks/projection_convention.csv` | `scripts/34_closing_checks.py --raw <raw>` |
+| S39 | Dimensionality and metal coordination of the label geometries | `table_S39_label_geometry.csv` | `results/checks/label_geometry_coordination.csv` | `scripts/34_closing_checks.py --raw <raw>` |
 
 ## Figures of the main text
 

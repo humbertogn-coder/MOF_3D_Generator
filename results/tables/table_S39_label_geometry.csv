@@ -1,0 +1,11 @@
+Framework,Linker,Labels,Dimensionality of the label geometry,"O neighbours of the metal atoms, as built","O neighbours of the metal atoms, label geometry","Metal–N bonds, label geometry",Volume change (%)
+Zn4O pcu,all,8,3D,all 4,all 4,0,-11.3 to +7.3
+Co4 bcu,F4-BDC,1,3D,8 × 4,"5 × 4, 3 × 5",0,-8.5
+Co4 bcu,BDC,1,3D,8 × 4,8 × 4,0,-10.3
+Co4 bcu,NH2-BDC,1,3D,8 × 4,"6 × 4, 2 × 5",0,-7.0
+Co4 bcu,N-ring-BDC,1,3D,8 × 4,"5 × 4, 3 × 5",3,-14.5
+Fe4 bcu,F4-BDC,1,3D,8 × 4,8 × 4,0,+1.4
+Fe4 bcu,NH2-BDC,1,3D,8 × 4,"1 × 3, 4 × 4, 3 × 5",0,-7.3
+Cu2 cds,all,7,3D,all 4,all 4,0,-13.7 to +5.1
+Co2 cds,all,8,3D,all 4,all 4,0,-14.0 to +5.6
+Fe2 cds,all,7,3D,all 4,all 4,0,-9.4 to +10.9
