@@ -5,7 +5,7 @@ Labels,Metal,n,MAE model (eV),Bias model (eV),MAE QMOF median of the metal (eV),
 18 labels of the three iterations,Zn,5,0.96,-0.96,0.65,-0.65,0.70
 18 labels of the three iterations,"Fe, Co, Cu",13,0.23,+0.09,0.30,+0.26,0.25
 18 labels of the three iterations,all,18,0.43,-0.20,0.40,+0.01,0.71
-18 labels of the completed pool,Co,7,0.21,-0.02,0.23,-0.10,-0.39
+18 labels of the completed pool,Co,7,0.21,-0.02,0.23,-0.09,-0.39
 18 labels of the completed pool,Cu,3,0.23,+0.10,0.15,+0.14,–
 18 labels of the completed pool,Fe,5,0.43,+0.43,0.48,+0.48,-0.50
 18 labels of the completed pool,Zn,3,0.78,-0.78,0.78,-0.78,–

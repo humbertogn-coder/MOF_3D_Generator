@@ -35,7 +35,7 @@ cds__Co-N317__long-Nring1,fm_m1,Grace,True,False,False,True,-746.583334,0.0308,0
 cds__Co-N317__long-Nring1,afm_ud_ud_m1,FASTER,True,False,True,True,-746.841565,-0.2274,0.6957,-0.0,+0.00 -0.00 +0.00 +0.00,NM (low spin),0.015,1.271,64.0,55.4,finished
 cds__Co-N317__long-Nring1,afm_ud_ud_m1,Grace,True,False,False,True,-746.841362,-0.2272,0.6895,-0.0,+0.00 -0.00 -0.00 +0.00,NM (low spin),0.015,1.271,48.0,59.7,finished
 cds__Cu-N409__long-Nring1,archive fm-start,,False,False,False,False,-745.66393593,,0.0219,1.68,+0.02 -0.02 -0.80 +0.76,mixed,,,,,
-cds__Cu-N409__long-Nring1,archive afmbs-start,,False,False,True,True,-731.76847486,0.0,0.6232,-2.0,-0.53 +0.54 -0.57 -0.57,mixed,,,,,
+cds__Cu-N409__long-Nring1,archive afmbs-start,,False,False,False,True,-731.76847486,,0.6232,-2.0,-0.53 +0.54 -0.57 -0.57,mixed,,,,,
 cds__Cu-N409__long-Nring1,nm,FASTER,True,False,False,,,,,,,,,,,,not run
 cds__Cu-N409__long-Nring1,nm,Grace,True,False,False,,,,,,,,,,,,not run
 cds__Cu-N409__long-Nring1,afm_ud_du_m1,FASTER,True,False,False,,,,,,,,,,,,not run

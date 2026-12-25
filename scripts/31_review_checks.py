@@ -242,7 +242,10 @@ def sensitivity(pool: pd.DataFrame, mixed: set[str]) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- 5. model against the median of the metal
-def baseline_by_metal() -> pd.DataFrame:
+def baseline_by_metal() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Returns the table as archived (three decimals) and the same table at full precision. The tables
+    of the Supporting Information are rounded once, from the full precision (a value rounded to three
+    decimals and then to two can end one unit of the last digit away from the value rounded once)."""
     med = pd.read_csv(REV / "qmof_metal_medians.csv").set_index("primary_metal").QMOF_median_gap_eV
     d = pd.read_csv(ROOT / "data/dft/dft_results.csv")
     d = d[d.label_ok.astype(bool) & ~d.name.str.contains("__afm")].copy()
@@ -258,14 +261,18 @@ def baseline_by_metal() -> pd.DataFrame:
         groups = [(m, g[g.metal == m]) for m in ("Co", "Cu", "Fe", "Zn")] + [("Fe, Co, Cu", g[g.metal != "Zn"]), ("all", g)]
         for m, x in groups:
             rho = spearmanr(x.mu, x.gap_eV)[0] if x.mu.nunique() > 1 and len(x) > 2 else np.nan
-            rows.append(dict(set=s, metal=m, n=len(x), MAE_model_eV=round((x.mu - x.gap_eV).abs().mean(), 3),
-                             bias_model_eV=round((x.mu - x.gap_eV).mean(), 3),
-                             MAE_metal_median_eV=round((x["median"] - x.gap_eV).abs().mean(), 3),
-                             bias_metal_median_eV=round((x["median"] - x.gap_eV).mean(), 3),
-                             spearman_model=None if np.isnan(rho) else round(float(rho), 2)))
-    t = pd.DataFrame(rows)
+            rows.append(dict(set=s, metal=m, n=len(x), MAE_model_eV=float((x.mu - x.gap_eV).abs().mean()),
+                             bias_model_eV=float((x.mu - x.gap_eV).mean()),
+                             MAE_metal_median_eV=float((x["median"] - x.gap_eV).abs().mean()),
+                             bias_metal_median_eV=float((x["median"] - x.gap_eV).mean()),
+                             spearman_model=np.nan if np.isnan(rho) else float(rho)))
+    full = pd.DataFrame(rows)
+    t = full.copy()
+    for c in ("MAE_model_eV", "bias_model_eV", "MAE_metal_median_eV", "bias_metal_median_eV"):
+        t[c] = t[c].round(3)
+    t["spearman_model"] = t.spearman_model.round(2)
     write(t, REV / "baseline_by_metal.csv")
-    return t
+    return t, full
 
 
 # --------------------------------------------------------------------------- 6. gap ranges per family
@@ -287,7 +294,7 @@ def family_ranges(mixed: set[str]) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- tables of the Supporting Information
-def si_tables(numbers: dict):
+def si_tables(numbers: dict, base_full: pd.DataFrame):
     sp = pd.read_csv(CHK / "spin_state_moments.csv")
     lab = sp[sp.label | ((sp.name == "cds__Cu-N409__long-Nring1") & (sp.start == "afmbs-start"))].copy()
     order = {"Co4 bcu": 0, "Fe4 bcu": 1, "Cu2 cds": 2, "Co2 cds": 3, "Fe2 cds": 4}
@@ -307,7 +314,7 @@ def si_tables(numbers: dict):
     write(pd.DataFrame({"Treatment": s.treatment, "Hits in pool": s.hits_in_pool, "Hits in selected batch": s.hits_in_selected_batch,
                         "Expected in a random batch of 8": s.expected_random_batch.map("{:.2f}".format),
                         "P(random >= selected)": s.prob_random_at_least_as_good.map("{:.2f}".format)}), TAB / "table_S27_pool_sensitivity.csv")
-    b = pd.read_csv(REV / "baseline_by_metal.csv")
+    b = base_full            # full precision: every cell of Table S29 is rounded once
     write(pd.DataFrame({"Labels": b.set, "Metal": b.metal, "n": b.n, "MAE model (eV)": b.MAE_model_eV.map("{:.2f}".format),
                         "Bias model (eV)": b.bias_model_eV.map("{:+.2f}".format),
                         "MAE QMOF median of the metal (eV)": b.MAE_metal_median_eV.map("{:.2f}".format),
@@ -342,7 +349,7 @@ def main():
     caps = {k: v for k, v in json.load(open(ROOT / "data/al/iter2/selection_rules.json")).items() if k.startswith("max_per")}
     feas = feasible_batches(pool, caps)
     sens, second = sensitivity(pool, mixed)
-    base = baseline_by_metal()
+    base, base_full = baseline_by_metal()
     fam = family_ranges(mixed)
     zn = pd.read_csv(ROOT / "data/dft/dft_results.csv")
     zn = zn[zn.label_ok.astype(bool) & (zn.metal == "Zn")].gap_eV
@@ -363,7 +370,7 @@ def main():
         collapsed_or_sheared_iterations_0_and_1="5 of 19", collapsed_or_sheared_pool_of_iteration_2="0 of 26")
     CHK.mkdir(parents=True, exist_ok=True)
     (CHK / "review_numbers.json").write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
-    si_tables(numbers)
+    si_tables(numbers, base_full)
     print(f"\nbatches of 8: {feas['n_batches_of_8']:,}; satisfying the caps: {feas['n_satisfying_caps']:,}")
     for k in ("gap_lt_0p5", "gap_lt_1", "accepted_label"):
         print(f"  {k}: {feas[k]}")

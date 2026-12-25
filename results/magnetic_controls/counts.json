@@ -23,12 +23,7 @@
    "expected_random_batch": 2.46,
    "prob_random_at_least_as_good": 0.48
   },
-  "with_control_solutions_and_Cu2_N_ring_BPDC_labelled": {
-   "hits_in_pool": 8,
-   "hits_in_selected_batch": 3,
-   "expected_random_batch": 2.46,
-   "prob_random_at_least_as_good": 0.48
-  },
+  "with_control_solutions_and_Cu2_N_ring_BPDC_labelled": null,
   "archived_and_second_period_of_Fe2_NH2_BDC": null,
   "all_controls_and_second_period_of_Fe2_NH2_BDC": null
  },
