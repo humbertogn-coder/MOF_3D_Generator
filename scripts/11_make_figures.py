@@ -188,6 +188,10 @@ def fig_heatmap(pred):
     save(fig, "fig_surrogate_heatmap")
 
 
+NODE_SUFFIX = {"M2(CO2)4-paddlewheel": "$_2$", "M2(CO2)4-tetrahedral": "$_2$", "M3(CO2)6": "$_3$", "M4(CO2)8": "$_4$",
+               "Zn4O(CO2)6": "$_4$O"}
+
+
 def fig_topology(pred):
     fams = list(pred.node_family.unique())
     fig, ax = plt.subplots(figsize=(DOUBLE, DOUBLE * 0.33))
@@ -199,7 +203,7 @@ def fig_topology(pred):
                 v = g[(g.topology == t) & (g.metal == m)].mu.values
                 if len(v):
                     groups.append(v)
-                    ticks.append(f"{m}\n{t}")
+                    ticks.append(f"{m}{NODE_SUFFIX[fam]}\n{t}")     # the node, not only the metal: Zn3 pcu and Zn4O pcu
                     colors.append(GRAY if m in ("Zn", "Mg") else BLUE)
         groups.append(np.array([]))
         ticks.append("")
