@@ -57,6 +57,9 @@
   "cds__Co-N317__short-Nring1",
   "cds__Fe-N355__short-H"
  ],
+ "labels_from_another_start_than_the_ferromagnetic_one": 13,
+ "largest_force_at_such_a_label_eV_A": 0.66,
+ "framework_of_that_force": "cds__Co-N317__short-F4",
  "labels_in_mixed_spin_state": [
   "bcu__Co-N35__short-F4",
   "cds__Co-N317__long-Nring1",

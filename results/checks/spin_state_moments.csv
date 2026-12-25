@@ -1,55 +1,55 @@
-name,framework,linker,set,start,label,scf_converged,gap_eV,total_magnetization,metal_moments,state,detail
-cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,fm-start,False,True,0.2264,-0.0,-0.00 +0.00 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,afm-start,False,True,0.2263,-0.0,-0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,afm2-start,True,True,0.6866,0.0,+0.52 -0.52 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal"
-cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,fm-start,False,True,0.2568,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,afm-start,False,True,0.5274,2.0,+0.56 +0.57 -0.54 +0.54,mixed,"one M2 unit ferromagnetic, one antiferromagnetic"
-cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,afm2-start,True,True,0.904,0.0,+0.52 -0.52 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal"
-cds__Co-N317__short-F4,Co2 cds,F4-BDC,iteration 1,fm-start,False,True,0.1416,4.0,+0.99 +0.99 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.99 muB per metal"
-cds__Co-N317__short-F4,Co2 cds,F4-BDC,iteration 1,afmbs-start,True,True,0.668,-0.0,+0.01 -0.01 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__short-F4,Cu2 cds,F4-BDC,iteration 1,fm-start,False,True,0.2724,-0.0,-0.54 +0.54 +0.00 -0.00,mixed,"one M2 unit antiferromagnetic, one non-magnetic"
-cds__Cu-N409__short-F4,Cu2 cds,F4-BDC,iteration 1,afmbs-start,True,True,0.339,-0.0,-0.00 +0.00 +0.54 -0.54,mixed,"one M2 unit non-magnetic, one antiferromagnetic"
-cds__Fe-N355__short-F4,Fe2 cds,F4-BDC,iteration 1,fm-start,True,True,0.0457,16.0,+3.57 +3.57 +3.55 +3.55,FM,"both M2 units ferromagnetic, 3.56 muB per metal"
-cds__Fe-N355__short-F4,Fe2 cds,F4-BDC,iteration 1,afmbs-start,False,True,0.078,0.0,+3.50 -3.50 +3.50 -3.50,AFM,"both M2 units antiferromagnetic, 3.50 muB per metal"
-cds__Cu-N409__long-F8,Cu2 cds,F8-BPDC,iteration 2,fm-start,False,True,0.2495,0.0,-0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__long-F8,Cu2 cds,F8-BPDC,iteration 2,afmbs-start,True,True,0.8896,0.0,+0.54 -0.54 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.54 muB per metal"
-cds__Cu-N409__long-Nring1,Cu2 cds,N-ring-BPDC,iteration 2,fm-start,False,False,0.0219,1.68,+0.02 -0.02 -0.80 +0.76,mixed (SCF not converged),"one M2 unit non-magnetic, one antiferromagnetic"
-cds__Cu-N409__long-Nring1,Cu2 cds,N-ring-BPDC,iteration 2,afmbs-start,False,True,0.6232,-2.0,-0.53 +0.54 -0.57 -0.57,mixed,"one M2 unit antiferromagnetic, one ferromagnetic"
-cds__Fe-N355__short-Nring1,Fe2 cds,N-ring-BDC,iteration 2,fm-start,True,True,0.0351,16.0,+3.54 +3.54 +3.54 +3.54,FM,"both M2 units ferromagnetic, 3.54 muB per metal"
-cds__Fe-N355__short-Nring1,Fe2 cds,N-ring-BDC,iteration 2,afmbs-start,False,False,0.0579,-0.0,+2.58 -3.36 +4.10 -3.27,mixed (SCF not converged),"both M2 units antiferromagnetic, moments from 2.58 to 4.10 muB"
-bcu__Co-N35__short-F4,Co4 bcu,F4-BDC,iteration 0,fm-start,True,True,0.5334,22.0,+2.54 +2.52 +2.56 +1.03 +2.55 +2.55 +2.57 +2.56,mixed,1 of 8 metal atoms with a lower moment (1.03 against 2.57 muB)
-bcu__Fe-N350__short-F4,Fe4 bcu,F4-BDC,iteration 0,fm-start,True,True,0.0142,32.0,+3.57 +3.53 +3.55 +3.53 +3.53 +3.56 +3.53 +3.55,FM,"all 8 metal atoms parallel, 3.54 muB per metal"
-bcu__Fe-N350__short-NH2,Fe4 bcu,NH2-BDC,iteration 0,fm-start,True,True,0.0647,32.0,+3.45 +3.51 +3.74 +3.46 +3.58 +3.54 +3.54 +3.59,FM,"all 8 metal atoms parallel, 3.55 muB per metal"
-bcu__Co-N35__short-Nring1,Co4 bcu,N-ring-BDC,iteration 1,fm-start,True,True,0.3718,24.0,+2.55 +2.60 +2.55 +2.58 +2.55 +2.57 +2.53 +2.58,FM,"all 8 metal atoms parallel, 2.56 muB per metal"
-bcu__Co-N35__short-H,Co4 bcu,BDC,iteration 2,fm-start,True,True,0.3793,24.0,+2.55 +2.56 +2.52 +2.52 +2.56 +2.55 +2.52 +2.52,FM,"all 8 metal atoms parallel, 2.54 muB per metal"
-bcu__Co-N35__short-NH2,Co4 bcu,NH2-BDC,iteration 2,fm-start,True,True,0.3318,24.0,+2.56 +2.56 +2.54 +2.53 +2.54 +2.53 +2.52 +2.54,FM,"all 8 metal atoms parallel, 2.54 muB per metal"
-cds__Co-N317__long-F8,Co2 cds,F8-BPDC,pool completion,fm-start,False,True,0.1406,4.0,+0.98 +0.98 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal"
-cds__Co-N317__long-F8,Co2 cds,F8-BPDC,pool completion,afmbs-start,True,True,0.6535,0.0,+0.01 -0.01 -0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__long-H,Co2 cds,BPDC,pool completion,fm-start,False,True,0.1431,4.0,+0.98 +0.98 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal"
-cds__Co-N317__long-H,Co2 cds,BPDC,pool completion,afmbs-start,True,True,0.6403,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__long-Nring1,Co2 cds,N-ring-BPDC,pool completion,fm-start,True,True,0.026,6.0,+1.19 +2.44 +1.00 +1.00,mixed,"both M2 units ferromagnetic, moments from 1.00 to 2.44 muB"
-cds__Co-N317__long-Nring1,Co2 cds,N-ring-BPDC,pool completion,afmbs-start,False,True,0.2307,-2.0,+0.25 -1.94 +0.00 -0.00,mixed,"one M2 unit antiferromagnetic, one non-magnetic"
-cds__Co-N317__long-Nring2,Co2 cds,N2-ring-BPDC,pool completion,fm-start,False,True,0.0823,4.0,+0.99 +0.98 +0.99 +0.99,FM,"both M2 units ferromagnetic, 0.99 muB per metal"
-cds__Co-N317__long-Nring2,Co2 cds,N2-ring-BPDC,pool completion,afmbs-start,True,True,0.7072,0.0,-0.00 -0.00 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__short-H,Co2 cds,BDC,pool completion,fm-start,False,True,0.1405,4.0,+0.99 +0.99 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal"
-cds__Co-N317__short-H,Co2 cds,BDC,pool completion,afmbs-start,True,True,0.7411,-0.0,+0.00 -0.00 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__short-NH2,Co2 cds,NH2-BDC,pool completion,fm-start,False,True,0.0006,4.0,+0.98 +0.99 +1.00 +0.96,FM,"both M2 units ferromagnetic, 0.98 muB per metal"
-cds__Co-N317__short-NH2,Co2 cds,NH2-BDC,pool completion,afmbs-start,True,True,0.6431,-0.0,+0.01 -0.01 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__short-Nring1,Co2 cds,N-ring-BDC,pool completion,fm-start,True,True,0.7601,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Co-N317__short-Nring1,Co2 cds,N-ring-BDC,pool completion,afmbs-start,False,True,0.7621,0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__long-H,Cu2 cds,BPDC,pool completion,fm-start,False,True,0.0997,-0.0,+0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__long-H,Cu2 cds,BPDC,pool completion,afmbs-start,True,True,0.8348,0.0,-0.52 +0.52 -0.55 +0.55,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal"
-cds__Cu-N409__long-Nring2,Cu2 cds,N2-ring-BPDC,pool completion,fm-start,False,True,0.1705,0.0,+0.00 -0.00 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB
-cds__Cu-N409__long-Nring2,Cu2 cds,N2-ring-BPDC,pool completion,afmbs-start,True,True,0.462,2.0,+0.55 +0.55 -0.53 +0.53,mixed,"one M2 unit ferromagnetic, one antiferromagnetic"
-cds__Cu-N409__short-H,Cu2 cds,BDC,pool completion,fm-start,False,True,0.1587,2.0,+0.56 +0.56 +0.00 +0.00,mixed,"one M2 unit ferromagnetic, one non-magnetic"
-cds__Cu-N409__short-H,Cu2 cds,BDC,pool completion,afmbs-start,True,True,0.8934,0.0,+0.51 -0.51 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal"
-cds__Fe-N355__long-F8,Fe2 cds,F8-BPDC,pool completion,fm-start,True,True,0.3192,16.0,+3.55 +3.56 +3.56 +3.56,FM,"both M2 units ferromagnetic, 3.56 muB per metal"
-cds__Fe-N355__long-F8,Fe2 cds,F8-BPDC,pool completion,afmbs-start,False,True,0.2847,-0.0,+3.50 -3.51 +3.49 -3.49,AFM,"both M2 units antiferromagnetic, 3.50 muB per metal"
-cds__Fe-N355__long-H,Fe2 cds,BPDC,pool completion,fm-start,True,True,0.0884,15.99,+3.53 +3.53 +3.53 +3.53,FM,"both M2 units ferromagnetic, 3.53 muB per metal"
-cds__Fe-N355__long-H,Fe2 cds,BPDC,pool completion,afmbs-start,False,False,0.1532,-0.0,+3.35 -2.74 +3.15 -3.80,mixed (SCF not converged),"both M2 units antiferromagnetic, moments from 2.74 to 3.80 muB"
-cds__Fe-N355__long-Nring1,Fe2 cds,N-ring-BPDC,pool completion,fm-start,True,True,0.3737,16.0,+3.53 +3.52 +3.53 +3.54,FM,"both M2 units ferromagnetic, 3.53 muB per metal"
-cds__Fe-N355__long-Nring1,Fe2 cds,N-ring-BPDC,pool completion,afmbs-start,False,True,0.3726,-0.0,+3.34 -3.33 +3.35 -3.36,AFM,"both M2 units antiferromagnetic, 3.35 muB per metal"
-cds__Fe-N355__long-Nring2,Fe2 cds,N2-ring-BPDC,pool completion,fm-start,True,True,0.0499,15.99,+3.53 +3.53 +3.54 +3.53,FM,"both M2 units ferromagnetic, 3.53 muB per metal"
-cds__Fe-N355__long-Nring2,Fe2 cds,N2-ring-BPDC,pool completion,afmbs-start,False,True,0.0203,0.0,+3.36 -3.37 +3.37 -3.36,AFM,"both M2 units antiferromagnetic, 3.36 muB per metal"
-cds__Fe-N355__short-H,Fe2 cds,BDC,pool completion,fm-start,True,True,0.165,11.79,+3.50 +3.50 +1.93 +1.93,mixed,"both M2 units ferromagnetic, moments from 1.93 to 3.50 muB"
-cds__Fe-N355__short-H,Fe2 cds,BDC,pool completion,afmbs-start,False,False,0.0982,-0.0,+3.35 -3.33 -0.00 -0.02,mixed (SCF not converged),"one M2 unit antiferromagnetic, one non-magnetic"
+name,framework,linker,set,start,label,scf_converged,gap_eV,total_magnetization,metal_moments,state,detail,fmax_eV_A
+cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,fm-start,False,True,0.2264,-0.0,-0.00 +0.00 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB,0.069
+cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,afm-start,False,True,0.2263,-0.0,-0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.069
+cds__Cu-N409__short-NH2,Cu2 cds,NH2-BDC,iteration 0,afm2-start,True,True,0.6866,0.0,+0.52 -0.52 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal",0.31
+cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,fm-start,False,True,0.2568,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.272
+cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,afm-start,False,True,0.5274,2.0,+0.56 +0.57 -0.54 +0.54,mixed,"one M2 unit ferromagnetic, one antiferromagnetic",0.205
+cds__Cu-N409__short-Nring1,Cu2 cds,N-ring-BDC,iteration 0,afm2-start,True,True,0.904,0.0,+0.52 -0.52 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal",0.027
+cds__Co-N317__short-F4,Co2 cds,F4-BDC,iteration 1,fm-start,False,True,0.1416,4.0,+0.99 +0.99 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.99 muB per metal",0.593
+cds__Co-N317__short-F4,Co2 cds,F4-BDC,iteration 1,afmbs-start,True,True,0.668,-0.0,+0.01 -0.01 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB,0.66
+cds__Cu-N409__short-F4,Cu2 cds,F4-BDC,iteration 1,fm-start,False,True,0.2724,-0.0,-0.54 +0.54 +0.00 -0.00,mixed,"one M2 unit antiferromagnetic, one non-magnetic",0.263
+cds__Cu-N409__short-F4,Cu2 cds,F4-BDC,iteration 1,afmbs-start,True,True,0.339,-0.0,-0.00 +0.00 +0.54 -0.54,mixed,"one M2 unit non-magnetic, one antiferromagnetic",0.098
+cds__Fe-N355__short-F4,Fe2 cds,F4-BDC,iteration 1,fm-start,True,True,0.0457,16.0,+3.57 +3.57 +3.55 +3.55,FM,"both M2 units ferromagnetic, 3.56 muB per metal",0.047
+cds__Fe-N355__short-F4,Fe2 cds,F4-BDC,iteration 1,afmbs-start,False,True,0.078,0.0,+3.50 -3.50 +3.50 -3.50,AFM,"both M2 units antiferromagnetic, 3.50 muB per metal",0.791
+cds__Cu-N409__long-F8,Cu2 cds,F8-BPDC,iteration 2,fm-start,False,True,0.2495,0.0,-0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.042
+cds__Cu-N409__long-F8,Cu2 cds,F8-BPDC,iteration 2,afmbs-start,True,True,0.8896,0.0,+0.54 -0.54 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.54 muB per metal",0.191
+cds__Cu-N409__long-Nring1,Cu2 cds,N-ring-BPDC,iteration 2,fm-start,False,False,0.0219,1.68,+0.02 -0.02 -0.80 +0.76,mixed (SCF not converged),"one M2 unit non-magnetic, one antiferromagnetic",6.875
+cds__Cu-N409__long-Nring1,Cu2 cds,N-ring-BPDC,iteration 2,afmbs-start,False,True,0.6232,-2.0,-0.53 +0.54 -0.57 -0.57,mixed,"one M2 unit antiferromagnetic, one ferromagnetic",0.191
+cds__Fe-N355__short-Nring1,Fe2 cds,N-ring-BDC,iteration 2,fm-start,True,True,0.0351,16.0,+3.54 +3.54 +3.54 +3.54,FM,"both M2 units ferromagnetic, 3.54 muB per metal",0.048
+cds__Fe-N355__short-Nring1,Fe2 cds,N-ring-BDC,iteration 2,afmbs-start,False,False,0.0579,-0.0,+2.58 -3.36 +4.10 -3.27,mixed (SCF not converged),"both M2 units antiferromagnetic, moments from 2.58 to 4.10 muB",25.331
+bcu__Co-N35__short-F4,Co4 bcu,F4-BDC,iteration 0,fm-start,True,True,0.5334,22.0,+2.54 +2.52 +2.56 +1.03 +2.55 +2.55 +2.57 +2.56,mixed,1 of 8 metal atoms with a lower moment (1.03 against 2.57 muB),0.125
+bcu__Fe-N350__short-F4,Fe4 bcu,F4-BDC,iteration 0,fm-start,True,True,0.0142,32.0,+3.57 +3.53 +3.55 +3.53 +3.53 +3.56 +3.53 +3.55,FM,"all 8 metal atoms parallel, 3.54 muB per metal",0.249
+bcu__Fe-N350__short-NH2,Fe4 bcu,NH2-BDC,iteration 0,fm-start,True,True,0.0647,32.0,+3.45 +3.51 +3.74 +3.46 +3.58 +3.54 +3.54 +3.59,FM,"all 8 metal atoms parallel, 3.55 muB per metal",0.178
+bcu__Co-N35__short-Nring1,Co4 bcu,N-ring-BDC,iteration 1,fm-start,True,True,0.3718,24.0,+2.55 +2.60 +2.55 +2.58 +2.55 +2.57 +2.53 +2.58,FM,"all 8 metal atoms parallel, 2.56 muB per metal",0.049
+bcu__Co-N35__short-H,Co4 bcu,BDC,iteration 2,fm-start,True,True,0.3793,24.0,+2.55 +2.56 +2.52 +2.52 +2.56 +2.55 +2.52 +2.52,FM,"all 8 metal atoms parallel, 2.54 muB per metal",0.048
+bcu__Co-N35__short-NH2,Co4 bcu,NH2-BDC,iteration 2,fm-start,True,True,0.3318,24.0,+2.56 +2.56 +2.54 +2.53 +2.54 +2.53 +2.52 +2.54,FM,"all 8 metal atoms parallel, 2.54 muB per metal",0.048
+cds__Co-N317__long-F8,Co2 cds,F8-BPDC,pool completion,fm-start,False,True,0.1406,4.0,+0.98 +0.98 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal",0.523
+cds__Co-N317__long-F8,Co2 cds,F8-BPDC,pool completion,afmbs-start,True,True,0.6535,0.0,+0.01 -0.01 -0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.591
+cds__Co-N317__long-H,Co2 cds,BPDC,pool completion,fm-start,False,True,0.1431,4.0,+0.98 +0.98 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal",0.503
+cds__Co-N317__long-H,Co2 cds,BPDC,pool completion,afmbs-start,True,True,0.6403,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.457
+cds__Co-N317__long-Nring1,Co2 cds,N-ring-BPDC,pool completion,fm-start,True,True,0.026,6.0,+1.19 +2.44 +1.00 +1.00,mixed,"both M2 units ferromagnetic, moments from 1.00 to 2.44 muB",0.522
+cds__Co-N317__long-Nring1,Co2 cds,N-ring-BPDC,pool completion,afmbs-start,False,True,0.2307,-2.0,+0.25 -1.94 +0.00 -0.00,mixed,"one M2 unit antiferromagnetic, one non-magnetic",0.669
+cds__Co-N317__long-Nring2,Co2 cds,N2-ring-BPDC,pool completion,fm-start,False,True,0.0823,4.0,+0.99 +0.98 +0.99 +0.99,FM,"both M2 units ferromagnetic, 0.99 muB per metal",0.11
+cds__Co-N317__long-Nring2,Co2 cds,N2-ring-BPDC,pool completion,afmbs-start,True,True,0.7072,0.0,-0.00 -0.00 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB,0.6
+cds__Co-N317__short-H,Co2 cds,BDC,pool completion,fm-start,False,True,0.1405,4.0,+0.99 +0.99 +0.98 +0.98,FM,"both M2 units ferromagnetic, 0.98 muB per metal",0.057
+cds__Co-N317__short-H,Co2 cds,BDC,pool completion,afmbs-start,True,True,0.7411,-0.0,+0.00 -0.00 +0.01 -0.01,NM (low spin),all metal moments below 0.15 muB,0.576
+cds__Co-N317__short-NH2,Co2 cds,NH2-BDC,pool completion,fm-start,False,True,0.0006,4.0,+0.98 +0.99 +1.00 +0.96,FM,"both M2 units ferromagnetic, 0.98 muB per metal",0.074
+cds__Co-N317__short-NH2,Co2 cds,NH2-BDC,pool completion,afmbs-start,True,True,0.6431,-0.0,+0.01 -0.01 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB,0.592
+cds__Co-N317__short-Nring1,Co2 cds,N-ring-BDC,pool completion,fm-start,True,True,0.7601,-0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.613
+cds__Co-N317__short-Nring1,Co2 cds,N-ring-BDC,pool completion,afmbs-start,False,True,0.7621,0.0,+0.00 -0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.612
+cds__Cu-N409__long-H,Cu2 cds,BPDC,pool completion,fm-start,False,True,0.0997,-0.0,+0.00 +0.00 +0.00 -0.00,NM (low spin),all metal moments below 0.15 muB,0.248
+cds__Cu-N409__long-H,Cu2 cds,BPDC,pool completion,afmbs-start,True,True,0.8348,0.0,-0.52 +0.52 -0.55 +0.55,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal",0.05
+cds__Cu-N409__long-Nring2,Cu2 cds,N2-ring-BPDC,pool completion,fm-start,False,True,0.1705,0.0,+0.00 -0.00 -0.00 +0.00,NM (low spin),all metal moments below 0.15 muB,0.06
+cds__Cu-N409__long-Nring2,Cu2 cds,N2-ring-BPDC,pool completion,afmbs-start,True,True,0.462,2.0,+0.55 +0.55 -0.53 +0.53,mixed,"one M2 unit ferromagnetic, one antiferromagnetic",0.445
+cds__Cu-N409__short-H,Cu2 cds,BDC,pool completion,fm-start,False,True,0.1587,2.0,+0.56 +0.56 +0.00 +0.00,mixed,"one M2 unit ferromagnetic, one non-magnetic",0.374
+cds__Cu-N409__short-H,Cu2 cds,BDC,pool completion,afmbs-start,True,True,0.8934,0.0,+0.51 -0.51 +0.54 -0.54,AFM,"both M2 units antiferromagnetic, 0.53 muB per metal",0.238
+cds__Fe-N355__long-F8,Fe2 cds,F8-BPDC,pool completion,fm-start,True,True,0.3192,16.0,+3.55 +3.56 +3.56 +3.56,FM,"both M2 units ferromagnetic, 3.56 muB per metal",0.054
+cds__Fe-N355__long-F8,Fe2 cds,F8-BPDC,pool completion,afmbs-start,False,True,0.2847,-0.0,+3.50 -3.51 +3.49 -3.49,AFM,"both M2 units antiferromagnetic, 3.50 muB per metal",0.919
+cds__Fe-N355__long-H,Fe2 cds,BPDC,pool completion,fm-start,True,True,0.0884,15.99,+3.53 +3.53 +3.53 +3.53,FM,"both M2 units ferromagnetic, 3.53 muB per metal",0.053
+cds__Fe-N355__long-H,Fe2 cds,BPDC,pool completion,afmbs-start,False,False,0.1532,-0.0,+3.35 -2.74 +3.15 -3.80,mixed (SCF not converged),"both M2 units antiferromagnetic, moments from 2.74 to 3.80 muB",22.15
+cds__Fe-N355__long-Nring1,Fe2 cds,N-ring-BPDC,pool completion,fm-start,True,True,0.3737,16.0,+3.53 +3.52 +3.53 +3.54,FM,"both M2 units ferromagnetic, 3.53 muB per metal",0.047
+cds__Fe-N355__long-Nring1,Fe2 cds,N-ring-BPDC,pool completion,afmbs-start,False,True,0.3726,-0.0,+3.34 -3.33 +3.35 -3.36,AFM,"both M2 units antiferromagnetic, 3.35 muB per metal",1.07
+cds__Fe-N355__long-Nring2,Fe2 cds,N2-ring-BPDC,pool completion,fm-start,True,True,0.0499,15.99,+3.53 +3.53 +3.54 +3.53,FM,"both M2 units ferromagnetic, 3.53 muB per metal",0.043
+cds__Fe-N355__long-Nring2,Fe2 cds,N2-ring-BPDC,pool completion,afmbs-start,False,True,0.0203,0.0,+3.36 -3.37 +3.37 -3.36,AFM,"both M2 units antiferromagnetic, 3.36 muB per metal",1.036
+cds__Fe-N355__short-H,Fe2 cds,BDC,pool completion,fm-start,True,True,0.165,11.79,+3.50 +3.50 +1.93 +1.93,mixed,"both M2 units ferromagnetic, moments from 1.93 to 3.50 muB",0.061
+cds__Fe-N355__short-H,Fe2 cds,BDC,pool completion,afmbs-start,False,False,0.0982,-0.0,+3.35 -3.33 -0.00 -0.02,mixed (SCF not converged),"one M2 unit antiferromagnetic, one non-magnetic",1.121

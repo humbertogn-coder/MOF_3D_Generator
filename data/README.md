@@ -58,7 +58,9 @@ end of the static run in `static/`, the ferromagnetic start. It is a check of th
 does not follow the spin solution that gave the label: for a label taken from the broken
 symmetry run (`spin_solution` = `afmbs-start`) the force at the labelled solution is in the
 OUTCAR of `static_bs/` in the raw outputs (`run_folder` in `scripts/31_review_checks.py` gives
-the folder of each solution).
+the folder of each solution). `results/checks/spin_state_moments.csv` gives that force for every
+static run of the open-shell frameworks (`fmax_eV_A`); for the runs from the ferromagnetic start
+it equals `static_fmax`.
 
 ## `al/pool_completion/`
 `predictions_before_dft.csv`: the predictions recorded on 2026-12-16, before the completion of

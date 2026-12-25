@@ -410,3 +410,18 @@ def test_documented_xtb_comparisons_and_core_hours():
     assert "about 39,914" in readme and "not a cost to add" in readme
     # the title of the manuscript, as in the submitted file
     assert "Active-learning-guided screening of three-dimensional metal-organic frameworks: Prospective validation and limits of band-gap prediction" in readme
+
+
+def test_forces_are_recorded_at_the_solution_that_gave_the_label():
+    runs = pd.read_csv(ROOT / "results/checks/spin_state_moments.csv")
+    assert len(runs) == 54 and runs.fmax_eV_A.notna().all()
+    files = pd.concat([pd.read_csv(ROOT / "data/dft/dft_results.csv"), pd.read_csv(ROOT / "data/dft/pool_completion_results.csv")])
+    files = files[~files.name.str.contains("__afm")].set_index("name")
+    fm = runs[runs.start == "fm-start"]
+    # static_fmax of the label files is the force at the ferromagnetic start, whatever solution gave the label
+    assert len(fm) == 29 and ((fm.fmax_eV_A.values - files.static_fmax[fm.name].values).__abs__() < 2e-3).all()
+    other = runs[runs.label & (runs.start != "fm-start")].set_index("name")
+    assert len(other) == 13 and other.fmax_eV_A.idxmax() == "cds__Co-N317__short-F4" and abs(other.fmax_eV_A.max() - 0.660) < 1e-9
+    assert abs(files.static_fmax["cds__Co-N317__short-F4"] - 0.593) < 1e-9          # the other number, at the other solution
+    numbers = json.loads((ROOT / "results/checks/review_numbers.json").read_text(encoding="utf-8"))
+    assert numbers["largest_force_at_such_a_label_eV_A"] == 0.66 and numbers["labels_from_another_start_than_the_ferromagnetic_one"] == 13

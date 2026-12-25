@@ -29,6 +29,7 @@ import argparse
 import itertools
 import json
 import math
+import re
 import sys
 import warnings
 from collections import Counter
@@ -85,6 +86,15 @@ def site_moments(outcar: Path) -> list[float]:
             continue
         out.append(float(p[-1]))
     return out
+
+
+def last_fmax(outcar: Path) -> float:
+    """Largest force on an atom (eV/A) in the last TOTAL-FORCE block of an OUTCAR, as scripts/08_parse_dft.py reads it."""
+    blocks = re.findall(r"TOTAL-FORCE \(eV/Angst\)\n -+\n(.*?)\n -+", outcar.read_text(errors="ignore"), re.S)
+    if not blocks:
+        return float("nan")
+    f = np.array([[float(x) for x in line.split()[3:6]] for line in blocks[-1].strip().splitlines()])
+    return float(np.linalg.norm(f, axis=1).max())
 
 
 def classify(structure, moments) -> tuple[str, str, list[float]]:
@@ -151,7 +161,8 @@ def spin_states(raw: Path):
         rows.append(dict(name=name, framework=fam, linker=link, set="pool completion" if it == 3 else f"iteration {it}",
                          start=start, label=labels.get(name) == start, scf_converged=conv, gap_eV=round(gap, 4),
                          total_magnetization=round(mtot, 2), metal_moments=" ".join(f"{x:+.2f}" for x in m),
-                         state=state if conv else f"{state} (SCF not converged)", detail=detail))
+                         state=state if conv else f"{state} (SCF not converged)", detail=detail,
+                         fmax_eV_A=round(last_fmax(d / "OUTCAR"), 3)))      # force at this solution, not at the ferromagnetic start
     t = pd.DataFrame(rows)
     write(t, CHK / "spin_state_moments.csv")
     lab = t[t.label]
@@ -358,8 +369,12 @@ def main():
     pp = pd.read_csv(POOL / "pool_predictions.csv").set_index(["group", "estimate"]).MAE_eV
     n_fecocu, n_zn = 15, 3
     lab = sp[sp.label]
+    other = lab[lab.start != "fm-start"]          # labels taken from a broken symmetry or antiferromagnetic start
     numbers = dict(
         cap_feasible=feas, second_period_frameworks=second,
+        labels_from_another_start_than_the_ferromagnetic_one=int(len(other)),
+        largest_force_at_such_a_label_eV_A=float(other.fmax_eV_A.max()) if "fmax_eV_A" in other else None,
+        framework_of_that_force=str(other.name[other.fmax_eV_A.idxmax()]) if "fmax_eV_A" in other else None,
         labels_in_mixed_spin_state=sorted(mixed),
         open_shell_labels=int(len(lab)), open_shell_labels_mixed=int((lab.state == "mixed").sum()),
         zn4o_mean_of_five_earlier_labels_eV=round(float(zn.mean()), 3),
