@@ -12,7 +12,14 @@ xgboost==3.4.1
 lightgbm==4.7.0
 shap==0.52.0
 matplotlib==3.11.2
-# xTB (scripts 13, 14, 16 and 17): tblite 0.4. The numbers depend a little on the version:
-# recomputed with tblite 0.8.0, the gaps of the five Zn4O labels differ from the archived
-# ones by up to 0.03 eV. The archived xTB results are the ones of the paper.
-# tblite==0.4.*
+# xTB (scripts 13, 14, 16 and 17): tblite 0.7.0. The numbers depend on the version. Checked on
+# 2026-12-24 (Linux, Python 3.13, wheels from PyPI): 0.7.0 reproduces the 92 Gamma-point gaps of
+# results/xtb_candidates/xtb_candidates.csv (56 pre-relaxed, 18 DFT and 18 as-assembled
+# geometries) within 0.00005 eV, the rounding of the file, and every population of
+# results/band_edges/xtb_vs_dft_band_edges.csv; with 0.4.0, 0.6.0 and 0.8.0 the gaps of three
+# Zn4O labels at the DFT geometry differ from the archived ones by up to 0.03 eV (0.5.0 could
+# not be imported). An earlier note here said "tblite 0.4"; that was not the version of the
+# archived results. Not recomputed: the 10 supercell calculations (dft_kmesh) and the 2,000 QMOF
+# gaps of script 13 (the CIF files are not in the repository). The archived xTB results are the
+# ones of the paper.
+# tblite==0.7.0

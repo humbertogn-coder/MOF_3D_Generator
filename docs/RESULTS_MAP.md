@@ -36,7 +36,7 @@ tables and figures that are archived here were made from them.
 | S16 | Computational cost | `table_S16_compute.csv` | `results/final/table_compute.csv`, `data/dft/compute_log.csv` | `scripts/18_final_tables.py` |
 | S17 | GFN1-xTB on 2,000 QMOF structures (a sample stratified by PBE gap: `data/xtb/selection_report.txt`) | `table_S17_xtb_qmof.csv` | `results/xtb/xtb_summary.csv` | `scripts/13_xtb_validation.py`, `scripts/14_xtb_analysis.py` |
 | S18 | GFN1-xTB gaps of the 18 labels | `table_S18_xtb_cand.csv` | `results/xtb_candidates/xtb_vs_dft_vs_surrogate.csv` | `scripts/16_xtb_candidates.py` |
-| S19 | Frontier orbitals of the Zn4O frameworks, xTB against DFT | `table_S19_xtb_edges.csv` | `results/band_edges/xtb_vs_dft_band_edges.csv` | `scripts/17_band_edge_character.py` (raw) |
+| S19 | Frontier orbitals of the Zn4O frameworks, xTB against DFT | `table_S19_xtb_edges.csv` | `results/band_edges/xtb_vs_dft_band_edges.csv` (six decimals, so that the table is rounded once; DFT columns from `band_edge_character.csv`, as in Table S15) | `scripts/17_band_edge_character.py` (raw; tblite 0.7.0) |
 | S20 | Retrospective benchmark on QMOF | `table_S20_retro.csv` | `results/retro_al/retro_al_headline.csv` (per repeat: `results/retro_al/retro_al_runs.csv`) | `scripts/15_retrospective_al.py` |
 | S21 | PBE against HSE06 in QMOF | `table_S21_hse.csv` | `results/qmof_pbe_vs_hse06/by_shell.csv`, `results/qmof_pbe_vs_hse06/by_metal.csv` | `scripts/12_qmof_pbe_vs_hse06.py` |
 | S22 | Every framework of the eligible pool of iteration 2 | `table_S22_pool.csv` | `results/pool_completion/pool_outcomes.csv` | `scripts/29_pool_completion.py` |

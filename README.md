@@ -62,8 +62,10 @@ conda activate mofal
 ```
 
 Tested with Python 3.13. Key packages: PORMAKE 0.2.3, ASE, pymatgen, scikit-learn,
-pyzeo (Zeo++ bindings), xgboost, lightgbm, shap; tblite for the xTB scripts and chgnet for
-the pre-relaxation (separate, see `requirements.txt` and `requirements-prerelax.txt`).
+pyzeo (Zeo++ bindings), xgboost, lightgbm, shap; tblite 0.7.0 for the xTB scripts (the version
+that reproduces the archived xTB values; other versions change the gaps by up to 0.03 eV, see
+`requirements.txt`) and chgnet for the pre-relaxation (separate, see `requirements.txt` and
+`requirements-prerelax.txt`).
 
 ## Reproducing the results
 
@@ -280,7 +282,8 @@ python scripts/19_dos_figures.py                   # DOS figures
 
 Scripts 17 and 19 write figures, whose files differ from one computer to another in fonts and
 metadata; do the comparison with `git status` before them, and run the block in a copy of the
-repository if the working copy must stay clean.
+repository if the working copy must stay clean. With tblite 0.7.0, script 17 reproduces
+`results/band_edges/band_edge_character.csv` and `xtb_vs_dft_band_edges.csv` exactly.
 
 The EIGENVAL file of a broken-symmetry static run (`static_bs/`) was not collected from the
 cluster; the eigenvalues of those runs are in their `vasprun.xml`.

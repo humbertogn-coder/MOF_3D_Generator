@@ -425,3 +425,27 @@ def test_forces_are_recorded_at_the_solution_that_gave_the_label():
     assert abs(files.static_fmax["cds__Co-N317__short-F4"] - 0.593) < 1e-9          # the other number, at the other solution
     numbers = json.loads((ROOT / "results/checks/review_numbers.json").read_text(encoding="utf-8"))
     assert numbers["largest_force_at_such_a_label_eV_A"] == 0.66 and numbers["labels_from_another_start_than_the_ferromagnetic_one"] == 13
+
+
+def test_table_s19_is_rounded_once_and_the_xtb_version_is_recorded():
+    xbe = pd.read_csv(ROOT / "results/band_edges/xtb_vs_dft_band_edges.csv")
+    text = pd.read_csv(ROOT / "results/band_edges/xtb_vs_dft_band_edges.csv", dtype=str)
+    assert all(len(v.split(".")[1]) == 6 for v in text.VB_xtb_Ocarb)                  # enough decimals to round once
+    be = pd.read_csv(ROOT / "results/band_edges/band_edge_character.csv").set_index("name")
+    table = pd.read_csv(ROOT / "results/tables/table_S19_xtb_edges.csv", dtype=str)
+    assert list(xbe.label) == ["NH$_2$", "long-N$_2$-ring", "long-N-ring", "N-ring", "H"] and len(table) == 5
+    columns = {"Gap xTB": "gap_xtb", "VB linker xTB": "VB_xtb_linker", "VB O_{carb} xTB": "VB_xtb_Ocarb", "VB μ_{4}-O xTB": "VB_xtb_oxo",
+               "CB linker xTB": "CB_xtb_linker", "CB O_{carb} xTB": "CB_xtb_Ocarb"}
+    for i, r in xbe.iterrows():
+        for shown, column in columns.items():
+            assert table.at[i, shown] == f"{r[column]:.2f}", (r["name"], column)
+        for shown, column in (("VB linker DFT", "VB_linker"), ("VB O_{carb} DFT", "VB_Ocarb"), ("CB linker DFT", "CB_linker")):
+            assert table.at[i, shown] == f"{be.at[r['name'], column]:.2f}"            # the same numbers as Table S15
+    cell = xbe.set_index("name").VB_xtb_Ocarb["pcu__Zn-N16__long-Nring2"]
+    assert 0.04500 < cell < 0.04505 and table.at[1, "VB O_{carb} xTB"] == "0.05"      # 0.045 in the old file, shown as 0.04
+    # the archived gaps of script 16 at the DFT geometry are the gaps of this file (one version of tblite made both)
+    cand = pd.read_csv(ROOT / "results/xtb_candidates/xtb_candidates.csv")
+    cand = cand[(cand.geometry == "dft") & (cand.status == "ok")].set_index("name").gap_eV
+    assert ((xbe.set_index("name").gap_xtb - cand[xbe.name]).abs() < 6e-5).all()
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "tblite==0.7.0" in req and "tblite==0.4" not in req
