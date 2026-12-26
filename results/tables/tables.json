@@ -583,7 +583,7 @@
     "Mn_{2}(CO_{2})_{4} paddlewheel",
     "M_{2}(CO_{2})_{4}-paddlewheel",
     "Mn",
-    "cds",
+    "cds, nbo",
     "8"
    ],
    [
@@ -794,7 +794,7 @@
     "6",
     "6",
     "–",
-    "–",
+    "0",
     "–",
     "8",
     "26"
@@ -1047,7 +1047,7 @@
     "4.1",
     "0.00",
     "0.01",
-    "2.35",
+    "2.34",
     "24"
    ],
    [
@@ -1111,7 +1111,7 @@
     "-5.8",
     "0.11",
     "0.01",
-    "3.52",
+    "3.54",
     "191"
    ],
    [
@@ -1154,7 +1154,7 @@
     "–",
     "–",
     "24.0",
-    "no",
+    "no*",
     "0.048",
     "-10.3",
     "0.81",
@@ -1351,7 +1351,7 @@
    "M_{tot} (μ_{B})",
    "State",
    "SCF conv.",
-   ""
+   "Use"
   ],
   "rows": [
    [
@@ -2812,9 +2812,9 @@
     "0",
     "131",
     "11",
-    "3 or more per net, 2 per metal, 3 per substituent",
-    "none",
-    "MOF-5, Zn_{2} cds BDC",
+    "Net limit unknown, 2 per metal, 3 per substituent",
+    "None",
+    "MOF-5, Zn_{2} cds (closed-shell references)",
     "1.0 / 0.3 / 0.5"
    ],
    [
@@ -2824,7 +2824,7 @@
     "8",
     "4 per net, 2 per metal, 4 per substituent",
     "family M_{3}(CO_{2})_{6}; paddlewheel:cds:Zn; ≤ 160 atoms",
-    "Mn_{2} cds F_{4}-BDC",
+    "Mn_{2} cds F_{4}-BDC (anchor of the metal series)",
     "1.0 / 0.3 / 0.5"
    ],
    [

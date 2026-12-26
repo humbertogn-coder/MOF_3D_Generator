@@ -1,4 +1,4 @@
 Iteration,Labels in training,Eligible candidates,Batch,Diversity caps,Eligibility rules,Forced,κ / α / β
-0,0,131,11,"3 or more per net, 2 per metal, 3 per substituent",none,"MOF-5, Zn_{2} cds BDC",1.0 / 0.3 / 0.5
-1,6,42,8,"4 per net, 2 per metal, 4 per substituent",family M_{3}(CO_{2})_{6}; paddlewheel:cds:Zn; ≤ 160 atoms,Mn_{2} cds F_{4}-BDC,1.0 / 0.3 / 0.5
+0,0,131,11,"Net limit unknown, 2 per metal, 3 per substituent",None,"MOF-5, Zn_{2} cds (closed-shell references)",1.0 / 0.3 / 0.5
+1,6,42,8,"4 per net, 2 per metal, 4 per substituent",family M_{3}(CO_{2})_{6}; paddlewheel:cds:Zn; ≤ 160 atoms,Mn_{2} cds F_{4}-BDC (anchor of the metal series),1.0 / 0.3 / 0.5
 2,11,26,8,"4 per net, 2 per metal, 4 per substituent",family M_{3}(CO_{2})_{6}; paddlewheel:cds:Zn; paddlewheel:cds:Mn; M_{4}(CO_{2})_{8}:bcu:Fe; ≤ 160 atoms,none,1.0 / 0.3 / 0.5

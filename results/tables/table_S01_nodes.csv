@@ -2,7 +2,7 @@ PORMAKE node,Composition,Family,Metal,Nets,Frameworks passing QC
 N317,Co_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Co,"cds, nbo",14
 N409,Cu_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Cu,"cds, nbo",14
 N355,Fe_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Fe,"cds, nbo",14
-N288,Mn_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Mn,cds,8
+N288,Mn_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Mn,"cds, nbo",8
 N153,Zn_{2}(CO_{2})_{4} paddlewheel,M_{2}(CO_{2})_{4}-paddlewheel,Zn,"cds, nbo",16
 N398,Co_{2}(CO_{2})_{4},M_{2}(CO_{2})_{4}-tetrahedral,Co,dia,5
 N649,Ni_{2}(CO_{2})_{4},M_{2}(CO_{2})_{4}-tetrahedral,Ni,dia,5

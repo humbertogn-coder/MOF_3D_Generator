@@ -150,7 +150,10 @@ for fs_, (lbl, n, d) in desc.items():
     rows.append([lbl, n, d, f"{r.R2:.2f}", f"{r.MAE_eV:.2f}", f"{c.ROC_AUC:.2f}"])
 T["feature_sets"] = dict(header=["Set", "Features", "Content", "R^{2} (ET)", "MAE (eV)", "ROC AUC"], rows=rows, widths=[0.4, 0.7, 4.2, 0.7, 0.7, 0.7], align=["l", "l", "l"])
 # S: building blocks
-nodes = pas.groupby(["node_id", "node_desc", "node_family", "metal"]).topology.agg(lambda s: ", ".join(sorted(set(s)))).reset_index()
+# "Nets" lists every net on which the node was built (the Mn2 paddlewheel was also built on nbo, where
+# none of its eight frameworks passed QC); the last column counts the frameworks that passed
+nodes = pas.groupby(["node_id", "node_desc", "node_family", "metal"]).size().reset_index(name="n_passed")
+nodes["topology"] = nodes.node_id.map(cat.groupby("node_id").topology.agg(lambda s: ", ".join(sorted(set(s)))))
 nodes["n"] = pas.groupby(["node_id"]).size().reindex(nodes.node_id).values
 rows = [[r.node_id, formula(r.node_desc.split(",")[0]).replace("(CO_{2})", "(CO_{2})"), r.node_family.replace("M2(CO2)4", "M_{2}(CO_{2})_{4}").replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4(CO2)8", "M_{4}(CO_{2})_{8}").replace("Zn4O(CO2)6", "Zn_{4}O(CO_{2})_{6}"),
          r.metal, r.topology, str(int(r.n))] for r in nodes.sort_values(["node_family", "metal"]).itertuples()]
@@ -161,9 +164,11 @@ rows = [[r.edge_id, r.linker_desc.replace("tetrafluoro-BDC", "2,3,5,6-tetrafluor
 T["linkers"] = dict(header=["PORMAKE edge", "Assembled dicarboxylate linker", "Label", "Frameworks passing QC"], rows=rows, widths=[1.0, 3.0, 2.0, 1.2], align=["l", "l", "l"])
 # S: catalogue composition
 cc = pas.groupby(["node_family", "topology", "metal"]).size().unstack(fill_value=0)
+built = set(map(tuple, cat[["node_family", "topology", "metal"]].drop_duplicates().values))     # 21 pairs of node and net
 rows = []
 for (famy, topo), r in cc.iterrows():
-    rows.append([famy.replace("M2(CO2)4", "M_{2}(CO_{2})_{4}").replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4(CO2)8", "M_{4}(CO_{2})_{8}").replace("Zn4O(CO2)6", "Zn_{4}O(CO_{2})_{6}"), topo] + [str(int(v)) if v else "–" for v in r.values] + [str(int(r.sum()))])
+    rows.append([famy.replace("M2(CO2)4", "M_{2}(CO_{2})_{4}").replace("M3(CO2)6", "M_{3}(CO_{2})_{6}").replace("M4(CO2)8", "M_{4}(CO_{2})_{8}").replace("Zn4O(CO2)6", "Zn_{4}O(CO_{2})_{6}"), topo]
+                + [str(int(v)) if (famy, topo, m) in built else "–" for m, v in r.items()] + [str(int(r.sum()))])
 T["catalogue"] = dict(header=["Node family", "Net"] + list(cc.columns) + ["Total"], rows=rows, widths=[2.2, 0.7] + [0.6] * len(cc.columns) + [0.7])
 # S: QC rejections
 rej = cat[~cat.passed].qc_reasons.str.split(";").explode().str.strip()
@@ -242,13 +247,15 @@ for r in lab.itertuples():
                           label_KPAR=_incar(_label_run(d_, r) / "INCAR").get("KPAR", "1 (default)")))
 pd.DataFrame(_set_rows).to_csv(OUT / "dft_settings_per_label.csv", index=False)
 _v1 = [x_["name"] for x_ in _set_rows if x_["relax_EDIFFG"] != str(_R["EDIFFG"])]
-# S: full labels
+# S: full labels (the asterisk marks the relaxation whose last electronic step was checked by the static run, Table S14)
+_dft = pd.read_csv(REPO / "data/dft/dft_results.csv")
+scf_exception = set(_dft.name[_dft.relax_scf_checked_by_static.fillna(False).astype(bool)])
 rows = []
 for r in lab.itertuples():
     name = f"{FAM[r.family]}, {linker_fmt(r.linker)}"
     rows.append([name, str(int(r.iteration)), f"{r.gap_eV:.3f}", "yes" if r.is_direct else "no", r.spin_solution,
                  f(r.spin_solutions_dE_eV, 2) if pd.notna(r.spin_solutions_dE_eV) else "–", f(r.total_magnetization, 1),
-                 "yes" if r.relax_stopped else "no", f(r.relax_fmax_final, 3), f(r.vol_change_pct, 1), f(r.VB_metal_d, 2), f(r.CB_metal_d, 2),
+                 ("yes" if r.relax_stopped else "no") + ("*" if r.name in scf_exception else ""), f(r.relax_fmax_final, 3), f(r.vol_change_pct, 1), f(r.VB_metal_d, 2), f(r.CB_metal_d, 2),
                  f(r.gap_PBE_QMOF, 2) if pd.notna(r.gap_PBE_QMOF) else "–", f"{r.core_h:,.0f}"])
 T["labels_full"] = dict(header=["Framework", "Iter.", "Gap (eV)", "Direct", "Start of label run", "ΔE vs FM start (eV)", "M_{tot} (μ_{B})",
                                 "Relax. stopped", "F_{max} (eV Å^{−1})", "ΔV (%)", "VB metal d", "CB metal d", "QMOF PBE (eV)", "Core-h"],
@@ -264,7 +271,7 @@ for r in sp.itertuples():
         fam_ = f"{FAM.get(e_.family, e_.family)}, {linker_fmt(e_.linker)} (no label)"
     rows.append([fam_, r.start.replace("-start", ""), f"{r.energy_eV:.3f}", f"{r.dE_vs_fm_start_eV:+.3f}" if pd.notna(r.dE_vs_fm_start_eV) else "–", f"{r.gap_eV:.3f}" if pd.notna(r.gap_eV) else "–",
                  f(r.mag_sum_abs_metal, 2), f(r.total_magnetization, 2), r.spin_state, "yes" if r.scf_converged else "no", "label" if r.label else ""])
-T["spin"] = dict(header=["Framework", "Initial moments", "E (eV)", "ΔE (eV)", "Gap (eV)", "Σ|m_{M}| (μ_{B})", "M_{tot} (μ_{B})", "State", "SCF conv.", ""],
+T["spin"] = dict(header=["Framework", "Initial moments", "E (eV)", "ΔE (eV)", "Gap (eV)", "Σ|m_{M}| (μ_{B})", "M_{tot} (μ_{B})", "State", "SCF conv.", "Use"],
                  rows=rows, widths=[2.0, 0.9, 0.9, 0.7, 0.7, 0.8, 0.8, 0.9, 0.6, 0.5])
 # S: excluded
 rows = []
@@ -342,8 +349,8 @@ T["known"] = dict(header=["Known MOF", "Formula (cell)", "Composition reproduced
 
 # S: acquisition parameters per iteration, from data/al/iter<k>/selection_rules.json
 import json as _json
-_FORCED = {"pcu__Zn-N16__short-H": "MOF-5", "cds__Zn-N153__short-H": "Zn_{2} cds BDC",
-           "cds__Mn-N288__short-F4": "Mn_{2} cds F_{4}-BDC"}
+_FORCED = {"pcu__Zn-N16__short-H": "MOF-5", "cds__Zn-N153__short-H": "Zn_{2} cds (closed-shell references)",
+           "cds__Mn-N288__short-F4": "Mn_{2} cds F_{4}-BDC (anchor of the metal series)"}
 rows = []
 for k in (0, 1, 2):
     s = _json.load(open(REPO / f"data/al/iter{k}/selection_rules.json", encoding="utf-8"))
@@ -354,7 +361,8 @@ for k in (0, 1, 2):
     # labels the model of this iteration was trained with (one label of iteration 1 was
     # accepted after the batch of iteration 2 had been selected)
     n_train = _json.load(open(REPO / f"data/al/iter{k}/model_info.json", encoding="utf-8"))["n_dft"]
-    rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), f"{s['max_per_topology']}{' or more' if s.get('max_per_topology_reproducing') else ''} per net, {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent", excl,
+    rows.append([str(k), str(n_train), str(s["n_eligible"]), str(s["n"]), (("Net limit unknown" if s.get("max_per_topology_reproducing") else f"{s['max_per_topology']} per net")      # iteration 0: 3 or more per net give the batch
+                  + f", {s['max_per_metal']} per metal, {s['max_per_substituent']} per substituent"), "None" if excl == "none" else excl,
                  ", ".join(_FORCED[x] for x in s["forced"]) or "none", f"{s['kappa']} / {s['alpha']} / {s['beta']}"])
 T["acquisition"] = dict(header=["Iteration", "Labels in training", "Eligible candidates", "Batch", "Diversity caps", "Eligibility rules", "Forced", "κ / α / β"],
                         rows=rows, widths=[0.6, 0.7, 0.8, 0.5, 1.6, 2.4, 1.6, 0.8], align=["l", "l", "l", "l", "l", "l", "l", "l"])

@@ -1,4 +1,4 @@
-Framework,Initial moments,E (eV),ΔE (eV),Gap (eV),Σ|m_{M}| (μ_{B}),M_{tot} (μ_{B}),State,SCF conv.,
+Framework,Initial moments,E (eV),ΔE (eV),Gap (eV),Σ|m_{M}| (μ_{B}),M_{tot} (μ_{B}),State,SCF conv.,Use
 "Cu_{2} cds, NH_{2}-BDC",fm,-522.641,+0.000,0.226,0.00,-0.00,NM (low spin),yes,
 "Cu_{2} cds, NH_{2}-BDC",afm,-522.641,+0.000,0.226,0.00,-0.00,NM (low spin),yes,
 "Cu_{2} cds, NH_{2}-BDC",afm2,-523.072,-0.432,0.687,2.12,0.00,AFM,yes,label

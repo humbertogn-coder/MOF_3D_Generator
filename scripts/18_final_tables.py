@@ -106,8 +106,11 @@ def main():
         grp = be[[f"{e}_metal", f"{e}_oxo", f"{e}_Ocarb", f"{e}_linker"]]
         d[f"{e}_dominant"] = d.name.map(grp.idxmax(axis=1).str.replace(f"{e}_", ""))
         d[f"{e}_metal_d"] = d.name.map(be[f"{e}_metal_d"])
-    known = pd.read_csv(ROOT / "results/validation_known_mofs.csv").set_index("name")
-    d["gap_PBE_QMOF"] = d.name.map(known.gap_PBE_qmof)
+    # QMOF gap of a known framework: mean over the QMOF entries that are the same framework (same linker,
+    # not interpenetrated; results/validation_known_mofs_entries.csv), as in Table S5, and not over every
+    # entry with the same composition
+    known = pd.read_csv(ROOT / "results/validation_known_mofs_entries.csv")
+    d["gap_PBE_QMOF"] = d.name.map(known[known.same_framework].groupby("name").gap_PBE_qmof.mean())
 
     lab = d[d.label_ok.astype(bool)].copy()
     lab["family"] = pd.Categorical(lab.family, FAMILY_ORDER, ordered=True)

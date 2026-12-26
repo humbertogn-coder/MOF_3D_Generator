@@ -21,14 +21,14 @@ tables and figures that are archived here were made from them.
 | S1 | Metal nodes | `table_S01_nodes.csv` | `data/pormake_audit/nodes.csv`, `data/catalogue/catalogue.csv` | `scripts/01_audit_pormake_bbs.py`, `scripts/02_generate_catalogue.py` |
 | S2 | Edge building blocks and linkers | `table_S02_linkers.csv` | `data/catalogue/catalogue.csv`, `data/catalogue/passed.csv` | `scripts/02_generate_catalogue.py` |
 | S3 | Quality-control criteria and rejections | `table_S03_qc.csv` | `data/catalogue/catalogue.csv` | `scripts/02_generate_catalogue.py` |
-| S4 | Composition of the catalogue | `table_S04_catalogue.csv` | `data/catalogue/passed.csv` | `scripts/02_generate_catalogue.py` |
+| S4 | Composition of the catalogue (0: built and none passed; –: not built) | `table_S04_catalogue.csv` | `data/catalogue/passed.csv`, `data/catalogue/catalogue.csv` | `scripts/02_generate_catalogue.py` |
 | S5 | Known frameworks reproduced; QMOF values of the entries that are the same framework | `table_S05_known.csv` | `results/validation_known_mofs.csv`, `results/validation_known_mofs_entries.csv` (the QMOF entries one by one) | `scripts/04_validate_known_mofs.py` (needs `qmof.csv`), `scripts/24_paper_tables.py` |
 | S6 | QMOF benchmark, feature set C | `table_S06_benchmark.csv` | `results/benchmark/table_benchmark_feature_set_C.csv` | `scripts/00_qmof_benchmark.py` |
 | S7 | Feature sets | `table_S07_feature_sets.csv` | `results/benchmark/benchmark_combined.csv` | `scripts/00_qmof_benchmark.py` |
 | S8 | Hyperparameters of the model | `table_S08_hyper.csv` | `data/al/iter0/model_info.json` | `scripts/05_train_predict.py` |
 | S9 | Batch selection per iteration | `table_S09_acquisition.csv` | `data/al/iter0/selection_rules.json`, `data/al/iter1/selection_rules.json`, `data/al/iter2/selection_rules.json` | `scripts/06_select_batch.py`; checked by `scripts/23_verify_archive.py` |
 | S10 | VASP settings | `table_S10_vasp.csv`, `dft_settings_per_label.csv` | `src/mofal/vasp.py`, the INCAR and KPOINTS files in `runs/`, `hpc/run_relax_static.slrm` | `scripts/07_prepare_vasp.py` |
-| S11 | Complete record of the 18 labels | `table_S11_labels_full.csv` | `results/final/table_labels.csv` | `scripts/18_final_tables.py` (from `data/dft/dft_results.csv`: `scripts/08_parse_dft.py`, raw) |
+| S11 | Complete record of the 18 labels | `table_S11_labels_full.csv` | `results/final/table_labels.csv` (QMOF gap: mean of the entries of the same framework, `results/validation_known_mofs_entries.csv`) | `scripts/18_final_tables.py` (from `data/dft/dft_results.csv`: `scripts/08_parse_dft.py`, raw) |
 | S12 | Spin solutions of the paddlewheel frameworks | `table_S12_spin.csv` | `results/final/table_spin_solutions.csv` | `scripts/18_final_tables.py` (from `data/dft/spin_solutions.csv`: `scripts/08_parse_dft.py`, raw) |
 | S13 | Frameworks computed without a label | `table_S13_excluded.csv` | `results/final/table_excluded.csv` | `scripts/18_final_tables.py` |
 | S14 | Robustness to the convergence exceptions | `table_S14_robust.csv` | `results/final/table_labels.csv`, `data/dft/dft_results.csv` | `scripts/24_paper_tables.py` |

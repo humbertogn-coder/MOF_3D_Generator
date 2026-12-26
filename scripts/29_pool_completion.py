@@ -203,7 +203,8 @@ def write_si_tables(pool, summary):
                          "Hits in selected batch": d["hits_in_selected_batch"],
                          "P(random >= selected)": f"{d['prob_random_batch_at_least_as_good']:.2f}"})
     pd.DataFrame(rows).to_csv(tab / "table_S23_pool_vs_random.csv", index=False)
-    pd.DataFrame([{"Selection of 8 from the pool": k, "gap < 0.5 eV": v["gap_lt_0p5"], "gap < 1 eV": v["gap_lt_1"],
+    shown = {"greedy (lowest mu)": "Lowest μ", "LCB (mu - sigma)": "Lowest μ − σ"}      # names of the Supporting Information
+    pd.DataFrame([{"Selection of 8 from the pool": shown.get(k, k[0].upper() + k[1:]), "gap < 0.5 eV": v["gap_lt_0p5"], "gap < 1 eV": v["gap_lt_1"],
                    "Accepted label": v["accepted_label"]} for k, v in summary["strategies"].items()]
                  ).to_csv(tab / "table_S24_pool_strategies.csv", index=False)
     f = OUT / "pool_predictions.csv"
@@ -211,7 +212,11 @@ def write_si_tables(pool, summary):
         q = pd.read_csv(f).pivot_table(index=["group", "n"], columns="estimate", values="MAE_eV", sort=False).reset_index()
         q = q.rename(columns={"mu_iter2": "Model of iteration 2", "mu_iter3": "Final model", "qmof_metal_median": "QMOF median of the metal",
                               "xtb_prerelaxed": "GFN1-xTB", "chemistry_rule": "Model for Fe, Co, Cu; GFN1-xTB for Zn4O"})
-        q.round(2).to_csv(tab / "table_S25_pool_predictions.csv", index=False)
+        q = q.rename(columns={"group": "Group"})
+        q["Group"] = q.Group.replace("all", "All")
+        for c in q.columns[2:]:
+            q[c] = q[c].map("{:.2f}".format)        # two decimals in every cell (0.30, not 0.3)
+        q.to_csv(tab / "table_S25_pool_predictions.csv", index=False)
 
 
 if __name__ == "__main__":

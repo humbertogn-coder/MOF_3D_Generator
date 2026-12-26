@@ -1,8 +1,8 @@
 Framework,Linker,Gap of the label (eV),"Gap, threshold 0.5 (eV)",States with fractional occupation,"Largest change of a share, window 0.25 eV","Largest change of a share, window 0.10 eV",Largest group unchanged
-Fe4 bcu,F4-BDC,0.01,0.01,11,0.01,0.01,yes
-Co2 cds,N-ring-BPDC,0.03,0.03,8,0.01,0.00,yes
-Fe2 cds,N-ring-BDC,0.04,0.05,4,0.04,0.05,yes
-Fe2 cds,F4-BDC,0.05,0.03,6,0.08,0.09,yes
-Fe2 cds,N2-ring-BPDC,0.05,0.04,6,0.07,0.11,yes
-Fe2 cds,BPDC,0.09,0.03,8,0.07,0.10,yes
-Fe2 cds,BDC,0.17,0.02,8,0.05,0.05,yes
+Fe4 bcu,F4-BDC,0.014,0.006,11,0.01,0.01,yes
+Co2 cds,N-ring-BPDC,0.026,0.026,8,0.01,0.00,yes
+Fe2 cds,N-ring-BDC,0.035,0.048,4,0.04,0.05,yes
+Fe2 cds,F4-BDC,0.046,0.033,6,0.08,0.09,yes
+Fe2 cds,N2-ring-BPDC,0.050,0.038,6,0.07,0.11,yes
+Fe2 cds,BPDC,0.088,0.034,8,0.07,0.10,yes
+Fe2 cds,BDC,0.165,0.017,8,0.05,0.05,yes

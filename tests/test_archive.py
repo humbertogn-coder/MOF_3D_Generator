@@ -31,7 +31,9 @@ def test_iteration_0_used_three_per_net():
     batch = pd.read_csv(ROOT / "data/al/iter0/selected_batch.csv")
     assert len(batch) == 11 and batch.topology.value_counts().max() == 3
     table = pd.read_csv(ROOT / "results/tables/table_S09_acquisition.csv")
-    assert table["Diversity caps"].iloc[0] == "3 or more per net, 2 per metal, 3 per substituent"
+    # the table says that the cap per net is not known, as the Supporting Information does; the rules file
+    # records which values give the batch
+    assert table["Diversity caps"].iloc[0] == "Net limit unknown, 2 per metal, 3 per substituent"
     # the cap per net was not recorded: every listed value gives the archived batch, 2 does not
     from mofal.acquisition import select_batch
     ranking = pd.read_csv(ROOT / "data/al/iter0/acquisition_ranking.csv")
@@ -520,3 +522,29 @@ def test_table_s5_compares_with_the_qmof_entries_of_the_same_framework():
     assert t["QMOF PBE gap (eV)"]["MOF-5 (IRMOF-1)"] == "3.54 to 3.55" and t["Density QMOF"]["MOF-5 (IRMOF-1)"] == "0.58 to 0.60"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "scripts/34_closing_checks.py" in readme and "table_S39_label_geometry.csv" in (ROOT / "docs/RESULTS_MAP.md").read_text(encoding="utf-8")
+
+
+def test_tables_follow_the_final_supporting_information():
+    """Cells that the submitted Supporting Information states and that the tables of release 1.2 did not."""
+    t = lambda name: pd.read_csv(ROOT / "results/tables" / name, dtype=str, keep_default_na=False)
+    cat = pd.read_csv(ROOT / "data/catalogue/catalogue.csv")
+    mn = cat[cat.node_id == "N288"].groupby("topology").passed.agg(["size", "sum"])
+    assert mn["size"].to_dict() == {"cds": 8, "nbo": 8} and mn["sum"].to_dict() == {"cds": 8, "nbo": 0}
+    s1 = t("table_S01_nodes.csv").set_index("PORMAKE node")
+    assert s1.Nets["N288"] == "cds, nbo" and s1["Frameworks passing QC"]["N288"] == "8"
+    s4 = t("table_S04_catalogue.csv")
+    nbo = s4[s4.Net == "nbo"].iloc[0]
+    assert nbo.Mn == "0" and nbo.Ni == "–"                       # built and none passed, against not built
+    assert cat.groupby(["node_id", "topology"]).ngroups == 21
+    # Table S11 gives the QMOF gap of the entries that are the same framework, as Table S5 does
+    e = pd.read_csv(ROOT / "results/validation_known_mofs_entries.csv")
+    mean = e[e.same_framework].groupby("mof").gap_PBE_qmof.mean()
+    s11 = t("table_S11_labels_full.csv").set_index("Framework")
+    assert s11["QMOF PBE (eV)"]["Zn_{4}O pcu, BDC"] == f"{mean['MOF-5 (IRMOF-1)']:.2f}" == "3.54"
+    assert s11["QMOF PBE (eV)"]["Zn_{4}O pcu, NH_{2}-BDC"] == f"{mean['IRMOF-3']:.2f}" == "2.34"
+    assert (s11["QMOF PBE (eV)"] != "–").sum() == 2
+    assert s11["Relax. stopped"]["Co_{4} bcu, BDC"] == "no*" and (s11["Relax. stopped"] == "no*").sum() == 1
+    assert t("table_S12_spin.csv").columns[-1] == "Use"
+    s38 = t("table_S38_projection_convention.csv")
+    assert s38["Gap of the label (eV)"].tolist()[0] == "0.014" and s38["Gap, threshold 0.5 (eV)"].tolist()[0] == "0.006"
+    assert t("table_S25_pool_predictions.csv")["QMOF median of the metal"].tolist()[0] == "0.30"

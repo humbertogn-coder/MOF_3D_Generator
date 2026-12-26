@@ -379,8 +379,9 @@ def si_tables(nb: dict, feas: pd.DataFrame, forces: pd.DataFrame):
         q = q[q.n_fractional_occupations > 0].copy()
         q["o"] = q.framework.map(ORDER)
         q = q.sort_values(["o", "gap_label_eV"])
-        write(pd.DataFrame({"Framework": q.framework, "Linker": q.linker, "Gap of the label (eV)": q.gap_label_eV.map(f2),
-                            "Gap, threshold 0.5 (eV)": q.gap_B_eV.map(f2),
+        f3 = "{:.3f}".format        # three decimals: with two, 0.014 and 0.006 eV would both read 0.01
+        write(pd.DataFrame({"Framework": q.framework, "Linker": q.linker, "Gap of the label (eV)": q.gap_label_eV.map(f3),
+                            "Gap, threshold 0.5 (eV)": q.gap_B_eV.map(f3),
                             "States with fractional occupation": q.n_fractional_occupations,
                             "Largest change of a share, window 0.25 eV": q[["max_change_of_a_share_A_w0p25", "max_change_of_a_share_B_w0p25"]].max(axis=1).map(f2),
                             "Largest change of a share, window 0.10 eV": q[["max_change_of_a_share_A_w0p10", "max_change_of_a_share_B_w0p10"]].max(axis=1).map(f2),
